@@ -332,6 +332,17 @@ td .num,td.num{font-size:16px;font-weight:700}
 .jcols .t i{position:absolute;left:0;right:0;bottom:0;border-radius:4px 4px 0 0;background:var(--amber);opacity:.5}
 .jcols button[aria-pressed="true"] .t i{opacity:1}.jcols button[aria-pressed="true"] .d{color:var(--amber);font-weight:700}
 .jcols .t u{position:absolute;left:-4px;right:-4px;height:2px;background:var(--fg);border-radius:1px}
+.cof{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(78px,1fr);gap:6px;overflow-x:auto;padding-bottom:4px;margin-top:14px}
+.cof button{display:grid;grid-template-rows:auto 64px 64px auto auto auto;gap:3px;justify-items:center;padding:8px 4px;border:1px solid transparent;border-radius:12px;min-width:0}
+.cof button[aria-pressed="true"]{border-color:var(--line2);background:var(--bg2)}
+.cof .v{font:800 13px/1 var(--display);white-space:nowrap}.cof .d{font-size:11px;color:var(--muted);white-space:nowrap}.cof .c{font-size:10px;color:var(--muted);white-space:nowrap}
+.cof .up,.cof .dn{width:100%;max-width:38px;display:flex}.cof .up{align-items:flex-end;border-bottom:2px solid var(--line2)}.cof .dn{align-items:flex-start}
+.cof .up i{display:block;width:100%;background:var(--good);border-radius:5px 5px 0 0}.cof .dn i{display:block;width:100%;background:var(--bad);border-radius:0 0 5px 5px}
+.cofT{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:14px;padding:14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.cofT .pig{font-size:44px;line-height:1;white-space:nowrap}.cofT b{font:800 clamp(28px,7vw,40px)/1 var(--display);letter-spacing:-.02em;display:block}.cofT span{display:block;font-size:13px;color:var(--soft);margin-top:6px}
+.dup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.dup small{display:block;color:var(--muted)}.dup .l{display:block;overflow-wrap:anywhere}.dup .rs{text-align:right;font:800 15px/1.1 var(--display);white-space:nowrap}.dup .rs small{font:500 11px/1.3 var(--body)}
+details.dupd>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:10px 0 4px;list-style:none}details.dupd>summary::before{content:"▸ "}details.dupd[open]>summary::before{content:"▾ "}
 .jl{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:13px}
 .jl:first-child{border-top:0}.jl .hh{color:var(--muted);font-weight:600}.jl b{font-weight:600;display:block}.jl small{color:var(--muted);display:block}
 .jl .rs{text-align:right;display:grid;gap:4px;justify-items:end}.jl .sc{font:800 15px/1 var(--display)}
@@ -907,6 +918,16 @@ const jZ = (r) => (r.n ? (r.deu - r.disse) / Math.sqrt(Math.max(.0001, r.disse *
 const jVer = (r) => (!r.n ? ['', '⏳', 'Nada fechado ainda', null] : r.n < 10 ? ['', '🔍', 'Pouco jogo para julgar', null] : jZ(r) >= 1 ? ['g', '🎉', 'Entregou mais', 'mais'] : jZ(r) <= -1 ? ['b', '🤕', 'Ficou devendo', 'menos'] : ['g', '🤝', 'Cumpriu o combinado', 'ok']);
 const jDia = (c) => { const p = String(c.data).split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); return { sem: SEMANA[dt.getDay()].slice(0, 3), dm: p[2] + '/' + p[1] }; };
 const rs = (v) => (v >= 0 ? '+' : '–') + 'R$ ' + mil(Math.abs(Math.round(v)));
+const JCORTE = [['0', 'Na odd mínima', 0], ['mais', 'Casa paga 5% a mais', .05], ['menos', 'Casa paga 5% a menos', -.05]];
+const JFORA = { 1: '🌧️ adiado · não conta', 2: '⏱️ prorrogação · não conta', 3: '❓ sem placar confirmado' };
+// duplas: propostas na ordem do horário, 1ª com a 2ª, 3ª com a 4ª... R$ 100 em cada dupla
+function jDuplas(I, vivo, aj) {
+  const L = I.filter((i) => !i.ad && (vivo || i.ok != null)), P = [];
+  for (let k = 0; k + 1 < L.length; k += 2) { const a = L[k], b = L[k + 1], odd = Math.max(1.01, Math.round(a.justa * b.justa * (1 + aj) * 100) / 100), est = a.ok === 0 || b.ok === 0 ? 0 : a.ok === 1 && b.ok === 1 ? 1 : null;
+    P.push({ a, b, odd, est, p: a.p * b.p, lucro: est === 1 ? (odd - 1) * 100 : est === 0 ? -100 : 0, quase: est === 0 && (a.ok === 1 || b.ok === 1) }); }
+  const F = P.filter((x) => x.est != null), g = F.filter((x) => x.est === 1).length;
+  return { P, n: F.length, g, ab: P.length - F.length, sobra: L.length % 2 ? L[L.length - 1] : null, fora: I.filter((i) => i.ad).length, ap: F.length * 100, lucro: F.reduce((t, x) => t + x.lucro, 0), sp: F.reduce((t, x) => t + x.p, 0), quase: F.filter((x) => x.quase).length };
+}
 function vJuiz() {
   const C = D.conferencia || [];
   const maq = D.publico ? '' : `<details class="box maq"><summary>Sala de máquinas: os robôs, o registro e o dinheiro apostado de verdade</summary><div>${juizMaquinas()}</div></details>`;
@@ -925,9 +946,25 @@ function vJuiz() {
   // o dia escolhido
   const I = dia.cats[cat] || [], R = jRes(I), V = jVer(R), qd = jDia(dia), vivo = dia.dia === D.dia;
   const fil = ['todas', 'green', 'red'].includes(S.jfil) ? S.jfil : 'todas', If = I.filter((i) => fil === 'todas' || (fil === 'green' ? i.ok === 1 : i.ok === 0)), mx = S.jmax || 40;
-  const selo = (i) => (i.ok === 1 ? '<span class="gr g">✅ GREEN</span>' : i.ok === 0 ? '<span class="gr b">❌ RED</span>' : '<span class="gr w">⏳ aguardando</span>');
+  const selo = (i) => (i.ad ? `<span class="gr w">${JFORA[i.ad] || 'não conta'}</span>` : i.ok === 1 ? '<span class="gr g">✅ GREEN</span>' : i.ok === 0 ? '<span class="gr b">❌ RED</span>' : '<span class="gr w">⏳ aguardando</span>');
   const linhas = If.slice(0, mx).map((i) => `<div class="jl"><span class="hh num">${h(i.hora)}</span><div><b>${h(i.txt)}</b><small>${h(i.jogo)}${i.liga ? ' · ' + h(i.liga) : ''}</small><small>chance ${pc(i.p)} · odd mínima ${f2(i.justa)}${i.odd ? ' · ' + (i.real ? 'odd da casa ' : 'odd do mercado ') + f2(i.odd) : ''}</small></div><div class="rs"><span class="sc num">${i.placar ? h(i.placar) : '—'}</span>${selo(i)}</div></div>`).join('');
   const dias = `<div class="lgs" role="group" aria-label="Dia">${C.map((d) => { const q = jDia(d), r = jRes(d.cats[cat] || []); return `<button data-jdia="${h(d.dia)}" aria-pressed="${d.dia === dia.dia}">${q.sem} ${q.dm}<small style="font-weight:500;opacity:.75">${r.g}/${r.n}</small></button>`; }).join('')}</div>`;
+  // cofrinho das duplas
+  const cj = JCORTE.find((c) => c[0] === S.jcorte) || JCORTE[0], DD = C.map((d) => ({ d, q: jDia(d), r: jDuplas(d.cats[cat] || [], d.dia === D.dia, cj[2]) }));
+  const dT = DD.reduce((t, x) => ({ n: t.n + x.r.n, g: t.g + x.r.g, ap: t.ap + x.r.ap, lucro: t.lucro + x.r.lucro, sp: t.sp + x.r.sp, quase: t.quase + x.r.quase, fora: t.fora + x.r.fora }), { n: 0, g: 0, ap: 0, lucro: 0, sp: 0, quase: 0, fora: 0 });
+  const dMax = Math.max(1, ...DD.map((x) => Math.abs(x.r.lucro))), dSel = DD.find((x) => x.d.dia === dia.dia), zero = Math.abs(dT.lucro) < dT.ap * .02;
+  const porco = !dT.n ? ['🐷', 'Cofrinho vazio', 'Ainda não fechou nenhuma dupla nesta aba.'] : zero ? ['🐷', 'No zero a zero', 'Quase o mesmo dinheiro que entrou. O porquinho nem engordou nem emagreceu.'] : dT.lucro > 0 ? ['🐷💰', 'O porquinho engordou', 'Sobrou dinheiro no cofre depois de pagar todas as duplas que furaram.'] : ['🐷🔨', 'O porquinho levou martelada', 'As duplas que furaram comeram o lucro das que bateram.'];
+  let cofre = 0; const cols = DD.map((x) => { cofre += x.r.lucro; const hh = Math.round(Math.abs(x.r.lucro) / dMax * 100);
+    return `<button data-jdia="${h(x.d.dia)}" aria-pressed="${x.d.dia === dia.dia}" title="${x.q.sem} ${x.q.dm}: ${x.r.g} de ${x.r.n} duplas bateram"><span class="v ${x.r.lucro > 0 ? 'ok' : x.r.lucro < 0 ? 'no' : ''}">${x.r.n ? rs(x.r.lucro) : '—'}</span><span class="up">${x.r.lucro > 0 ? `<i style="height:${Math.max(4, hh)}%"></i>` : ''}</span><span class="dn">${x.r.lucro < 0 ? `<i style="height:${Math.max(4, hh)}%"></i>` : ''}</span><span class="d">${x.q.sem} ${x.q.dm.slice(0, 2)}</span><span class="c">${x.r.g} de ${x.r.n}</span><span class="c">cofre ${rs(cofre)}</span></button>`; }).join('');
+  const perna = (i) => `<span class="l">${i.ok === 1 ? '✅' : i.ok === 0 ? '❌' : '⏳'} <span class="num">${h(i.hora)}</span> ${h(i.txt)} <small style="display:inline">· ${h(i.jogo)}${i.placar ? ' (' + h(i.placar) + ')' : ''}</small></span>`;
+  const dLinhas = dSel.r.P.map((x, k) => `<div class="dup"><div><small>Dupla ${k + 1} · odd ${f2(x.odd)} · chance das duas juntas ${pc(x.p)}</small>${perna(x.a)}${perna(x.b)}</div><div class="rs ${x.est === 1 ? 'ok' : x.est === 0 ? 'no' : ''}">${x.est == null ? '⏳' : rs(x.lucro)}<small>${x.est === 1 ? 'bateu' : x.est === 0 ? (x.quase ? 'furou por uma' : 'furaram as duas') : 'em jogo'}</small></div></div>`).join('');
+  const cofrinho = `<div class="box"><div class="row" style="justify-content:space-between;gap:10px"><h3>🐷 Cofrinho das duplas</h3><div class="scroll"><div class="seg" role="group" aria-label="Odd usada na conta">${JCORTE.map((c) => `<button data-jcorte="${c[0]}" aria-pressed="${c[0] === cj[0]}">${c[1]}</button>`).join('')}</div></div></div>
+    <p class="note" style="margin:8px 0 0">A brincadeira: pegar as propostas de <b>${cn[1]} ${cn[2]}</b> na ordem do horário, casar a 1ª com a 2ª, a 3ª com a 4ª e assim até o fim, e pôr <b>R$ 100 em cada dupla</b>. A dupla só paga se as duas baterem.</p>
+    <div class="cofT"><span class="pig" aria-hidden="true">${porco[0]}</span><div><b class="${zero || !dT.n ? '' : dT.lucro > 0 ? 'ok' : 'no'}">${dT.n ? rs(dT.lucro) : '—'}</b><span><b style="display:inline;font:700 14px/1 var(--display);letter-spacing:0">${porco[1]}.</b> ${porco[2]}</span></div></div>
+    <div class="grid3" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="stat"><b>${dT.g}<small> de ${dT.n}</small></b><span>duplas bateram${dT.n ? ' (' + pc(dT.g / dT.n) + '); pela chance do motor era para bater ' + pc(dT.sp / dT.n) : ''}</span></div><div class="stat"><b>R$ ${mil(dT.ap)}</b><span>apostado no total</span></div><div class="stat"><b>R$ ${mil(Math.round(dT.ap + dT.lucro))}</b><span>voltou para o bolso</span></div><div class="stat"><b>${dT.quase}</b><span>💔 duplas que furaram por uma perna só</span></div></div>
+    <div class="cof">${cols}</div><p class="note">Cada coluna é um dia: verde para cima é lucro, vermelho para baixo é prejuízo. Embaixo, quantas duplas bateram e quanto tinha no cofre até ali. Toque num dia para ver as duplas dele.</p>
+    <details class="dupd"${S.jdup ? ' open' : ''}><summary>As ${dSel.r.P.length} duplas de ${dSel.q.sem} ${dSel.q.dm}: ${dSel.r.n ? rs(dSel.r.lucro) : 'nada fechado'}</summary><div>${dLinhas || '<p class="note" style="padding:10px 0">Menos de duas propostas conferidas neste dia.</p>'}${dSel.r.sobra ? `<p class="note" style="margin-top:8px">Sobrou sem par: ${h(dSel.r.sobra.txt)}, ${h(dSel.r.sobra.jogo)}.</p>` : ''}${dSel.r.fora ? `<p class="note" style="margin-top:8px">${dSel.r.fora} proposta(s) ficaram fora da fila: jogo adiado ou sem placar confirmado.</p>` : ''}</div></details>
+    <p class="note" style="margin-top:10px"><b>Papo reto:</b> ${cj[2] === 0 ? 'esta conta usa a <b>odd mínima</b> de cada proposta, que é a odd do empate: nela, no longo prazo, o cofre fica perto de zero. Por isso o resultado balança para cima e para baixo sem ir longe.' : cj[2] > 0 ? 'aqui a conta finge que a casa pagou <b>5% acima da odd mínima</b> em toda dupla. É o cenário de quem só aposta quando o preço está bom.' : 'aqui a conta finge que a casa pagou <b>5% abaixo da odd mínima</b> em toda dupla. É o cenário de quem aposta com preço ruim.'} Quem decide o lucro de verdade é a odd que a casa paga. Assim que o robô guardar a odd da casa de cada proposta, o cofrinho passa a usar a odd real. E lembre: dupla acerta menos que aposta simples, porque duas de 80% juntas dão 64%.</p></div>`;
   // acumulado dia a dia da categoria
   let an = 0, ag = 0, ap = 0, al = 0; const AD = C.map((d) => { const r = jRes(d.cats[cat] || []); an += r.n; ag += r.g; ap += r.sp; al += r.lucro; return { d, r, deu: an ? ag / an : null, disse: an ? ap / an : null, n: an, g: ag, lucro: al }; });
   const W = 600, Hh = 190, px = (k) => 46 + k * (W - 170) / Math.max(1, AD.length - 1), vals = AD.flatMap((a) => [a.deu, a.disse]).filter((v) => v != null), lo = Math.max(0, Math.min(...vals) - .08), hi = Math.min(1, Math.max(...vals) + .08), py = (v) => Hh - 30 - (v - lo) / (hi - lo || 1) * (Hh - 56);
@@ -968,18 +1005,19 @@ function vJuiz() {
   <div class="box"><h3>Acerto por dia, aba por aba</h3><p class="note" style="margin:6px 0 0">Cada coluna é um dia. Risquinho: o prometido. Toque numa coluna para abrir aquele dia.</p><div class="jm">${minis}</div></div>
   <div class="box" id="jdia"><div class="row" style="justify-content:space-between;gap:10px"><h3>Confira o dia</h3><div class="scroll"><div class="seg" role="group" aria-label="Aba">${JCAT.map((c) => `<button data-jcat="${c[0]}" aria-pressed="${c[0] === cat}"><span aria-hidden="true">${c[1]}</span>${c[2]}</button>`).join('')}</div></div></div>
     <div style="margin-top:12px">${dias}</div>
-    <div class="grid3" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="stat"><b class="ok">${R.g}</b><span>✅ green</span></div><div class="stat"><b class="no">${R.r}</b><span>❌ red</span></div><div class="stat"><b>${R.n ? pc(R.deu) : '—'}</b><span>de acerto · o motor prometia ${R.n ? pc(R.disse) : '—'}</span></div>${R.ab ? `<div class="stat"><b>${R.ab}</b><span>⏳ ${vivo ? 'ainda vão jogar ou estão em campo' : 'sem placar no registro'}</span></div>` : ''}</div>
+    <div class="grid3" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="stat"><b class="ok">${R.g}</b><span>✅ green</span></div><div class="stat"><b class="no">${R.r}</b><span>❌ red</span></div><div class="stat"><b>${R.n ? pc(R.deu) : '—'}</b><span>de acerto · o motor prometia ${R.n ? pc(R.disse) : '—'}</span></div>${R.ab ? `<div class="stat"><b>${R.ab}</b><span>⏳ ${vivo ? 'ainda vão jogar ou estão em campo' : 'fora da conta: jogo adiado ou sem placar confirmado'}</span></div>` : ''}</div>
     <div class="fala" style="font-size:15px;margin-top:12px"><span>${qd.sem} ${qd.dm}, ${cn[2]}: ${V[3] ? JFALA[V[3]][cat] : V[2] + '.'}</span></div>
     <div class="jseq" aria-hidden="true">${I.map((i) => `<i class="${i.ok === 1 ? 'g' : i.ok === 0 ? 'b' : ''}" title="${h(i.hora + ' ' + i.jogo)}"></i>`).join('')}</div><p class="note">Cada bolinha é uma proposta, na ordem do horário do jogo.</p>
     <div class="row" style="margin-top:12px"><div class="seg" role="group" aria-label="Filtro">${[['todas', 'Todas ' + I.length], ['green', '✅ ' + R.g], ['red', '❌ ' + R.r]].map((f) => `<button data-jfil="${f[0]}" aria-pressed="${fil === f[0]}">${f[1]}</button>`).join('')}</div></div>
     <div style="margin-top:6px">${linhas || '<p class="note" style="padding:14px 0">Nenhuma proposta desta aba neste dia.</p>'}</div>
     ${If.length > mx ? `<button class="more" data-jmais="1">Mostrar mais ${Math.min(40, If.length - mx)} de ${If.length - mx}</button>` : ''}</div>
+  ${cofrinho}
   <div class="box"><h3>${cn[1]} ${cn[2]}: o acumulado, dia após dia</h3><p class="note" style="margin:6px 0 0">Linha amarela: o acerto somando todos os dias até ali. Tracejada: o que o motor prometeu. Com poucos dias a linha balança; com o tempo ela tem que encostar na tracejada.</p>${linha}${tabAc}
     <p class="note" style="margin-top:10px">R$ com R$ 100 por proposta, só nas que tinham odd guardada (${AC[cat].no} de ${AC[cat].n}). No total: <b>${AC[cat].no ? rs(AC[cat].lucro) : '—'}</b>. É pouca aposta para tirar conclusão de dinheiro. Pior sequência de red nesta aba: <b>${redM} seguidos</b>.</p></div>
   <div class="two"><div class="box"><h3>Qual tipo de aposta cumpre mais</h3><p class="note" style="margin:6px 0 12px">${cn[2]}, todos os dias somados.</p><div class="rep">${tipos.map((t) => `<span>${h(t.k === 'pe' ? 'Placar exato' : JNM[t.k] || t.k)}</span><div class="bar ${t.r.n < 10 ? 's' : jZ(t.r) <= -1 ? 'b' : ''}"><i style="width:${Math.round(t.r.deu * 100)}%"></i></div><b class="num">${pc(t.r.deu)}</b><span class="chip">${t.r.g} de ${t.r.n} · prometia ${pc(t.r.disse)}</span>`).join('')}</div><p class="note" style="margin-top:10px">Barra azul: menos de 10 conferidas, ainda não dá para julgar. Vermelha: ficou devendo.</p></div>
   <div class="box"><h3>Sala de troféus</h3><div class="jsug" style="grid-template-columns:minmax(0,1fr)">${trof('🏆', 'Green mais bonito', gs, (i) => 'O motor dava só ' + pc(i.p) + ' de chance' + (i.odd ? ' e pagava ' + f2(i.odd) : ', odd mínima ' + f2(i.justa)) + '. Coisa de maluco, e deu.')}${trof('💔', 'Red mais doído', rd, (i) => 'Era ' + pc(i.p) + ' de chance. Até o seguro morreu de velho, mas esse morreu antes.')}<div><b>🔥 Maior sequência de green</b><span>${seqM} seguidos na aba Com segurança.</span></div></div></div></div>
   <div class="box"><h3>Outras conferências e controles que eu sugiro</h3><p class="note" style="margin:6px 0 0">Verde já funciona nesta tela. Amarelo é sugestão: me diga quais quer e eu ligo.</p><div class="jsug">${SUG.map((x) => `<div><span class="chip ${x[0]}">${x[1]}</span><b>${x[2]}</b><span>${x[3]}</span></div>`).join('')}</div></div>
-  <p class="note"><b>Papo reto:</b> o app nasceu hoje, então estes ${C.length} dias foram refeitos pelo motor como se fosse a manhã de cada dia, usando só jogos anteriores àquele dia. Vale como conferência honesta, mas é pouca amostra: 5 dias não provam nada sozinhos. Quando o robô estiver ligado, o Juiz passa a fotografar a lista na hora e conferir sozinho toda manhã.</p>
+  <p class="note"><b>Papo reto:</b> o app nasceu hoje, então estes ${C.length} dias foram refeitos pelo motor como se fosse a manhã de cada dia, usando só jogos anteriores àquele dia. Vale como conferência honesta, mas é pouca amostra: 5 dias não provam nada sozinhos. Todo placar é conferido numa segunda fonte: jogo adiado, jogo decidido na prorrogação e 0 x 0 sem confirmação ficam fora da conta, e placar errado é corrigido.${D.consertos ? ` Até agora: ${D.consertos.adiado} adiado(s), ${D.consertos.placar} placar(es) corrigido(s), ${D.consertos.extra} na prorrogação e ${D.consertos.semConf} sem confirmação.` : ''}</p>
   ${maq}`;
 }
 /* ---------- ESCOLINHA: o robô que aprende ---------- */
@@ -1115,7 +1153,7 @@ function render() {
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-tema]')) { TEMA = TEMA === 'light' ? 'dark' : 'light'; lsSet('ea.tema', TEMA); temaAplica(); render(); return; }
-  const b = e.target.closest('[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais]'); if (!b) return;
+  const b = e.target.closest('[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte]'); if (!b) return;
   const d = b.dataset;
   if (d.liga) { S.liga = d.liga; lsSet('ea.liga', S.liga); }
   else if (d.lver) S.lver = d.lver;
@@ -1135,8 +1173,9 @@ document.addEventListener('click', (e) => {
   else if (d.guse) { const t = S.gen && S.gen.ticks[+d.guse]; if (t) { S.slip = t.legs.map((l) => ({ id: l.id, m: l.m })); S.oddCasa = ''; const sl = b.closest('.slip'); if (sl) setTimeout(() => { const q = document.querySelector('.slip'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); const sd = document.querySelector('#side'); if (sd) sd.scrollTop = 0; }, 30); } }
   else if (d.limpar) { S.slip = []; S.oddCasa = ''; }
   else if (d.hist) S.histDia = d.hist;
-  else if (d.jdia || d.jcat) { if (d.jdia) S.jdia = d.jdia; if (d.jcat) S.jcat = d.jcat; S.jmax = 40; S.jfil = 'todas'; }
+  else if (d.jdia || d.jcat) { if (b.closest('.cof')) S.jdup = true; if (d.jdia) S.jdia = d.jdia; if (d.jcat) S.jcat = d.jcat; S.jmax = 40; S.jfil = 'todas'; }
   else if (d.jfil) { S.jfil = d.jfil; S.jmax = 40; }
+  else if (d.jcorte) S.jcorte = d.jcorte;
   else if (d.jmais) S.jmax = (S.jmax || 40) + 40;
   lsSet('ea.slip', JSON.stringify(S.slip));
   const dr = $('.drawer'), y = dr ? dr.scrollTop : 0; render(); if (d.jdia && b.closest('.jm') && $('#jdia')) $('#jdia').scrollIntoView({ behavior: 'smooth', block: 'start' }); if ($('.drawer') && (d.fm || d.add)) { $('.drawer').style.animation = 'none'; $('.drawer').scrollTop = y; }
