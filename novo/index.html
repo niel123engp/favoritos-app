@@ -526,9 +526,11 @@ const jogo = (id) => IDX[id];
 const merc = (g, m) => (g && g.g ? g.g.mercados.find((q) => q.id === m) : null);
 const abertos = (dia) => { const v = {}; return (D[dia] || []).filter((x) => x.g && !x.comecou && !x.res && !v[x.g.fid] && (v[x.g.fid] = 1)); };
 const nota = (m) => Math.round(m.p * 100) + (m.apoio ? m.apoio.length : 0) * .4 + (m.sobra != null && m.sobra >= 0 ? .5 : 0);
+// regra do gol: aposta contra o jeito do campeonato (m.cl, marcada pelo robô) vai para o fim da fila do jogo. Nunca tira entrada.
+const filaGol = (ops) => ops.filter((m) => !m.cl).concat(ops.filter((m) => m.cl));
 function topCert(dia, n = 999) {
   const teto = 1 / 1.2 + 1e-9, cand = [];
-  abertos(dia).forEach((x) => { const ops = x.g.mercados.filter((m) => TOPM.includes(m.id) && m.p != null && m.p <= teto && m.p >= .7).sort((a, b) => nota(b) - nota(a)); if (ops.length) cand.push({ x, ops }); });
+  abertos(dia).forEach((x) => { const ops = filaGol(x.g.mercados.filter((m) => TOPM.includes(m.id) && m.p != null && m.p <= teto && m.p >= .7).sort((a, b) => nota(b) - nota(a))); if (ops.length) cand.push({ x, ops }); });
   cand.sort((a, b) => nota(b.ops[0]) - nota(a.ops[0]));
   const out = [], conta = {}, cota = Math.max(7, Math.ceil(Math.min(n, cand.length) * .35));
   for (const c of cand) { if (out.length >= n) break; for (const m of c.ops) { if ((conta[m.id] || 0) >= cota) continue; conta[m.id] = (conta[m.id] || 0) + 1; out.push({ x: c.x, m }); break; } }
@@ -540,7 +542,7 @@ function topPreco(dia, n = 999) {
 const saldo = (m) => (m.pq ? m.pq.length : 0) - (m.ct ? m.ct.length : 0);
 function porJogo(dia, ids, lo, hi, rank, filtro) {
   const out = [];
-  abertos(dia).forEach((x) => { const ops = x.g.mercados.filter((m) => ids.includes(m.id) && m.p != null && m.p >= lo && m.p <= hi && filtro(m)).sort((a, b) => rank(b) - rank(a)); if (ops.length) out.push({ x, m: ops[0] }); });
+  abertos(dia).forEach((x) => { const ops = filaGol(x.g.mercados.filter((m) => ids.includes(m.id) && m.p != null && m.p >= lo && m.p <= hi && filtro(m)).sort((a, b) => rank(b) - rank(a))); if (ops.length) out.push({ x, m: ops[0] }); });
   out.sort((a, b) => rank(b.m) - rank(a.m));
   // variedade: reveza os tipos de proposta, para a lista não virar 20 vezes a mesma aposta
   const fila = {}, tipos = []; out.forEach((o) => { if (!fila[o.m.id]) { fila[o.m.id] = []; tipos.push(o.m.id); } fila[o.m.id].push(o); });
@@ -1084,16 +1086,16 @@ function jLigas(C) {
     // 3) ajustes sugeridos
     const G = JL.gol || {}, gc = (G.contra || {})[pf[0]], gf = (G.favor || {})[pf[0]], ge = (G.efeito || {})[pf[0]], ee = (JL.efeito || {})[pf[0]], A = JL.achados || [];
     const conf = A.filter((a) => a.prova === 'sim'), azar = A.filter((a) => a.prova === 'nao').length, erros = conf.filter((a) => a.lado === 'erra' && a.pf === pf[0]), bons = conf.filter((a) => a.lado === 'acerta' && a.pf === pf[0]);
-    const alta = (G.ligas || []).filter((l) => l.tend === 'alta'), baixa = (G.ligas || []).filter((l) => l.tend === 'baixa');
+    const RG = D.regraGol || {}, GL = G.agora || G.ligas || [], alta = GL.filter((l) => l.tend === 'alta'), baixa = GL.filter((l) => l.tend === 'baixa');
     const cel = (a) => `<div><span class="chip ${a.lado === 'erra' ? 'b' : 'g'}">${a.lado === 'erra' ? 'tirar deste campeonato' : 'pode confiar mais'}</span><b>${h(a.liga)}: ${h(JNM[a.m] || a.m)}</b><span>Apontou: prometia ${pc(a.a[1])} e deu ${pc(a.a[2])} em ${a.a[0]} jogos. Prova: prometia ${pc(a.b[1])} e deu ${pc(a.b[2])} em ${a.b[0]} jogos.</span></div>`;
-    ajustes = `<h3 style="margin-top:22px">🔧 Ajustes por campeonato que eu sugiro</h3><p class="note" style="margin:6px 0 0"><b>Nada disto está ligado.</b> Regra só muda com o seu ok. Cada ajuste foi apontado na primeira parte dos jogos (até ${dm(JL.corte)}) e testado na parte final, que ele nunca tinha visto.</p>
-      <div class="jsug">${gc && gf ? `<div><span class="chip a">sugestão A · regra do gol</span><b>Respeitar o jeito de cada campeonato</b><span>Em campeonato de muito gol, não propor "menos de X gols" nem "um dos dois não marca". Em campeonato travado, não propor "mais de X gols" nem "os dois marcam".</span>
+    ajustes = `<h3 style="margin-top:22px">🔧 Ajustes por campeonato que eu sugiro</h3><p class="note" style="margin:6px 0 0">${RG.ligada ? '<b>A regra do gol está ligada, com o seu ok de 29/11.</b> O resto não está ligado: regra só muda com o seu ok.' : '<b>Nada disto está ligado.</b> Regra só muda com o seu ok.'} Cada ajuste foi apontado na primeira parte dos jogos (até ${dm(JL.corte)}) e testado na parte final, que ele nunca tinha visto.</p>
+      <div class="jsug">${gc && gf ? `<div><span class="chip ${RG.ligada ? 'g' : 'a'}">${RG.ligada ? '✅ ligada · regra do gol · vale para jogos a partir de ' + dm(RG.desde).slice(0, 5) : 'sugestão A · regra do gol'}</span><b>Respeitar o jeito de cada campeonato</b><span>Em campeonato de muito gol, a aposta de "menos de X gols" ou "um dos dois não marca" vai para o fim da fila do jogo. Em campeonato travado, vai para o fim a de "mais de X gols" ou "os dois marcam". <b>Nunca tira entrada:</b> o jogo continua na lista, só troca a aposta quando existe outra na mesma faixa.</span>
           <span>Na prova, ${pf[2]}: aposta <b style="color:var(--bad)">contra</b> o jeito do campeonato prometia ${pc(gc[1])} e deu <b>${pc(gc[2])}</b> (${mil(gc[0])} casos). Aposta <b style="color:var(--good)">a favor</b> prometia ${pc(gf[1])} e deu <b>${pc(gf[2])}</b> (${mil(gf[0])} casos).</span>
-          ${ge ? `<span>Efeito nesses campeonatos: acerto de ${pc1(ge.antes[1])} para <b>${pc1(ge.depois[1])}</b>, com ${ge.trocou} propostas trocadas e ${ge.saiu} retiradas em ${mil(ge.antes[0])}.</span>` : ''}
-          <span>🥅 Muito gol: ${alta.map((l) => h(l.liga)).join(', ') || 'nenhum'}.</span><span>🧱 Travado: ${baixa.map((l) => h(l.liga)).join(', ') || 'nenhum'}.</span></div>` : ''}
+          ${ge ? `<span>Efeito nesses campeonatos, na prova: acerto de ${pc1(ge.antes[1])} para <b>${pc1(ge.depois[1])}</b>, com ${ge.trocou} propostas trocadas e <b>nenhuma retirada</b> em ${mil(ge.antes[0])}${ge.ficou ? ' (' + ge.ficou + ' ficaram como estavam, por não ter outra aposta no jogo)' : ''}.</span>` : ''}
+          <span>🥅 Muito gol hoje: ${alta.map((l) => h(l.liga)).join(', ') || 'nenhum'}.</span><span>🧱 Travado hoje: ${baixa.map((l) => h(l.liga)).join(', ') || 'nenhum'}.</span><span>A lista é refeita todo dia cedo com os jogos novos.</span></div>` : ''}
         ${erros.map(cel).join('')}${bons.map(cel).join('')}
         <div><span class="chip">o que não vale ligar</span><b>Tirar tudo o que pareceu erro</b><span>O estudo apontou ${A.length} casos de "tipo de aposta que erra ou acerta demais num campeonato". A prova confirmou ${conf.length}; ${azar} eram só sorte ou azar.${ee ? ' Tirar todos os apontados como erro mudaria o acerto desta aba de ' + pc1(ee.antes[1]) + ' para ' + pc1(ee.depois[1]) + ': não ajuda.' : ''}</span></div></div>
-      <p class="note" style="margin-top:10px"><b>Papo reto:</b> o motor erra quase igual em todos os campeonatos. O que se repete de verdade é o gol: alguns campeonatos têm mais gol e outros menos do que jogos parecidos de outros lugares. O ganho de ajustar isso é pequeno, de 1 ponto para menos, mas é real e não custa nada. Me diga se quer a sugestão A ligada e quais das outras.</p>`;
+      <p class="note" style="margin-top:10px"><b>Papo reto:</b> o motor erra quase igual em todos os campeonatos. O que se repete de verdade é o gol: alguns campeonatos têm mais gol e outros menos do que jogos parecidos de outros lugares. O ganho de ajustar isso é pequeno, de 1 ponto para menos, mas é real e não custa nada. ${RG.ligada ? 'Por isso a regra do gol está ligada. As outras esperam você dizer quais quer.' : 'Me diga se quer a sugestão A ligada e quais das outras.'}</p>`;
   }
   return `<div class="box" id="jlig"><h3>🗺️ Campeonatos: onde acerto e onde erro</h3>${seg}
     <h4 style="margin:16px 0 0">Nos nossos dias · propostas de verdade</h4>${nossos}
