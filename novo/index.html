@@ -324,6 +324,8 @@ td .num,td.num{font-size:16px;font-weight:700}
 .jbar{position:relative;height:10px;border-radius:5px;background:var(--bg2)}.jbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--amber)}.jbar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg);border-radius:1px}
 .jm{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:12px}
 .jm>div{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg2)}
+@media(max-width:560px){#jlig table th:nth-child(2),#jlig table td:nth-child(2):not([colspan]),#jlig table th:nth-child(6),#jlig table td:nth-child(6){display:none}#jlig table th,#jlig table td{padding-left:6px;padding-right:6px}}
+#jlig h4{font:700 14px/1.2 var(--display)}#jlig table button{background:none;border:0;padding:4px 0;color:inherit;font-size:inherit}#jlig .rep{grid-template-columns:minmax(90px,1fr) minmax(50px,1fr) auto;}#jlig .rep>.chip,#jlig .rep>span:nth-child(4n){grid-column:1/-1;justify-self:start;margin:-4px 0 4px}
 .jm h4{font:700 13px/1.2 var(--display);margin:0 0 8px;display:flex;gap:6px;align-items:center}
 .jcols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;align-items:end;height:150px}
 .jcols button{display:grid;grid-template-rows:auto 1fr auto;gap:4px;height:100%;min-width:0;padding:0;justify-items:center}
@@ -394,6 +396,7 @@ const h = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<':
 const f2 = (n) => (n == null ? '—' : Number(n).toFixed(2).replace('.', ','));
 const f1 = (n) => (n == null ? '—' : Number(n).toFixed(1).replace('.', ','));
 const pc = (n) => (n == null ? '—' : Math.round(n * 100) + '%');
+const pc1 = (n) => (n == null ? '—' : (n * 100).toFixed(1).replace('.', ',') + '%');
 const sg = (n, u = '%') => (n == null ? '—' : (n >= 0 ? '+' : '–') + f1(Math.abs(n)) + u);
 const mil = (n) => Number(n).toLocaleString('pt-BR');
 const dmy = (iso) => String(iso || '').split('-').reverse().join('/');
@@ -1012,7 +1015,8 @@ function vJuiz() {
     ['a', 'sugestão 3', 'O que você apostou × o que o app propôs', 'Um botão "apostei" em cada proposta. O Juiz mostra o seu resultado separado do resultado do app.'],
     ['a', 'sugestão 4', 'Alarme de sequência ruim', 'Se uma aba ficar devendo 3 dias seguidos, ela ganha um aviso amarelo antes de você apostar nela.'],
     ['a', 'sugestão 5', 'Conferência dos bilhetes prontos', 'Dupla, Tripla, Odd 3, Odd 5 e o Bilhete do maluco: fechou ou furou, todo dia.'],
-    ['a', 'sugestão 6', 'Acerto por campeonato e por horário', 'Onde o motor acerta mais e onde ele apanha. Precisa de mais dias para ter amostra.'],
+    ['g', 'já está aqui', 'Acerto por campeonato', 'Onde o motor acerta mais, onde apanha, o motivo e os ajustes sugeridos. Está no quadro dos campeonatos, aqui em cima.'],
+    ['a', 'sugestão 6', 'Acerto por horário', 'Jogo da manhã, da tarde e da noite: onde o motor acerta mais. Precisa de mais dias para ter amostra.'],
     ['a', 'sugestão 7', 'A odd andou a nosso favor?', 'Comparar a odd da proposta com a odd no apito inicial. Quem pega odd melhor que o fechamento costuma ganhar no longo prazo.'],
     ['a', 'sugestão 8', 'Os motivos ajudam mesmo?', 'Medir cada símbolo (💸 dinheiro entrando, 📉 de mal a pior...) para saber quais merecem ficar.']
   ];
@@ -1022,6 +1026,7 @@ function vJuiz() {
   <div><h3 style="margin-bottom:10px">O acumulado de cada aba</h3><div class="jc">${cards}</div>
     <p class="note" style="margin-top:10px">A barra é o que acertou. O risquinho é o que o motor prometia. Colado no risco é o certo: quer dizer que a chance mostrada no app é de verdade. Toque numa aba para conferir.</p></div>
   <div class="box"><h3>Acerto por dia, aba por aba</h3><p class="note" style="margin:6px 0 0">Cada coluna é um dia. Risquinho: o prometido. Toque numa coluna para abrir aquele dia.</p><div class="jm">${minis}</div></div>
+  ${jLigas(C)}
   <div class="box" id="jdia"><div class="row" style="justify-content:space-between;gap:10px"><h3>Confira o dia</h3><div class="scroll"><div class="seg" role="group" aria-label="Aba">${JCAT.map((c) => `<button data-jcat="${c[0]}" aria-pressed="${c[0] === cat}"><span aria-hidden="true">${c[1]}</span>${c[2]}</button>`).join('')}</div></div></div>
     <div style="margin-top:12px">${dias}</div>
     <div class="grid3" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="stat"><b class="ok">${R.g}</b><span>✅ green</span></div><div class="stat"><b class="no">${R.r}</b><span>❌ red</span></div><div class="stat"><b>${R.n ? pc(R.deu) : '—'}</b><span>de acerto · o motor prometia ${R.n ? pc(R.disse) : '—'}</span></div>${R.ab ? `<div class="stat"><b>${R.ab}</b><span>⏳ ${vivo ? 'ainda vão jogar ou estão em campo' : 'fora da conta: jogo adiado ou sem placar confirmado'}</span></div>` : ''}</div>
@@ -1038,6 +1043,61 @@ function vJuiz() {
   <div class="box"><h3>Outras conferências e controles que eu sugiro</h3><p class="note" style="margin:6px 0 0">Verde já funciona nesta tela. Amarelo é sugestão: me diga quais quer e eu ligo.</p><div class="jsug">${SUG.map((x) => `<div><span class="chip ${x[0]}">${x[1]}</span><b>${x[2]}</b><span>${x[3]}</span></div>`).join('')}</div></div>
   <p class="note"><b>Papo reto:</b> o app nasceu hoje, então estes ${C.length} dias foram refeitos pelo motor como se fosse a manhã de cada dia, usando só jogos anteriores àquele dia. Vale como conferência honesta, mas é pouca amostra: 5 dias não provam nada sozinhos. Todo placar é conferido numa segunda fonte: jogo adiado, jogo decidido na prorrogação e 0 x 0 sem confirmação ficam fora da conta, e placar errado é corrigido.${D.consertos ? ` Até agora: ${D.consertos.adiado} adiado(s), ${D.consertos.placar} placar(es) corrigido(s), ${D.consertos.extra} na prorrogação e ${D.consertos.semConf} sem confirmação.` : ''}</p>
   ${maq}`;
+}
+/* ---------- JUIZ POR CAMPEONATO: onde acerta, onde erra, por quê e o que dá para ajustar ---------- */
+const JLPF = [['seg', '🛡️', 'Com segurança'], ['risco', '⚖️', 'Vale o risco'], ['doido', '🤪', 'Tu é doido']];
+const pts = (v) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '–' : '') + Math.abs(Math.round(v * 100)) + ' pts');
+function jLigas(C) {
+  const pf = JLPF.find((c) => c[0] === S.jlpf) || JLPF[0], JL = D.aprendiz && D.aprendiz.juizLigas, min = 8;
+  const seg = `<div class="scroll" style="margin-top:10px"><div class="seg" role="group" aria-label="Aba">${JLPF.map((c) => `<button data-jlpf="${c[0]}" aria-pressed="${c[0] === pf[0]}"><span aria-hidden="true">${c[1]}</span>${c[2]}</button>`).join('')}</div></div>`;
+  // 1) nos nossos dias: as propostas de verdade, por campeonato
+  const por = {}; C.forEach((c) => (c.cats[pf[0]] || []).forEach((i) => { if (i.ad || i.ok == null) return; (por[i.liga || 'Sem campeonato'] || (por[i.liga || 'Sem campeonato'] = [])).push(i); }));
+  const N = Object.keys(por).map((k) => ({ k, r: jRes(por[k]) })), gr = N.filter((x) => x.r.n >= min), pq = N.filter((x) => x.r.n < min);
+  const linhaN = (x) => `<span>${h(x.k)}</span><div class="barm" title="acertou ${pc(x.r.deu)}; prometia ${pc(x.r.disse)}"><i style="width:${Math.round(x.r.deu * 100)}%;background:var(--${jZ(x.r) <= -1 ? 'bad' : 'good'})"></i><u style="left:${Math.round(x.r.disse * 100)}%"></u></div><b class="num">${pc(x.r.deu)}</b><span class="chip">${x.r.g} de ${x.r.n} · prometia ${pc(x.r.disse)}</span>`;
+  const ordN = gr.slice().sort((a, b) => (b.r.deu - b.r.disse) - (a.r.deu - a.r.disse)), melhores = ordN.filter((x) => x.r.deu >= x.r.disse), piores = ordN.filter((x) => x.r.deu < x.r.disse).reverse();
+  const nPq = pq.reduce((t, x) => t + x.r.n, 0), gPq = pq.reduce((t, x) => t + x.r.g, 0);
+  const nossos = !N.length ? '<p class="note" style="margin-top:10px">Nenhuma proposta desta aba conferida ainda.</p>' : `<div class="two" style="margin-top:12px"><div><h4 style="margin:0 0 8px">🏆 Onde mais acertou</h4><div class="rep">${melhores.slice(0, 5).map(linhaN).join('') || '<span class="note" style="grid-column:1/-1">Nenhum campeonato acima do prometido.</span>'}</div></div><div><h4 style="margin:0 0 8px">🤕 Onde mais errou</h4><div class="rep">${piores.slice(0, 5).map(linhaN).join('') || '<span class="note" style="grid-column:1/-1">Nenhum campeonato abaixo do prometido.</span>'}</div></div></div>
+    <details class="dupd"><summary>Todos os ${N.length} campeonatos dos nossos dias</summary><div class="rep" style="margin-top:8px">${N.slice().sort((a, b) => b.r.n - a.r.n).map(linhaN).join('')}</div></details>
+    <p class="note" style="margin-top:8px">Barra: o que acertou. Risquinho: o que o motor prometia. Só entram no pódio campeonatos com ${min} propostas ou mais${pq.length ? '; os outros ' + pq.length + ' somam ' + gPq + ' de ' + nPq : ''}. Com tão pouco jogo por campeonato, a maior parte da diferença aqui ainda é sorte do dia. Por isso existe a prova grande aqui embaixo.</p>`;
+  // 2) no Banco: milhares de jogos previstos sem ver o resultado
+  let banco = '<p class="note" style="margin-top:10px">O estudo grande por campeonato entra na próxima rodada pesada do robô (todo dia cedo). Até lá, vale a conferência dos nossos dias acima.</p>', ajustes = '';
+  if (JL && JL.ligas) {
+    const se = (p, n) => Math.sqrt(Math.max(.0001, p * (1 - p) / n));
+    const L = JL.ligas.filter((l) => l.perfis[pf[0]]).map((l) => { const q = l.perfis[pf[0]], d = q[2] - q[1], z = d / se(q[1], q[0]); return { l, n: q[0], disse: q[1], deu: q[2], d, z }; });
+    const motivos = (l) => { const o = [], sE = 2 * se(.26, l.jogos), sF = 2 * Math.sqrt(.25 / l.jogos);
+      if (l.gols >= .2) o.push('🥅 sai mais gol que o esperado (' + sgn(l.gols) + ' por jogo)'); if (l.gols <= -.2) o.push('🧱 sai menos gol que o esperado (' + sgn(l.gols) + ' por jogo)');
+      if (l.emp >= sE) o.push('🤝 empata mais (' + pts(l.emp) + ')'); if (l.emp <= -sE) o.push('⚔️ empata menos (' + pts(l.emp) + ')');
+      if (l.fav <= -sF) o.push('🦓 favorito vence menos (' + pts(l.fav) + ')'); if (l.fav >= sF) o.push('⭐ favorito vence mais (' + pts(l.fav) + ')'); return o; };
+    const selo = (x) => (x.z >= 1.5 ? '<span class="chip g">🎉 entrega mais</span>' : x.z <= -1.5 ? '<span class="chip b">🤕 fica devendo</span>' : '<span class="chip">🤝 cumpre</span>');
+    const ach = (t) => (!t.lado ? '' : t.prova === 'sim' ? `<span class="chip ${t.lado === 'erra' ? 'b' : 'g'}">${t.lado === 'erra' ? 'erro confirmado na prova' : 'acerto confirmado na prova'}</span>` : t.prova === 'nao' ? '<span class="chip">parecia, mas era sorte</span>' : '<span class="chip">pouco jogo na prova</span>');
+    const abre = (x) => { const T = x.l.tipos.filter((t) => t.pf === pf[0]).sort((a, b) => (a.deu - a.disse) - (b.deu - b.disse)), mo = motivos(x.l);
+      return `<tr><td colspan="6" style="background:var(--bg2);white-space:normal"><div style="display:grid;gap:8px;padding:6px 0"><span><b>Por que:</b> ${mo.length ? mo.join(' · ') : 'nada fora do normal: gol, empate e favorito andam como nos jogos parecidos.'}</span>
+        ${T.length ? `<div class="rep">${T.map((t) => `<span>${h(JNM[t.m] || t.m)}</span><div class="barm"><i style="width:${Math.round(t.deu * 100)}%;background:var(--${t.lado === 'erra' && t.prova === 'sim' ? 'bad' : 'good'})"></i><u style="left:${Math.round(t.disse * 100)}%"></u></div><b class="num">${pc(t.deu)}</b><span style="display:flex;gap:4px;flex-wrap:wrap"><span class="chip">${t.n} jogos · prometia ${pc(t.disse)}</span>${ach(t)}</span>`).join('')}</div>` : '<span class="note">Poucos jogos de cada tipo nesta aba para abrir por tipo de aposta.</span>'}</div></td></tr>`; };
+    const linha = (x) => `<tr><td><button data-jlig="${h(x.l.liga)}" aria-expanded="${S.jlig === x.l.liga}" style="font-weight:600;text-align:left">${S.jlig === x.l.liga ? '▾' : '▸'} ${h(x.l.liga)}</button></td><td class="r num">${mil(x.n)}</td><td class="r num">${pc(x.disse)}</td><td class="r num"><b>${pc(x.deu)}</b></td><td class="r num" style="color:var(--${x.d > 0 ? 'good' : x.d < 0 ? 'bad' : 'muted'})">${pts(x.d)}</td><td>${selo(x)}</td></tr>${S.jlig === x.l.liga ? abre(x) : ''}`;
+    const ord = L.slice().sort((a, b) => b.d - a.d), nMais = L.filter((x) => x.z >= 1.5).length, nMenos = L.filter((x) => x.z <= -1.5).length, tN = L.reduce((t, x) => t + x.n, 0);
+    const tab = (LL) => `<div class="tw" style="margin-top:8px"><table><thead><tr><th>Campeonato</th><th class="r">Jogos</th><th class="r">Prometeu</th><th class="r">Entregou</th><th class="r">Diferença</th><th></th></tr></thead><tbody>${LL.map(linha).join('')}</tbody></table></div>`;
+    const dm = (d) => { const p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '—'; };
+    banco = `<p class="note" style="margin:8px 0 0">${mil(tN)} jogos de ${JL.ligas.length} campeonatos, de ${dm(JL.de)} a ${dm(JL.ate)}. Cada jogo foi previsto só com o que existia antes dele, do mesmo jeito que o app faz de manhã. Toque num campeonato para ver o motivo e os tipos de aposta.</p>
+      <div class="grid3" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="stat"><b>${L.length - nMais - nMenos}</b><span>🤝 campeonatos em que o motor cumpre o que promete</span></div><div class="stat"><b class="ok">${nMais}</b><span>🎉 entregam mais do que o prometido</span></div><div class="stat"><b class="no">${nMenos}</b><span>🤕 ficam devendo</span></div></div>
+      <h4 style="margin:14px 0 0">🏆 Os 6 em que mais acerta</h4>${tab(ord.slice(0, 6))}<h4 style="margin:14px 0 0">🤕 Os 6 em que mais erra</h4>${tab(ord.slice(-6).reverse())}
+      <details class="dupd"${S.jlig && !ord.slice(0, 6).concat(ord.slice(-6)).some((x) => x.l.liga === S.jlig) ? ' open' : ''}><summary>Todos os ${L.length} campeonatos</summary>${tab(ord.slice(6, -6))}</details>`;
+    // 3) ajustes sugeridos
+    const G = JL.gol || {}, gc = (G.contra || {})[pf[0]], gf = (G.favor || {})[pf[0]], ge = (G.efeito || {})[pf[0]], ee = (JL.efeito || {})[pf[0]], A = JL.achados || [];
+    const conf = A.filter((a) => a.prova === 'sim'), azar = A.filter((a) => a.prova === 'nao').length, erros = conf.filter((a) => a.lado === 'erra' && a.pf === pf[0]), bons = conf.filter((a) => a.lado === 'acerta' && a.pf === pf[0]);
+    const alta = (G.ligas || []).filter((l) => l.tend === 'alta'), baixa = (G.ligas || []).filter((l) => l.tend === 'baixa');
+    const cel = (a) => `<div><span class="chip ${a.lado === 'erra' ? 'b' : 'g'}">${a.lado === 'erra' ? 'tirar deste campeonato' : 'pode confiar mais'}</span><b>${h(a.liga)}: ${h(JNM[a.m] || a.m)}</b><span>Apontou: prometia ${pc(a.a[1])} e deu ${pc(a.a[2])} em ${a.a[0]} jogos. Prova: prometia ${pc(a.b[1])} e deu ${pc(a.b[2])} em ${a.b[0]} jogos.</span></div>`;
+    ajustes = `<h3 style="margin-top:22px">🔧 Ajustes por campeonato que eu sugiro</h3><p class="note" style="margin:6px 0 0"><b>Nada disto está ligado.</b> Regra só muda com o seu ok. Cada ajuste foi apontado na primeira parte dos jogos (até ${dm(JL.corte)}) e testado na parte final, que ele nunca tinha visto.</p>
+      <div class="jsug">${gc && gf ? `<div><span class="chip a">sugestão A · regra do gol</span><b>Respeitar o jeito de cada campeonato</b><span>Em campeonato de muito gol, não propor "menos de X gols" nem "um dos dois não marca". Em campeonato travado, não propor "mais de X gols" nem "os dois marcam".</span>
+          <span>Na prova, ${pf[2]}: aposta <b style="color:var(--bad)">contra</b> o jeito do campeonato prometia ${pc(gc[1])} e deu <b>${pc(gc[2])}</b> (${mil(gc[0])} casos). Aposta <b style="color:var(--good)">a favor</b> prometia ${pc(gf[1])} e deu <b>${pc(gf[2])}</b> (${mil(gf[0])} casos).</span>
+          ${ge ? `<span>Efeito nesses campeonatos: acerto de ${pc1(ge.antes[1])} para <b>${pc1(ge.depois[1])}</b>, com ${ge.trocou} propostas trocadas e ${ge.saiu} retiradas em ${mil(ge.antes[0])}.</span>` : ''}
+          <span>🥅 Muito gol: ${alta.map((l) => h(l.liga)).join(', ') || 'nenhum'}.</span><span>🧱 Travado: ${baixa.map((l) => h(l.liga)).join(', ') || 'nenhum'}.</span></div>` : ''}
+        ${erros.map(cel).join('')}${bons.map(cel).join('')}
+        <div><span class="chip">o que não vale ligar</span><b>Tirar tudo o que pareceu erro</b><span>O estudo apontou ${A.length} casos de "tipo de aposta que erra ou acerta demais num campeonato". A prova confirmou ${conf.length}; ${azar} eram só sorte ou azar.${ee ? ' Tirar todos os apontados como erro mudaria o acerto desta aba de ' + pc1(ee.antes[1]) + ' para ' + pc1(ee.depois[1]) + ': não ajuda.' : ''}</span></div></div>
+      <p class="note" style="margin-top:10px"><b>Papo reto:</b> o motor erra quase igual em todos os campeonatos. O que se repete de verdade é o gol: alguns campeonatos têm mais gol e outros menos do que jogos parecidos de outros lugares. O ganho de ajustar isso é pequeno, de 1 ponto para menos, mas é real e não custa nada. Me diga se quer a sugestão A ligada e quais das outras.</p>`;
+  }
+  return `<div class="box" id="jlig"><h3>🗺️ Campeonatos: onde acerto e onde erro</h3>${seg}
+    <h4 style="margin:16px 0 0">Nos nossos dias · propostas de verdade</h4>${nossos}
+    <h4 style="margin:18px 0 0">Na prova grande · o Banco de jogos</h4>${banco}${ajustes}</div>`;
 }
 /* ---------- ESCOLINHA: o robô que aprende ---------- */
 const sgn = (v, c = 2) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '–' : '') + Math.abs(v).toFixed(c).replace('.', ','));
@@ -1172,7 +1232,7 @@ function render() {
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-tema]')) { TEMA = TEMA === 'light' ? 'dark' : 'light'; lsSet('ea.tema', TEMA); temaAplica(); render(); return; }
-  const b = e.target.closest('[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-jord],[data-jatalho]'); if (!b) return;
+  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-jord],[data-jatalho]'); if (!b) return;
   const d = b.dataset;
   if (d.liga) { S.liga = d.liga; lsSet('ea.liga', S.liga); }
   else if (d.lver) S.lver = d.lver;
@@ -1195,6 +1255,8 @@ document.addEventListener('click', (e) => {
   else if (d.jdia || d.jcat) { if (b.closest('.cof')) S.jdup = true; if (d.jdia) S.jdia = d.jdia; if (d.jcat) S.jcat = d.jcat; S.jmax = 40; S.jfil = 'todas'; }
   else if (d.jfil) { S.jfil = d.jfil; S.jmax = 40; }
   else if (d.jcorte) S.jcorte = d.jcorte;
+  else if (d.jlpf) S.jlpf = d.jlpf;
+  else if (d.jlig) S.jlig = S.jlig === d.jlig ? '' : d.jlig;
   else if (d.jatalho) { S.tab = 'juiz'; lsSet('ea.tab', 'juiz'); S.jdia = D.dia; S.jd1 = 'seg'; S.jd2 = d.jatalho === 'mix' ? 'risco' : 'seg'; S.jord = 'hora'; S.jcat = 'seg'; S.jdup = true; }
   else if (d.jd1) S.jd1 = d.jd1;
   else if (d.jd2) S.jd2 = d.jd2;
