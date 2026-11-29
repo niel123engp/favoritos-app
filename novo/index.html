@@ -57,6 +57,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:18px}
 .brand .logo i{width:6px;height:6px;border-radius:50%;background:var(--ink)}.brand .logo i:nth-child(3n){opacity:.3}
 .brand b{font:800 19px/1 var(--display);letter-spacing:-.01em;display:block}.brand small{color:var(--muted);font-size:12px}
 .pulse{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 11px;white-space:nowrap}
+.pulse.w i{background:var(--amber);box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 20%,transparent)}
 .pulse i{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px}
@@ -373,7 +374,9 @@ details.maq>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:4px 
 
 <script>
 // ENTRADAS ASSERTIVAS — o app só mostra o que o robô manda. A chance de cada proposta vem dos jogos gêmeos do nosso banco.
-const FONTE = window.E2_API || 'dados.json';
+const API = window.E2_API || '', RETRATO = 'dados.json';   // API = endereço do robô (dados vivos); sem ele, ou se ele falhar, vale o retrato
+let VIVO = false, LIDO = 0;
+const parado = () => VIVO && D && D.geradoMs && Date.now() - D.geradoMs > 75 * 60000;
 const $ = (s) => document.querySelector(s);
 const h = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const f2 = (n) => (n == null ? '—' : Number(n).toFixed(2).replace('.', ','));
@@ -1099,11 +1102,13 @@ function render() {
   if (!D) return;
   const wide = matchMedia('(min-width:1080px)').matches; let tab = S.tab; if (wide && tab === 'bilhete') tab = 'top';
   const V = { top: vTop, ligas: vLigas, bilhete: () => vSlip('M'), prova: vProva, juiz: vJuiz, escola: vEscola, fluxo: vFluxo };
-  $('#view').innerHTML = (D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)();
+  $('#view').innerHTML = (parado() ? `<div class="demo" role="alert"><b>⏸️ Robô parado.</b> Os dados são de ${h(D.geradoEm || '')} e deveriam se renovar a cada 30 minutos. <b>Não use para apostar</b> até voltar.</div>`
+    : D.publico && VIVO ? `<div class="demo" role="note"><b>🧪 Em teste.</b> Os dados se atualizam sozinhos a cada 30 minutos (última vez: ${h(D.geradoEm || '')}). Estamos medindo antes de valer dinheiro. Nada aqui é promessa de lucro.</div>`
+    : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)();
   $('#side').innerHTML = wide ? vSlip('D') : '';
   $('#nav').innerHTML = TABS.map((t) => `<button data-tab="${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}${t[0] === 'bilhete' && S.slip.length ? `<span class="badge">${S.slip.length}</span>` : ''}</button>`).join('');
   $('#tema').innerHTML = TEMA === 'light' ? '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.500z"/></svg><span>Escuro</span>' : '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></svg><span>Claro</span>'; $('#tema').setAttribute('aria-label', TEMA === 'light' ? 'Mudar para tema escuro' : 'Mudar para tema claro');
-  $('#pulse').innerHTML = `<i></i>dados de ${h(D.geradoEm || '')}`;
+  $('#pulse').innerHTML = `<i></i>${VIVO ? (parado() ? 'parado desde ' : 'atualizado ') + h(D.geradoEm || '') : 'retrato de ' + h(D.geradoEm || '')}`; $('#pulse').className = 'pulse' + (VIVO && !parado() ? '' : ' w');
   $('#over').innerHTML = S.ficha ? vFicha() : S.time ? vTime() : '';
   document.documentElement.style.overflow = S.ficha || S.time ? 'hidden' : '';
 }
@@ -1138,13 +1143,24 @@ document.addEventListener('click', (e) => {
 document.addEventListener('input', (e) => { const g = e.target.dataset.g; if (g) { S[g] = e.target.value; lsSet('ea.' + g, S[g]); return; } if (!e.target.dataset.odd) return; S.oddCasa = e.target.value; document.querySelectorAll('[data-verd]').forEach((q) => { q.innerHTML = veredito(); }); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.ficha || S.time)) { S.ficha = null; S.time = null; render(); } });
 let larg = innerWidth; addEventListener('resize', () => { if (innerWidth === larg) return; larg = innerWidth; clearTimeout(window.__r); window.__r = setTimeout(render, 150); });
-fetch(FONTE).then((r) => r.json()).then((j) => {
-  if (!j || !j.ok) throw new Error((j && j.erro) || 'resposta vazia');
-  D = j; IDX = {}; [...j.hoje, ...j.proximo].forEach((g) => { IDX[g.id] = g; });
+function recebe(j, vivo) {
+  const primeira = !D; D = j; VIVO = vivo; LIDO = Date.now(); ERRO = null; IDX = {}; [...j.hoje, ...j.proximo].forEach((g) => { IDX[g.id] = g; });
   S.slip = S.slip.filter((l) => merc(jogo(l.id), l.m) && !jogo(l.id).comecou);
-  S.dia = abertos('hoje').length >= abertos('proximo').length ? 'hoje' : 'proximo';
-  render();
-}).catch((err) => { ERRO = String(err && err.message || err); render(); });
+  if (primeira || !abertos(S.dia).length) S.dia = abertos('hoje').length >= abertos('proximo').length ? 'hoje' : 'proximo';
+  if (!primeira) { if (S.gen && S.gen.ticks.some((t) => t.legs.some((l) => !merc(jogo(l.id), l.m)))) S.gen = null; if (S.ficha && !jogo(S.ficha)) S.ficha = null; }
+  // dados novos chegando com a pessoa digitando ou com uma ficha aberta: guarda e mostra no próximo toque, sem puxar a tela
+  const ocupado = !primeira && (S.ficha || S.time || (document.activeElement && document.activeElement.tagName === 'INPUT'));
+  if (!ocupado) render();
+}
+function carregar() {
+  const pega = (u) => fetch(u, { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (!j || !j.ok || !j.hoje) throw new Error((j && j.erro) || 'resposta vazia'); return j; });
+  const vivo = API ? pega(API).then((j) => [j, true]) : Promise.reject(new Error('sem robô'));
+  vivo.catch(() => (D ? Promise.reject(new Error('mantém o que já tem')) : pega(RETRATO).then((j) => [j, false])))
+    .then((r) => recebe(r[0], r[1]))
+    .catch((err) => { if (!D) { ERRO = String(err && err.message || err); render(); } else render(); });
+}
+carregar();
+if (API) { setInterval(carregar, 10 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - LIDO > 5 * 60000) carregar(); }); }
 </script>
 
 </body>
