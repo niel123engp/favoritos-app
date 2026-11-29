@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: gramado à noite. Computador = cabine com 3 colunas (menu, propostas, bilhete). Celular = uma coluna com menu embaixo.
-   Assinatura: a arquibancada de pontos, onde cada ponto é um jogo gêmeo do nosso banco. Tema único escuro, por escolha. */
+   Assinatura: a arquibancada de pontos, onde cada ponto é um jogo gêmeo do nosso banco. Tema escuro por padrão; claro à escolha da pessoa (botão no topo). */
 :root{
   color-scheme:dark;
   --bg:#06120c; --bg2:#0a1a12; --surface:#0f2319; --raise:#153024; --line:#214233; --line2:#2e5a45;
@@ -21,11 +21,26 @@
   --amber:#ffc857; --good:#5fe39c; --bad:#ff7a6b; --sky:#86d6ff; --paper:#f4f0df; --paperink:#17221b;
   --display:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif; --body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
   --r:18px;
+  --glow1:#17402c; --glow2:#0f2f20; --hero1:#17402c; --hero2:#0f2a1d; --hero3:#0b1e15; --onamber:#4b3a05;
 }
+/* tema claro: papel de súmula. A pessoa escolhe no botão do topo e o app lembra. */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f2efe1; --bg2:#e9e5d2; --surface:#fbf9ef; --raise:#ffffff; --line:#d8d3bb; --line2:#b4c2a8;
+  --fg:#12221a; --soft:#2b3f33; --muted:#55665b; --dim:#8b978c; --ink:#fffdf4;
+  --amber:#a56600; --good:#17804d; --bad:#c23b2a; --sky:#1b6a9e; --paper:#fffdf4; --paperink:#17221b;
+  --glow1:#dfe9cf; --glow2:#e6e2c8; --hero1:#e3eed6; --hero2:#eef0dc; --hero3:#f7f4e6; --onamber:#fff3d6;
+}
+:root[data-theme="light"] .slip,:root[data-theme="light"] .stage.you{border:1px solid var(--line2);box-shadow:0 6px 22px rgba(40,60,40,.10)}
+:root[data-theme="light"] .box{box-shadow:0 1px 0 rgba(40,60,40,.04)}
+.tema{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 11px;white-space:nowrap}
+.tema:hover{color:var(--fg);border-color:var(--line2)}.tema svg{width:15px;height:15px}
+.railr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:520px){.tema span{display:none}.tema{padding:7px}}
 *{box-sizing:border-box}
 html,body{background:var(--bg)}
 body{color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;
-  background:radial-gradient(90% 50% at 70% -10%,#17402c 0%,transparent 60%),radial-gradient(60% 40% at 0% 0%,#0f2f20 0%,transparent 70%),var(--bg);background-attachment:fixed;
+  background:radial-gradient(90% 50% at 70% -10%,var(--glow1) 0%,transparent 60%),radial-gradient(60% 40% at 0% 0%,var(--glow2) 0%,transparent 70%),var(--bg);background-attachment:fixed;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 button,input{font:inherit;color:inherit}
@@ -61,7 +76,7 @@ p{margin:0}
 .grow{flex:1;min-width:0}
 /* herói */
 .hero{position:relative;overflow:hidden;border-radius:26px;border:1px solid var(--line2);padding:22px 20px;
-  background:linear-gradient(135deg,#17402c 0%,#0f2a1d 55%,#0b1e15 100%)}
+  background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 55%,var(--hero3) 100%)}
 .hero::before{content:"";position:absolute;right:-70px;top:-70px;width:300px;height:300px;border:2px solid color-mix(in srgb,var(--fg) 9%,transparent);border-radius:50%}
 .hero::after{content:"";position:absolute;right:79px;top:-20px;bottom:-20px;width:2px;background:color-mix(in srgb,var(--fg) 8%,transparent)}
 .hero>*{position:relative;z-index:1}
@@ -124,7 +139,7 @@ p{margin:0}
 .lens button .e{grid-row:1/3;font-size:24px;line-height:1}
 .lens button b{font:700 14px/1.15 var(--display);text-wrap:balance}
 .lens button small{font-size:11px;color:var(--muted);grid-column:2;line-height:1.25}
-.lens button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--ink)}.lens button[aria-pressed="true"] small{color:#4b3a05}
+.lens button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--ink)}.lens button[aria-pressed="true"] small{color:var(--onamber)}
 .lens button.l-doido[aria-pressed="true"]{background:linear-gradient(135deg,#ff8a5c,#ffc857)}
 .fala{margin-top:7px;font:500 13px/1.3 var(--body);color:var(--amber);display:flex;gap:6px;align-items:baseline}
 .fala::before{content:"“";font:800 20px/0 var(--display);position:relative;top:5px}
@@ -332,7 +347,7 @@ details.maq>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:4px 
   <div class="rail">
     <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><div><b>Entradas Assertivas</b><small>motor de jogos gêmeos</small></div></div>
     <nav class="tabs" id="nav" aria-label="Telas"></nav>
-    <span class="pulse" id="pulse"><i></i>carregando</span>
+    <div class="railr"><button class="tema" id="tema" data-tema="1" type="button"></button><span class="pulse" id="pulse"><i></i>carregando</span></div>
   </div>
   <main id="view"><div class="box"><p class="note">Carregando os jogos…</p></div></main>
   <aside class="side" id="side"></aside>
@@ -352,6 +367,9 @@ const mil = (n) => Number(n).toLocaleString('pt-BR');
 const dmy = (iso) => String(iso || '').split('-').reverse().join('/');
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let TEMA = lsGet('ea.tema') === 'light' ? 'light' : 'dark';
+const temaAplica = () => { document.documentElement.dataset.theme = TEMA; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = TEMA === 'light' ? '#f2efe1' : '#06120c'; };
+temaAplica();
 const I = {
   top: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', bilhete: '<path d="M4 5h16v4a2 2 0 000 4v6H4v-6a2 2 0 000-4z"/><path d="M14 5v14" stroke-dasharray="2 3"/>',
   prova: '<path d="M4 4v16h16"/><path d="M7 16l4-5 3 2 5-7"/>', juiz: '<path d="M12 3v18M6 21h12M5 7h14M5 7l-3 7a3.5 3.5 0 006 0zM19 7l-3 7a3.5 3.5 0 006 0z"/>',
@@ -713,7 +731,7 @@ function vTime() {
     ${t.u5 ? `<div class="row" style="margin-top:10px"><span class="note">Últimos 5</span>${forma(t.u5)}</div>` : ''}</div>${mascote(MASCTAG[k] || 'festa', 104)}</div>
   ${px ? `<button class="prox" ${px.g ? `data-ficha="${h(px.id)}"` : 'disabled'}><span><b>Joga ${quando}</b>, ${px.m ? 'em casa' : 'fora'}, contra ${h(px.adv)}<small>${px.g ? 'Toque para ver as propostas e os jogos gêmeos deste jogo' : 'Jogo na lista da DG, ainda sem leitura do PackBall'}</small></span>${ic('seta')}</button>` : `<p class="note">Sem jogo deste time pelo campeonato na lista da DG de hoje e de amanhã.</p>`}
   <div class="box"><h3>O momento</h3>${t.tags.length ? `<div class="mom">${t.tags.map((x) => `<div class="${x.tom}"><span>${x.e}</span><span><b>${h(x.n)}</b><small>${h(x.d)}</small></span></div>`).join('')}</div>` : '<p class="note" style="margin-top:10px">Nada fora do normal: time na média do campeonato.</p>'}</div>
-  <div class="box"><h3>O que costuma dar nos jogos dele</h3><p class="note" style="margin:6px 0 14px">A barra é o time. O risco branco é a média do campeonato. Quanto mais longe do risco, mais o time foge do normal.</p>
+  <div class="box"><h3>O que costuma dar nos jogos dele</h3><p class="note" style="margin:6px 0 14px">A barra é o time. O risquinho é a média do campeonato. Quanto mais longe do risco, mais o time foge do normal.</p>
     <div class="costuma">
       ${linha('Vence', t.v, t.j, null, 'em casa ' + t.casa.v + ' de ' + t.casa.j + ' · fora ' + t.fora.v + ' de ' + t.fora.j)}
       ${linha('Marca gol', t.marca, gj, null, 'serve para "time marca" e "os dois marcam"')}
@@ -865,8 +883,8 @@ function vJuiz() {
     <h1>Prometeu, tem que <em>cumprir</em></h1>
     <p class="lead">O Juiz pegou as propostas de cada aba, dia por dia, e conferiu uma a uma com o placar final: <b>${mil(tot.g)} green em ${mil(tot.n)} conferidas</b>. Green é green, red é red, sem choro e sem VAR amigo.</p></div>${mascote('policia', 110)}</div></section>
   <div><h3 style="margin-bottom:10px">O acumulado de cada aba</h3><div class="jc">${cards}</div>
-    <p class="note" style="margin-top:10px">A barra é o que acertou. O risco branco é o que o motor prometia. Colado no risco é o certo: quer dizer que a chance mostrada no app é de verdade. Toque numa aba para conferir.</p></div>
-  <div class="box"><h3>Acerto por dia, aba por aba</h3><p class="note" style="margin:6px 0 0">Cada coluna é um dia. Risco branco: o prometido. Toque numa coluna para abrir aquele dia.</p><div class="jm">${minis}</div></div>
+    <p class="note" style="margin-top:10px">A barra é o que acertou. O risquinho é o que o motor prometia. Colado no risco é o certo: quer dizer que a chance mostrada no app é de verdade. Toque numa aba para conferir.</p></div>
+  <div class="box"><h3>Acerto por dia, aba por aba</h3><p class="note" style="margin:6px 0 0">Cada coluna é um dia. Risquinho: o prometido. Toque numa coluna para abrir aquele dia.</p><div class="jm">${minis}</div></div>
   <div class="box" id="jdia"><div class="row" style="justify-content:space-between;gap:10px"><h3>Confira o dia</h3><div class="scroll"><div class="seg" role="group" aria-label="Aba">${JCAT.map((c) => `<button data-jcat="${c[0]}" aria-pressed="${c[0] === cat}"><span aria-hidden="true">${c[1]}</span>${c[2]}</button>`).join('')}</div></div></div>
     <div style="margin-top:12px">${dias}</div>
     <div class="grid3" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="stat"><b class="ok">${R.g}</b><span>✅ green</span></div><div class="stat"><b class="no">${R.r}</b><span>❌ red</span></div><div class="stat"><b>${R.n ? pc(R.deu) : '—'}</b><span>de acerto · o motor prometia ${R.n ? pc(R.disse) : '—'}</span></div>${R.ab ? `<div class="stat"><b>${R.ab}</b><span>⏳ ${vivo ? 'ainda vão jogar ou estão em campo' : 'sem placar no registro'}</span></div>` : ''}</div>
@@ -1007,11 +1025,13 @@ function render() {
   $('#view').innerHTML = (D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)();
   $('#side').innerHTML = wide ? vSlip('D') : '';
   $('#nav').innerHTML = TABS.map((t) => `<button data-tab="${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}${t[0] === 'bilhete' && S.slip.length ? `<span class="badge">${S.slip.length}</span>` : ''}</button>`).join('');
+  $('#tema').innerHTML = TEMA === 'light' ? '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.500z"/></svg><span>Escuro</span>' : '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></svg><span>Claro</span>'; $('#tema').setAttribute('aria-label', TEMA === 'light' ? 'Mudar para tema escuro' : 'Mudar para tema claro');
   $('#pulse').innerHTML = `<i></i>dados de ${h(D.geradoEm || '')}`;
   $('#over').innerHTML = S.ficha ? vFicha() : S.time ? vTime() : '';
   document.documentElement.style.overflow = S.ficha || S.time ? 'hidden' : '';
 }
 document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-tema]')) { TEMA = TEMA === 'light' ? 'dark' : 'light'; lsSet('ea.tema', TEMA); temaAplica(); render(); return; }
   const b = e.target.closest('[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais]'); if (!b) return;
   const d = b.dataset;
   if (d.liga) { S.liga = d.liga; lsSet('ea.liga', S.liga); }
