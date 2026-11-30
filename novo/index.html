@@ -408,6 +408,13 @@ details.maq>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:4px 
 .fonte b{font-size:14px}.fonte small{display:block;color:var(--muted);margin-top:3px}.fonte em{font-style:normal;color:var(--soft);display:block;margin-top:3px}
 .xp{height:14px;border-radius:7px;background:var(--bg2);overflow:hidden;position:relative}.xp i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--good));border-radius:7px}
 .passos{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:12px;counter-reset:p}.passos>div{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg2);font-size:13px;color:var(--soft)}.passos b{display:block;color:var(--fg);font-size:14px;margin-bottom:4px}
+.jg{display:grid;gap:4px;margin-bottom:10px;padding:12px 14px}.jg.ini{opacity:.65}.jgh{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}.jgh time{font-weight:700;color:var(--amber)}
+.jgb{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:4px 0}.jgt{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font:700 17px/1.2 var(--display)}.jgt i{font-style:normal;color:var(--muted)}.jgb .ic{flex:none;color:var(--muted)}
+.pvm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:4px}.pvm b{color:var(--fg)}
+.gbusca{width:100%;margin:6px 0 12px;padding:11px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--bg2);color:var(--fg);font:inherit}
+.pvr{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.dvs{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px 10px;align-items:center}.dvs .num{font-weight:700;font-size:15px}.dvs .num:last-child{text-align:right}.dvs>span.num:nth-child(3n){text-align:right}
+.mid2{display:grid;gap:3px;text-align:center}.mid2 small{color:var(--muted);font-size:11px}.mid2 .dim{color:var(--dim)}.dv{height:8px;border-radius:99px;background:color-mix(in srgb,var(--sky) 55%,var(--bg2));overflow:hidden}.dv i{display:block;height:100%;background:var(--good)}
 </style>
 
 <div class="shell">
@@ -554,7 +561,7 @@ const cada = (p) => (p >= .5 ? 'mais da metade das vezes' : 'cerca de 1 a cada '
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
 let D = null, ERRO = null, IDX = {};
-const S = { liga: lsGet('ea.liga') || 'I1', lver: 'tabela', time: null, tab: lsGet('ea.tab') || 'top', dia: null, lente: ['seg', 'risco', 'doido', 'preco'].includes(lsGet('ea.lente')) ? lsGet('ea.lente') : 'seg', max: 20, slip: [], ficha: null, fm: null, oddCasa: '', histDia: null, gq: lsGet('ea.gq') || '5', godd: lsGet('ea.godd') || '1,60', gpm: lsGet('ea.gpm') || '70', gen: null, ord: lsGet('ea.ord') === 'rank' ? 'rank' : 'hora', mais: ['prova', 'escola', 'fluxo'].includes(lsGet('ea.mais')) ? lsGet('ea.mais') : 'prova', jacc: {}, jq: '' };
+const S = { gdia: 'hoje', gfil: lsGet('ea.gfil') === 'todos' ? 'todos' : 'top', gj: null, gbusca: '', liga: lsGet('ea.liga') || 'I1', lver: 'tabela', time: null, tab: lsGet('ea.tab') || 'top', dia: null, lente: ['seg', 'risco', 'doido', 'preco'].includes(lsGet('ea.lente')) ? lsGet('ea.lente') : 'seg', max: 20, slip: [], ficha: null, fm: null, oddCasa: '', histDia: null, gq: lsGet('ea.gq') || '5', godd: lsGet('ea.godd') || '1,60', gpm: lsGet('ea.gpm') || '70', gen: null, ord: lsGet('ea.ord') === 'rank' ? 'rank' : 'hora', mais: ['prova', 'escola', 'fluxo'].includes(lsGet('ea.mais')) ? lsGet('ea.mais') : 'prova', jacc: {}, jq: '' };
 if (['prova', 'escola', 'fluxo'].includes(S.tab)) { S.mais = S.tab; S.tab = 'mais'; }
 try { const s = JSON.parse(lsGet('ea.slip') || '[]'); if (Array.isArray(s)) S.slip = s; } catch (e) {}
 
@@ -1322,8 +1329,143 @@ function vNovidades() {
     + (It.length ? It.map((i) => `<article class="box nv"><time>${h(i.x.hora)}</time><span class="em">${i.e}</span><div><p class="k">${h(i.tipo)}</p><h3>${i.tit}</h3><p class="tx">${i.txt}</p></div></article>`).join('') : '<div class="box"><p class="note">Ainda sem novidade para os jogos que não começaram. O robô olha de novo em 30 minutos.</p></div>')
     + '<p class="note">Atualizado com os dados de ' + h(D.geradoEm || '') + '. Frase é curiosidade, não é promessa nem sinal de aposta.</p>';
 }
+I.campo = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/>';
+/* ---------- JOGOS DO DIA: ficha completa jogo a jogo, sem precisar abrir o PackBall (R$ 0) ---------- */
+const PREST = { 'Premier League': 10, 'Brasileirão': 10, 'Champions League': 10, 'Libertadores': 10, 'LaLiga': 9, 'Serie A': 9, 'Bundesliga': 9, 'Ligue 1': 8, 'Liga Portugal': 7, 'Eredivisie': 6, 'Liga MX': 6, 'MLS': 6, 'Süper Lig': 6, 'Argentina': 6, 'Championship': 5, 'Brasileirão Série B': 4 };
+const prest = (l) => (PREST[l] != null ? PREST[l] : 3);
+const achaTime = (liga, nome) => { for (const L of D.ligas || []) { if (L.dg && liga && L.dg !== liga) continue; const t = L.times.find((q) => mMesmo(q.n, nome)); if (t) return { L, t }; } return null; };
+const mRep = (x) => (x.g && x.g.rep && x.g.rep.fatos && x.g.rep.fatos.length ? x.g.rep : null);
+function pvr(x) {
+  const g = x.g, pv = g.mercados[0].p, em = merc(x, 'emp'), pe = em ? em.p : 0, pz = Math.max(0, 1 - pv - pe), pm = g.pm || {};
+  const fav = { nome: g.fav, preco: pm.fav, real: pv }, emp = { nome: 'Empate', preco: pm.emp, real: pe }, zeb = { nome: g.zebra, preco: pm.zebra, real: pz };
+  return { fav, emp, zeb, lista: g.casaFav ? [fav, emp, zeb] : [zeb, emp, fav], n: g.gemeos };
+}
+const leDif = (preco, real) => { if (preco == null || real == null) return ['', '', '']; const d = (real - preco) * 100; return Math.abs(d) < 3 ? ['', 'bate com o preço', d] : d > 0 ? ['g', 'vence mais do que o preço diz', d] : ['b', 'vence menos do que o preço diz', d]; };
+function interesse(x) {
+  const g = x.g; let s = prest(x.liga) * 1.2; if (!g) return s - 6;
+  const p = g.casa && g.fora && g.casa.pos && g.fora.pos ? [g.casa.pos, g.fora.pos] : null;
+  if (p && p[0] <= 4 && p[1] <= 4) s += 3; if (p && Math.abs(p[0] - p[1]) <= 2) s += 1;
+  if (motJogo(x).nota) s += 3; if (mRep(x)) s += 2;
+  const r = pvr(x); if (r.fav.preco != null && Math.abs(r.fav.real - r.fav.preco) >= .04) s += 2;
+  if (g.mediaGols >= 3.2) s += 1; if (Math.max(...g.mercados.map((m) => m.p || 0)) >= .8) s += 1;
+  return s;
+}
+function manchete(x) {
+  const g = x.g, r = pvr(x), pv = r.fav.real, L = [], F = g.fav, Z = g.zebra, tC = achaTime(x.liga, x.casa), tF = achaTime(x.liga, x.fora);
+  if (pv >= .62) L.push(`${F} é o pai de todos aqui: vence ${Math.round(pv * 10)} a cada 10. ${Z} vai precisar de milagre ou de um VAR bem humorado.`);
+  if (pv < .42) L.push('Jogo de cara ou coroa com sotaque de futebol: ninguém é favorito de verdade. Aqui o jeito é ler o preço com lupa.');
+  if (g.mediaGols >= 3.2) L.push(`Jogo para quem gosta de gol: os dois somam ${f1(g.mediaGols)} por jogo. Goleiro, reze.`);
+  if (g.mediaGols != null && g.mediaGols <= 2) L.push(`Remédio para insônia: só ${f1(g.mediaGols)} gols por jogo entre os dois. Traga um cobertor.`);
+  if (!g.casaFav) L.push(`O favorito joga fora de casa. ${F} vai ter que ganhar no grito do outro lado.`);
+  const zb = g.sinais && g.sinais.zebAlta; if (zb) L.push(`${Z} chega melhor que ${F}. Favorito de crachá, não de cartaz?`);
+  const tg = [tC, tF].filter(Boolean).map((q) => falaTime(q.t)); tg.forEach((t) => L.push(t));
+  if (!L.length) L.push('Jogo de meio de tabela: sem drama, sem herói, sem desculpa. Vale ler os números antes de mexer no bolso.');
+  return L[hue(x.id + 'm') % L.length];
+}
+function atencao(x) {
+  const g = x.g, o = [], S_ = g.sinais || {}, m0 = g.mercados[0];
+  contra(x, m0).forEach((q) => o.push([q.e, q.t, 'a']));
+  if (!g.casaFav) o.push(['✈️', `O favorito (${g.fav}) joga fora de casa: um nível abaixo na régua.`, 'a']);
+  [['casa', x.casa], ['fora', x.fora]].forEach(([k, nome]) => { const L = g[k]; if (!L) return;
+    if (L.esc != null && L.esc < 70) o.push(['🔒', `${nome} com só ${L.esc}% dos titulares${L.tipo ? ' (escalação ' + L.tipo + ')' : ''}`, 'b']);
+    if (L.desf && L.desf.length) o.push(['🤕', `${nome}: desfalque(s) ${L.desf.slice(0, 4).map((d) => d.nome || d).join(', ')}`, 'b']); });
+  if (g.queda != null && Math.abs(g.queda) >= 4) o.push([g.queda < 0 ? '💸' : '💨', `Odd do favorito ${g.queda < 0 ? 'caiu ' + f1(-g.queda) + '%: dinheiro entrando' : 'subiu ' + f1(g.queda) + '%: dinheiro saindo'}`, g.queda < 0 ? 'g' : 'a']);
+  if (S_.empF || S_.empZ) o.push(['🪢', (S_.empF && S_.empF.t) || S_.empZ.t, 'a']);
+  const mo = motJogo(x); if (mo.nota) o.push([mo.nota[0], mo.nota[1], 'a']);
+  const rp = mRep(x); if (rp) rp.fatos.filter((f) => /notícia|desfalques|sem peso|má fase/.test(f.tipo)).slice(0, 4).forEach((f) => o.push([f.icone, f.txt, f.tipo === 'notícia' || f.tipo === 'jogo sem peso' ? 'b' : 'a']));
+  const seen = {}; return o.filter((q) => (seen[q[1]] ? false : (seen[q[1]] = 1))).slice(0, 9);
+}
+const SELO = { ajuda: ['g', 'testado: ajuda'], 'na odd': ['', 'já está na odd'], 'sem teste': ['', 'sem teste ainda'], 'notícia': ['a', 'notícia da web: confira'] };
+function cardJogo(x, top) {
+  const g = x.g, ini = x.comecou || x.res;
+  if (!g) return `<article class="box jg"><div class="jgh"><time class="num">${h(x.hora)}</time><span>${h(x.liga)}</span></div><b class="jgt">${h(x.casa)} × ${h(x.fora)}</b><p class="note" style="margin-top:6px">Jogo na lista da DG, ainda sem leitura do PackBall. O robô tenta de novo em 30 minutos.</p></article>`;
+  const r = pvr(x), f = r.fav, dif = leDif(f.preco, f.real), mo = motJogo(x), rp = mRep(x), at = atencao(x).filter((q) => q[2] === 'b').length;
+  return `<article class="box jg${ini ? ' ini' : ''}"><div class="jgh"><time class="num">${h(x.hora)}</time><span>${top ? '⭐ ' : ''}${h(x.liga)}</span>${ini ? `<span class="chip">${x.placar ? 'placar ' + h(x.placar) : 'já começou'}</span>` : ''}</div>
+  <button class="jgb" data-gabrir="${h(x.id)}" aria-label="Abrir ${h(x.casa)} contra ${h(x.fora)}"><span class="jgt">${crest(x.casa)}<b>${h(x.casa)}</b><i>×</i><b>${h(x.fora)}</b>${crest(x.fora)}</span>${ic('seta')}</button>
+  <div class="row" style="gap:10px;flex-wrap:wrap;margin:6px 0 2px">${g.ult5 && g.ult5.casa && g.ult5.fora ? `<span class="note">${h(x.casa.split(' ')[0])}</span>${forma(g.ult5.casa)}<span class="note">${h(x.fora.split(' ')[0])}</span>${forma(g.ult5.fora)}` : ''}</div>
+  <div class="fala"><span>${h(manchete(x))}</span></div>
+  ${f.preco != null ? `<div class="pvm"><span>Pelo preço, <b>${h(f.nome)}</b> vence <b>${pc(f.preco)}</b>. Nos ${r.n} jogos parecidos venceu <b>${pc(f.real)}</b>.</span>${dif[0] || dif[1] ? `<span class="chip ${dif[0]}">${dif[2] > 0 ? '+' : '–'}${Math.abs(Math.round(dif[2]))} pts · ${h(dif[1])}</span>` : ''}</div>` : ''}
+  <div class="chips">${mo.chips}${rp ? '<span class="chip a">📰 tem notícia</span>' : ''}${at ? `<span class="chip b">⚠️ ${at} ponto(s) de atenção</span>` : ''}${x.entrada ? `<span class="chip g">${x.entrada.tipo === 'firme' ? '✅ favorito firme' : '🛡️ com proteção'}</span>` : ''}</div></article>`;
+}
+function vJogos() {
+  const dia = S.gdia === 'proximo' ? 'proximo' : 'hoje', Lg = (D[dia] || []).slice().sort((a, b) => hMin(a.hora) - hMin(b.hora)), q = (S.gbusca || '').toLowerCase().trim();
+  const sc = Lg.map((x) => ({ x, s: interesse(x) })).sort((a, b) => b.s - a.s), nTop = Math.min(12, Math.max(5, Math.round(Lg.length * .2)));
+  const top = {}; sc.filter((o) => o.x.g && !o.x.comecou && !o.x.res).slice(0, nTop).forEach((o) => { top[o.x.id] = 1; });
+  const fil = S.gfil === 'todos' ? 'todos' : 'top';
+  const L = Lg.filter((x) => (fil === 'todos' || top[x.id]) && (!q || (x.casa + ' ' + x.fora + ' ' + x.liga).toLowerCase().includes(q)));
+  const tem = Lg.length;
+  return `<section class="hero"><div class="heroL"><div><div class="eyebrow">Jogos do dia · custo R$ 0</div><h1>Todo o jogo, <em>sem abrir o PackBall</em></h1><p class="lead">Toque num jogo e veja a fase dos dois times, o que as notícias dizem, os pontos de atenção e o que o preço diz contra o que de fato acontece em jogos parecidos. Tudo em ordem de horário.</p></div>${mascote('festa', 96)}</div></section>
+  <div class="lens2" role="group" aria-label="Dia"><button data-gdia="hoje" aria-pressed="${dia === 'hoje'}">${h(dataDia('hoje'))}</button><button data-gdia="proximo" aria-pressed="${dia === 'proximo'}">${h(dataDia('amanha'))}</button></div>
+  <div class="lens2" role="group" aria-label="Quais jogos"><button data-gfil="top" aria-pressed="${fil === 'top'}">⭐ Os principais (${Object.keys(top).length})</button><button data-gfil="todos" aria-pressed="${fil === 'todos'}">Todos os ${tem} jogos</button></div>
+  <input class="gbusca" data-gbusca="1" type="search" placeholder="Buscar time ou campeonato" value="${h(S.gbusca || '')}" aria-label="Buscar jogo">
+  <div id="glist">${gLista(L, top, fil)}</div>
+  <p class="note" style="margin-top:12px">⭐ = jogos com mais coisa em jogo: campeonato forte, times bem na tabela, algo em disputa, notícia ou preço fora do normal. É só um jeito de organizar a tela: não muda nenhuma proposta. Atualizado com os dados de ${h(D.geradoEm || '')}.</p>`;
+}
+const gLista = (L, top, fil) => (L.length ? L.map((x) => cardJogo(x, !!top[x.id])).join('') : `<div class="box"><p class="note">Nenhum jogo ${fil === 'top' ? 'entre os principais ' : ''}com esse filtro. ${fil === 'top' ? 'Toque em "Todos" para ver a lista completa.' : ''}</p></div>`);
+function ladoDossie(x, k) {
+  const g = x.g, nome = k === 'casa' ? x.casa : x.fora, L = g[k], T = k === 'casa' ? g.tagsCasa : g.tagsFora, u5 = g.ult5 && g.ult5[k], ra = x.raio && x.raio[k], q = achaTime(x.liga, nome);
+  const mom = T && T.length ? `<div class="mom">${T.map((t) => `<div class="${t.tom}"><span>${t.e}</span><span><b>${h(t.n)}</b><small>${h(t.d)}</small></span></div>`).join('')}</div>` : '<p class="note" style="margin-top:10px">Fase normal: nada fora do comum.</p>';
+  const ult = q && q.t.ult && q.t.ult.length ? `<div class="ultj" style="margin-top:10px">${q.t.ult.slice(-6).map((u) => `<span class="num" style="color:var(--muted)">${h(u.d)}</span><span class="form"><i class="${u.r}">${u.r}</i></span><span>${u.m ? 'em casa' : 'fora'} · ${h(u.adv)}</span><span class="sc">${u.gp} x ${u.gc}</span><small>${u.esc != null ? '🚩 ' + u.esc + ' a ' + u.escC + ' · 🟨 ' + u.am : ''}</small>`).join('')}</div>` : '';
+  return `<div class="flat"><div class="row" style="gap:8px">${crest(nome)}<b class="grow" style="font:700 16px/1 var(--display)">${h(nome)}</b>${forma(u5)}</div>
+    ${q ? `<div class="fala" style="margin-top:8px"><span>${h(falaTime(q.t))}</span></div>` : ''}${mom}${ult}
+    <p class="note" style="margin-top:10px">${L && L.pos ? `<b>${L.pos}º</b> · ${L.pts} pts em ${L.j} jogos · gols ${L.gp} a ${L.gc}` : 'Sem tabela lida'}${ra ? ` · últimos ${ra.n10}: ${ra.v10}V ${ra.e10}E ${ra.d10}D` : ''}${L && L.mando ? ` · ${k === 'casa' ? 'em casa' : 'fora'}: ${L.mando.pts} pts em ${L.mando.j}` : ''}</p>
+    ${L ? `<div class="cmp" style="margin-top:8px"><span>Escalação</span><div class="bar ${L.esc >= 80 ? '' : L.esc >= 65 ? 'w' : 'b'}"><i style="width:${L.esc || 0}%"></i></div><b>${L.esc != null ? L.esc + '%' : '—'}</b></div>` : ''}
+    ${q ? `<button class="prox" data-time="${h(q.L.id + '|' + q.t.n)}" style="margin-top:10px"><span><b>Todos os números de ${h(nome)}</b><small>gols, escanteios, faltas, cartões, casa e fora, últimos jogos</small></span>${ic('seta')}</button>` : `<p class="note" style="margin-top:8px">Ficha completa por time só nos campeonatos da aba Ligas.</p>`}</div>`;
+}
+function numLado(x) {
+  const a = achaTime(x.liga, x.casa), b = achaTime(x.liga, x.fora); if (!a || !b) return '';
+  const A = a.t, B = b.t, sa = A.st, sb = B.st, M = a.L.media;
+  const lin = (rot, va, vb, un, ref) => va == null || vb == null ? '' : `<span class="num">${f1(va)}</span><div class="mid2"><small>${rot}</small><div class="dv"><i style="width:${Math.round(va / (va + vb || 1) * 100)}%"></i></div>${ref != null ? `<small class="dim">campeonato: ${f1(ref)}${un}</small>` : ''}</div><span class="num">${f1(vb)}</span>`;
+  return `<div class="box"><h3>Os dois lado a lado</h3><p class="note" style="margin:6px 0 10px">Por jogo. ${h(x.casa)} à esquerda, ${h(x.fora)} à direita. A barra mostra quem tem mais.</p><div class="dvs">
+  ${lin('Gols que faz', pj(A.gp, A.j), pj(B.gp, B.j), '', M.gols / 2)}${lin('Gols que leva', pj(A.gc, A.j), pj(B.gc, B.j), '', M.gols / 2)}
+  ${sa && sb ? lin('Escanteios a favor', sa.escP, sb.escP, '', M.esc / 2) + lin('Escanteios contra', sa.escC, sb.escC, '', M.esc / 2) + lin('Amarelos', sa.am, sb.am, '', M.cart / 2) + lin('Faltas que faz', sa.falP, sb.falP, '', M.fal / 2) + lin('Chutes', sa.ch, sb.ch, '', null) : ''}</div>
+  ${sa && sb ? '<p class="note" style="margin-top:8px">Escanteios, cartões, faltas e chutes: média dos últimos jogos de cada time (todas as competições).</p>' : '<p class="note" style="margin-top:8px">Escanteios, faltas e cartões deste campeonato entram quando o robô ler o PackBall dos dois times.</p>'}</div>`;
+}
+function vDossie() {
+  const x = jogo(S.gj); if (!x) return '';
+  const g = x.g; if (!g) return `<div class="scrim" data-gfecha="1"></div><div class="drawer" role="dialog"><button class="back" data-gfecha="1">${ic('volta')}Voltar</button><div class="box"><h3>${h(x.casa)} × ${h(x.fora)}</h3><p class="note" style="margin-top:8px">Ainda sem leitura do PackBall. Volte em 30 minutos.</p></div></div>`;
+  const r = pvr(x), f = r.fav, dif = leDif(f.preco, f.real), at = atencao(x), mo = motJogo(x), rp = mRep(x), m0 = g.mercados[0];
+  const pq = porque(x, m0, 4), ord = g.mercados.slice().sort((a, b) => b.p - a.p).slice(0, 4);
+  const tri = r.lista.map((t, i) => [t.real, i === 1 ? 'var(--amber)' : t === r.fav ? 'var(--good)' : 'var(--bad)', t.nome]);
+  const ent = x.entrada ? (x.entrada.tipo === 'firme' ? '✅ O app marca como <b>favorito firme</b>.' : '🛡️ O app marca como <b>favorito com proteção</b> (' + h(x.entrada.como || 'empate anula') + ').') : `⚪ O app <b>não marca entrada</b> aqui${x.semEntrada ? ': ' + h(x.semEntrada) : ''}.`;
+  const frase = f.preco == null ? '' : dif[0] === 'g' ? `Pelo preço, ${h(f.nome)} deveria vencer ${pc(f.preco)}, mas nos ${r.n} jogos parecidos venceu ${pc(f.real)}. O mercado parece estar sendo mão de vaca com ele.` : dif[0] === 'b' ? `Pelo preço, ${h(f.nome)} deveria vencer ${pc(f.preco)}, mas nos ${r.n} jogos parecidos venceu só ${pc(f.real)}. O preço está mais otimista que a história.` : `Pelo preço, ${h(f.nome)} deveria vencer ${pc(f.preco)} e nos ${r.n} jogos parecidos venceu ${pc(f.real)}. Preço e história concordam.`;
+  return `<div class="scrim" data-gfecha="1"></div><div class="drawer" role="dialog" aria-label="${h(x.casa)} x ${h(x.fora)}">
+  <button class="back" data-gfecha="1">${ic('volta')}Voltar</button>
+  <div class="duel"><div class="tm">${crest(x.casa, 1)}<b>${h(x.casa)}</b><small>${g.casa && g.casa.pos ? g.casa.pos + 'º na tabela' : 'mandante'}</small></div><div class="mid"><b>${h(x.hora)}</b><small>${h(x.liga)}</small></div><div class="tm">${crest(x.fora, 1)}<b>${h(x.fora)}</b><small>${g.fora && g.fora.pos ? g.fora.pos + 'º na tabela' : 'visitante'}</small></div></div>
+  <div class="meta" style="justify-content:center">${[g.estadio, g.clima, g.arbitro ? 'árbitro ' + g.arbitro : null].filter(Boolean).map(h).join(' · ')}</div>
+  <div class="box"><div class="eyebrow" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:600">Em 10 segundos</div>
+    <div class="fala" style="font-size:16px;margin-top:8px"><span>${h(manchete(x))}</span></div>
+    <ul class="why" style="margin-top:12px;font-size:14px;gap:8px"><li><span>🎯</span><span>${frase || 'Sem preço do PackBall para comparar.'}</span></li>
+    ${pq.length ? `<li><span>✅</span><span><b>A favor:</b> ${pq.slice(0, 2).map((q) => h(q.t)).join(' · ')}</span></li>` : ''}
+    ${at.length ? `<li><span>⚠️</span><span><b>Cuidado:</b> ${at.slice(0, 2).map((q) => h(q[1])).join(' · ')}</span></li>` : '<li><span>⚠️</span><span><b>Cuidado:</b> nenhum ponto de atenção nos dados.</span></li>'}
+    <li><span>🚦</span><span>${ent}</span></li></ul></div>
+
+  <div class="box"><h3>Pelo preço × o que realmente acontece</h3><p class="note" style="margin:6px 0 12px">"Preço" é a chance que a odd do mercado sugere (sem a margem da casa). "Jogos parecidos" é quantas vezes isso aconteceu nos ${r.n} jogos mais parecidos do nosso banco, com odds iguais às deste.</p>
+    <div class="tri">${tri.map((t) => `<i style="flex:${Math.max(.1, t[0])};background:${t[1]}">${pc(t[0])}</i>`).join('')}</div><div class="trilab"><span>${h(tri[0][2])}</span><span>empate</span><span>${h(tri[2][2])}</span></div>
+    ${r.lista.map((t) => { const d = leDif(t.preco, t.real); return t.preco == null ? '' : `<div class="pvr"><div class="row" style="justify-content:space-between"><b>${h(t.nome)}${t === r.fav ? ' <small style="color:var(--amber)">favorito</small>' : ''}</b>${d[1] ? `<span class="chip ${d[0]}">${d[2] > 0 ? '+' : '–'}${Math.abs(Math.round(d[2]))} pts · ${h(d[1])}</span>` : ''}</div>
+      <div class="cmp" style="margin-top:6px"><span>Preço diz</span><div class="bar w"><i style="width:${t.preco * 100}%"></i></div><b>${pc(t.preco)}</b><span>Jogos parecidos</span><div class="bar"><i style="width:${t.real * 100}%"></i></div><b>${pc(t.real)}</b></div></div>`; }).join('')}
+    <p class="note" style="margin-top:12px"><b>Papo reto:</b> ${frase} Com ${r.n} jogos, diferença abaixo de uns 5 pontos pode ser só acaso. Nos nossos testes, ${D.preco && D.preco.faixas ? 'quando a odd paga acima do justo dos gêmeos o resultado foi ' + sg(D.preco.faixas[0].por100) + ' por aposta em ' + D.preco.faixas[0].n + ' jogos (pouco para cravar)' : 'o preço ainda é uma pista, não uma regra'}.${m0.odd ? ` Na DG, <b>${h(m0.casaAposta)}</b> paga <b>${f2(m0.odd)}</b> pelo favorito; o justo seria ${f2(m0.justa)} (<b class="${m0.sobra >= 0 ? 'ok' : 'no'}">${sg(m0.sobra)}</b>).` : ''}</p></div>
+
+  ${rp ? `<div class="box"><h3>📰 Notícias e leitura do Report${rp.demo ? ' <span class="chip a">exemplo do protótipo: texto real de outro jogo</span>' : ''}</h3><ul class="why" style="margin-top:10px;font-size:13px;gap:10px">${rp.fatos.slice(0, 8).map((q) => { const s = SELO[q.selo] || ['', q.selo || '']; return `<li><span>${q.icone || '•'}</span><span><b>${h(q.tipo)}${q.time ? ' · ' + h(q.time) : ''}</b> ${h(q.txt)}${q.aposta ? `<small style="display:block;color:var(--soft)">Aposta ligada: ${h(q.aposta)}</small>` : ''}${q.hist ? `<small style="display:block;color:var(--muted)">${h(q.hist)}</small>` : ''}<span class="chip ${s[0]}" style="margin-top:4px">${h(s[1])}</span></span></li>`; }).join('')}</ul><p class="note" style="margin-top:8px">Lido em ${h(rp.lido || '—')}. Notícia vem de busca na web pelo robô: confira antes de apostar.</p></div>`
+    : `<div class="box"><h3>📰 Notícias</h3><p class="note" style="margin-top:8px">Nada lido para este jogo ainda. O robô de notícias lê os principais jogos do dia (desfalques, time poupado, jogo sem peso) e o aviso aparece aqui sozinho.</p></div>`}
+
+  <div class="box"><h3>⚠️ Pontos de atenção</h3>${at.length ? `<ul class="why" style="margin-top:10px;font-size:13px;gap:8px">${at.map((q) => `<li><span>${q[0]}</span><span>${h(q[1])}</span></li>`).join('')}</ul>` : '<p class="note" style="margin-top:8px">Nada que pese contra nos dados lidos.</p>'}
+    ${mo.chips ? `<div class="chips">${mo.chips}</div>` : ''}</div>
+
+  <div><h3 style="margin-bottom:8px">Fase e situação de cada time</h3><div class="two">${ladoDossie(x, 'casa')}${ladoDossie(x, 'fora')}</div></div>
+  ${numLado(x)}
+  <div class="box"><h3>Confronto, gols e odds</h3><ul class="why" style="margin-top:10px;font-size:13px;gap:8px">
+    ${g.h2h ? `<li><span>⚔️</span><span>Confronto direto: ${h(x.casa)} ${g.h2h.casa} · empates ${g.h2h.x} · ${h(x.fora)} ${g.h2h.fora}</span></li>` : ''}
+    ${g.mediaGols != null ? `<li><span>⚽</span><span>Média de gols nos jogos dos dois times: ${f1(g.mediaGols)}</span></li>` : ''}
+    ${g.odds ? `<li><span>💵</span><span>Odds do PackBall: ${h(x.casa)} ${f2(g.odds.c)} · empate ${f2(g.odds.x)} · ${h(x.fora)} ${f2(g.odds.f)}</span></li>` : ''}
+    ${g.pbChance != null ? `<li><span>📡</span><span>PackBall dá ${g.pbChance}% ao favorito (o mercado, ${pc(g.pm && g.pm.fav)})</span></li>` : ''}</ul></div>
+  <div class="box"><h3>Melhores propostas deste jogo</h3><div class="tw" style="margin-top:8px"><table><thead><tr><th>Proposta</th><th class="r">Chance</th><th class="r">Odd mínima</th></tr></thead><tbody>${ord.map((q) => `<tr><td>${h(q.txt)}</td><td class="r"><span class="num">${pc(q.p)}</span></td><td class="r"><span class="num">${f2(q.justa)}</span></td></tr>`).join('')}</tbody></table></div>
+    <button class="cta" data-ficha="${h(x.id)}" style="margin-top:10px">${ic('seta')}Abrir proposta completa, gêmeos e bilhete</button></div>
+  <p class="note">PackBall lido em ${h(g.lidoPb || '—')}. Isto é informação para decidir, não promessa de lucro.</p></div>`;
+}
+
 /* ---------- moldura ---------- */
-const TABS = [['top', 'Propostas', 'top'], ['bilhete', 'Bilhete', 'bilhete'], ['novid', 'Novidades', 'ponto'], ['juiz', 'Juiz', 'juiz'], ['ligas', 'Ligas', 'ligas'], ['mais', 'Mais', 'pontos']];
+const TABS = [['top', 'Propostas', 'top'], ['jogos', 'Jogos', 'campo'], ['bilhete', 'Bilhete', 'bilhete'], ['novid', 'Novidades', 'ponto'], ['juiz', 'Juiz', 'juiz'], ['ligas', 'Ligas', 'ligas'], ['mais', 'Mais', 'pontos']];
 I.pontos = '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
 const MAIS = [['prova', '📈', 'A prova', 'o motor acerta a chance que mostra?'], ['motiv', '🔥', 'Motivação', 'o que cada time ainda disputa'], ['escola', '🎓', 'Escolinha', 'o robô que aprende'], ['fluxo', '🔧', 'Como funciona', 'os robôs e o caminho dos dados']];
 function vMais() {
@@ -1360,7 +1502,7 @@ function render() {
   if (ERRO) { $('#view').innerHTML = `<div class="box"><p class="note">Não consegui ler os dados: ${h(ERRO)}</p></div>`; return; }
   if (!D) return;
   const wide = matchMedia('(min-width:1080px)').matches; let tab = S.tab; if (wide && tab === 'bilhete') tab = 'top';
-  const V = { top: vTop, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), juiz: vJuiz, mais: vMais }; MOTC = null;
+  const V = { top: vTop, jogos: vJogos, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), juiz: vJuiz, mais: vMais }; MOTC = null;
   $('#view').innerHTML = (parado() ? `<div class="demo" role="alert"><b>⏸️ Robô parado.</b> Os dados são de ${h(D.geradoEm || '')} e deveriam se renovar a cada 30 minutos. <b>Não use para apostar</b> até voltar.</div>`
     : D.publico && VIVO ? `<div class="demo" role="note"><b>🧪 Em teste.</b> Os dados se atualizam sozinhos a cada 30 minutos (última vez: ${h(D.geradoEm || '')}). Estamos medindo antes de valer dinheiro. Nada aqui é promessa de lucro.</div>`
     : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)();
@@ -1368,14 +1510,18 @@ function render() {
   $('#nav').innerHTML = TABS.map((t) => `<button data-tab="${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}${t[0] === 'bilhete' && S.slip.length ? `<span class="badge">${S.slip.length}</span>` : ''}</button>`).join('');
   $('#tema').innerHTML = TEMA === 'light' ? '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.500z"/></svg><span>Escuro</span>' : '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></svg><span>Claro</span>'; $('#tema').setAttribute('aria-label', TEMA === 'light' ? 'Mudar para tema escuro' : 'Mudar para tema claro');
   $('#pulse').innerHTML = `<i></i>${VIVO ? (parado() ? 'parado desde ' : 'atualizado ') + h(D.geradoEm || '') : 'retrato de ' + h(D.geradoEm || '')}`; $('#pulse').className = 'pulse' + (VIVO && !parado() ? '' : ' w');
-  $('#over').innerHTML = S.ficha ? vFicha() : S.time ? vTime() : '';
-  document.documentElement.style.overflow = S.ficha || S.time ? 'hidden' : '';
+  $('#over').innerHTML = S.ficha ? vFicha() : S.time ? vTime() : S.gj ? vDossie() : '';
+  document.documentElement.style.overflow = S.ficha || S.time || S.gj ? 'hidden' : '';
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-tema]')) { TEMA = TEMA === 'light' ? 'dark' : 'light'; lsSet('ea.tema', TEMA); temaAplica(); render(); return; }
-  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-jord],[data-jatalho],[data-ord],[data-maisv]'); if (!b) return;
+  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-jord],[data-jatalho],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
   const d = b.dataset;
-  if (d.liga) { S.liga = d.liga; lsSet('ea.liga', S.liga); }
+  if (d.gdia) S.gdia = d.gdia;
+  else if (d.gfil) { S.gfil = d.gfil; lsSet('ea.gfil', S.gfil); }
+  else if (d.gabrir) S.gj = d.gabrir;
+  else if (d.gfecha) S.gj = null;
+  else if (d.liga) { S.liga = d.liga; lsSet('ea.liga', S.liga); }
   else if (d.lver) S.lver = d.lver;
   else if (d.ord) { S.ord = d.ord; S.max = 20; lsSet('ea.ord', S.ord); }
   else if (d.maisv) { S.mais = d.maisv; lsSet('ea.mais', S.mais); scrollTo(0, 0); }
@@ -1409,16 +1555,16 @@ document.addEventListener('click', (e) => {
   const dr = $('.drawer'), y = dr ? dr.scrollTop : 0; render(); if (d.jdia && b.closest('.jm') && $('#jdia')) $('#jdia').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (d.jatalho && $('#jcof')) $('#jcof').scrollIntoView({ block: 'start' }); if ($('.drawer') && (d.fm || d.add)) { $('.drawer').style.animation = 'none'; $('.drawer').scrollTop = y; }
 });
 document.addEventListener('toggle', (e) => { const t = e.target; if (!t.dataset || !t.dataset.acc) return; const era = !!S.jacc[t.dataset.acc]; S.jacc[t.dataset.acc] = t.open; if (t.open && !era) render(); }, true);
-document.addEventListener('input', (e) => { if (e.target.dataset.jq) { S.jq = e.target.value; S.jmax = 40; const C = D.conferencia || [], dia = C.find((c) => c.dia === S.jdia) || C.filter((c) => c.dia !== D.dia).slice(-1)[0] || C[C.length - 1], q = $('#jlist'); if (q && dia) q.innerHTML = jLista(dia, JCAT.some((c) => c[0] === S.jcat) ? S.jcat : 'seg'); return; } const g = e.target.dataset.g; if (g) { S[g] = e.target.value; lsSet('ea.' + g, S[g]); return; } if (!e.target.dataset.odd) return; S.oddCasa = e.target.value; document.querySelectorAll('[data-verd]').forEach((q) => { q.innerHTML = veredito(); }); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.ficha || S.time)) { S.ficha = null; S.time = null; render(); } });
+document.addEventListener('input', (e) => { if (e.target.dataset.gbusca) { S.gbusca = e.target.value; render(); const q = $('.gbusca'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } return; } if (e.target.dataset.jq) { S.jq = e.target.value; S.jmax = 40; const C = D.conferencia || [], dia = C.find((c) => c.dia === S.jdia) || C.filter((c) => c.dia !== D.dia).slice(-1)[0] || C[C.length - 1], q = $('#jlist'); if (q && dia) q.innerHTML = jLista(dia, JCAT.some((c) => c[0] === S.jcat) ? S.jcat : 'seg'); return; } const g = e.target.dataset.g; if (g) { S[g] = e.target.value; lsSet('ea.' + g, S[g]); return; } if (!e.target.dataset.odd) return; S.oddCasa = e.target.value; document.querySelectorAll('[data-verd]').forEach((q) => { q.innerHTML = veredito(); }); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.ficha || S.time || S.gj)) { if (S.ficha) S.ficha = null; else if (S.time) S.time = null; else S.gj = null; render(); } });
 let larg = innerWidth; addEventListener('resize', () => { if (innerWidth === larg) return; larg = innerWidth; clearTimeout(window.__r); window.__r = setTimeout(render, 150); });
 function recebe(j, vivo) {
   const primeira = !D; D = j; VIVO = vivo; LIDO = Date.now(); ERRO = null; IDX = {}; [...j.hoje, ...j.proximo].forEach((g) => { IDX[g.id] = g; });
   S.slip = S.slip.filter((l) => merc(jogo(l.id), l.m) && !jogo(l.id).comecou);
   if (primeira || !abertos(S.dia).length) S.dia = abertos('hoje').length >= abertos('proximo').length ? 'hoje' : 'proximo';
-  if (!primeira) { if (S.gen && S.gen.ticks.some((t) => t.legs.some((l) => !merc(jogo(l.id), l.m)))) S.gen = null; if (S.ficha && !jogo(S.ficha)) S.ficha = null; }
+  if (!primeira) { if (S.gen && S.gen.ticks.some((t) => t.legs.some((l) => !merc(jogo(l.id), l.m)))) S.gen = null; if (S.ficha && !jogo(S.ficha)) S.ficha = null; if (S.gj && !jogo(S.gj)) S.gj = null; }
   // dados novos chegando com a pessoa digitando ou com uma ficha aberta: guarda e mostra no próximo toque, sem puxar a tela
-  const ocupado = !primeira && (S.ficha || S.time || (document.activeElement && document.activeElement.tagName === 'INPUT'));
+  const ocupado = !primeira && (S.ficha || S.time || S.gj || (document.activeElement && document.activeElement.tagName === 'INPUT'));
   if (!ocupado) render();
 }
 function carregar() {
