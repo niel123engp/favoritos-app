@@ -1510,7 +1510,7 @@ function render() {
   const wide = matchMedia('(min-width:1080px)').matches; let tab = S.tab; if (wide && tab === 'bilhete') tab = 'top';
   const V = { top: vTop, jogos: vJogos, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), juiz: vJuiz, mais: vMais }; MOTC = null;
   $('#view').innerHTML = (parado() ? `<div class="demo" role="alert"><b>⏸️ Robô parado.</b> Os dados são de ${h(D.geradoEm || '')} e deveriam se renovar a cada 30 minutos. <b>Não use para apostar</b> até voltar.</div>`
-    : D.publico && VIVO ? `<div class="demo" role="note"><b>🧪 Em teste.</b> Os dados se atualizam sozinhos a cada 30 minutos (última vez: ${h(D.geradoEm || '')}). Estamos medindo antes de valer dinheiro. Nada aqui é promessa de lucro.</div>`
+    : D.publico && VIVO ? `<div class="demo" role="note"><b>🔄 Atualiza sozinho a cada 30 minutos</b> (última vez: ${h(D.geradoEm || '')}). Nada aqui garante lucro.</div>`
     : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)() + `<p class="aviso" role="note"><b>+18 · Jogue com responsabilidade.</b> Apostar envolve risco de perda e nada aqui garante lucro: são probabilidades calculadas com jogos passados. Só aposte o que pode perder. Precisa de ajuda? Ligue 188 (CVV, 24 h).</p>`;
   $('#side').innerHTML = wide ? vSlip('D') : '';
   $('#nav').innerHTML = TABS.map((t) => `<button data-tab="${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}${t[0] === 'bilhete' && S.slip.length ? `<span class="badge">${S.slip.length}</span>` : ''}</button>`).join('');
