@@ -853,7 +853,7 @@ function vFicha() {
 
 /* ---------- CAMPEONATOS ---------- */
 const ligaAtual = () => (D.ligas || []).find((l) => l.id === S.liga) || (D.ligas || [])[0];
-const timeAtual = () => { for (const L of D.ligas || []) { const t = L.times.find((q) => L.id + '|' + q.n === S.time); if (t) return { L, t }; } return null; };
+const timeAtual = () => { for (const L of (D.ligas || []).concat(D.avulsos || [])) { const t = L.times.find((q) => L.id + '|' + q.n === S.time); if (t) return { L, t }; } return null; };
 const v1 = (n) => (n == null ? '—' : f1(n));
 const pj = (a, j) => (j ? a / j : 0);
 function vLigas() {
@@ -893,7 +893,7 @@ function vLigas() {
 }
 function vTime() {
   const q = timeAtual(); if (!q) return '';
-  const { L, t } = q, M = L.media, st = t.st, k = tagPrincipal(t), n = L.times.length;
+  const { L, t } = q, M = L.media || {}, st = t.st, k = tagPrincipal(t), n = L.n || L.times.length, hf = (v) => (v == null ? null : v / 2);
   const pbT = !!(st && st.pb), gj = t.jc != null ? t.jc : t.j, u10 = 'nos últimos ' + (st ? st.js : 10) + ' jogos';
   const linha = (nome, a, j, liga, dica) => a == null || !j ? '' : `<span>${nome}<small>${dica}</small></span><div class="barm"><i style="width:${Math.round(pj(a, j) * 100)}%"></i>${liga != null ? `<u style="left:${liga}%" title="média do campeonato"></u>` : ''}</div><b>${a} de ${j} <span style="color:var(--muted);font-weight:600">· ${pc(pj(a, j))}</span></b>`;
   const num = (rot, a, b, ua, ub, liga) => `<div><small>${rot}</small><b>${v1(a)} <span>${ua}</span></b>${b != null ? `<b style="font-size:18px">${v1(b)} <span>${ub}</span></b>` : ''}${liga != null ? `<em>média do campeonato: ${v1(liga)}</em>` : ''}</div>`;
@@ -902,7 +902,7 @@ function vTime() {
   return `<div class="scrim" data-closet="1"></div><div class="drawer" role="dialog" aria-label="${h(t.n)}">
   <button class="back" data-closet="1">${ic('volta')}Voltar</button>
   <div class="heroL"><div><div class="row" style="gap:12px">${crest(t.n, 1)}<div><div class="eyebrow" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:600">${L.e} ${h(L.nome)}</div><h2 style="font-size:30px">${h(t.n)}</h2>
-    <p class="note" style="margin-top:4px"><b>${t.pos}º de ${n}</b> · ${t.pts} pontos em ${t.j} jogos · gols ${t.gp} a ${t.gc}</p></div></div>
+    <p class="note" style="margin-top:4px">${t.pos ? `<b>${t.pos}º de ${n}</b> · ` : ''}${t.pts} pontos em ${t.j} jogos${t.semTabela ? ' (últimos jogos lidos)' : ''} · gols ${t.gp} a ${t.gc}</p></div></div>
     <div class="fala" style="font-size:16px;margin-top:12px"><span>${h(falaTime(t))}</span></div>
     ${t.u5 ? `<div class="row" style="margin-top:10px"><span class="note">Últimos 5</span>${forma(t.u5)}</div>` : ''}</div>${mascote(MASCTAG[k] || 'festa', 104)}</div>
   ${px ? `<button class="prox" ${px.g ? `data-ficha="${h(px.id)}"` : 'disabled'}><span><b>Joga ${quando}</b>, ${px.m ? 'em casa' : 'fora'}, contra ${h(px.adv)}<small>${px.g ? 'Toque para ver as propostas e os jogos gêmeos deste jogo' : 'Jogo na lista da DG, ainda sem leitura do PackBall'}</small></span>${ic('seta')}</button>` : `<p class="note">Sem jogo deste time pelo campeonato na lista da DG de hoje e de amanhã.</p>`}
@@ -918,8 +918,8 @@ function vTime() {
       ${st ? linha('10 ou mais escanteios no jogo', st.escO95, st.js, null, (pbT ? u10 + ' · ' : '') + 'linha comum das casas: 9,5') + linha('5 ou mais cartões no jogo', st.cartO45, st.js, null, (pbT ? u10 + ' · ' : '') + 'linha comum das casas: 4,5') : ''}
     </div></div>
   <div><h3 style="margin-bottom:10px">Números por jogo</h3><div class="nums">
-    ${num('Gols', pj(t.gp, t.j), pj(t.gc, t.j), 'faz', 'leva', M.gols / 2)}
-    ${st ? num('Escanteios', st.escP, st.escC, 'a favor', 'contra', M.esc / 2) + num('Amarelos', st.am, st.amC, 'leva', 'o rival leva', M.cart / 2) + num('Faltas', st.falP, st.falC, 'faz', 'sofre', M.fal / 2) + num('Chutes', st.ch, st.chA, 'no total', 'no gol', null) + `<div><small>Vermelhos</small><b>${st.vm} <span>${pbT ? u10 : 'na temporada'}</span></b><em>${st.conv != null ? 'faz 1 gol a cada ' + Math.round(100 / Math.max(1, st.conv)) + ' chutes' : ''}</em></div>` : ''}
+    ${num('Gols', pj(t.gp, t.j), pj(t.gc, t.j), 'faz', 'leva', hf(M.gols))}
+    ${st ? num('Escanteios', st.escP, st.escC, 'a favor', 'contra', hf(M.esc)) + num('Amarelos', st.am, st.amC, 'leva', 'o rival leva', hf(M.cart)) + num('Faltas', st.falP, st.falC, 'faz', 'sofre', hf(M.fal)) + num('Chutes', st.ch, st.chA, 'no total', 'no gol', null) + `<div><small>Vermelhos</small><b>${st.vm} <span>${pbT ? u10 : 'na temporada'}</span></b><em>${st.conv != null ? 'faz 1 gol a cada ' + Math.round(100 / Math.max(1, st.conv)) + ' chutes' : ''}</em></div>` : ''}
   </div>${pbT ? `<p class="note" style="margin-top:10px">Gols: campeonato inteiro. Escanteios, amarelos, faltas e chutes: média ${u10} do time, em todas as competições, lidos do PackBall${t.lidoPb ? ' em ' + h(t.lidoPb) : ''}.</p>` : st ? '' : `<p class="note" style="margin-top:10px">${L.stats === 'pb' ? 'O robô do PackBall ainda não leu jogo deste time. Escanteios, faltas e cartões entram sozinhos quando ele aparecer na lista da DG.' : 'A fonte gratuita deste campeonato só traz o placar. Escanteios, faltas e cartões entram com a leitura do PackBall.'}</p>`}</div>
   <div class="box"><h3>Em casa e fora</h3><div class="tw" style="margin-top:8px"><table><thead><tr><th></th><th class="r">J</th><th class="r">V</th><th class="r">E</th><th class="r">D</th><th class="r">Gols</th><th class="r">Pontos por jogo</th></tr></thead><tbody>${lado(t.casa, 'Em casa')}${lado(t.fora, 'Fora')}</tbody></table></div></div>
   ${!t.ult.length ? '<div class="box"><h3>Últimos jogos</h3><p class="note" style="margin-top:8px">Ainda sem os últimos jogos deste time. Entram sozinhos quando o robô do PackBall ler um jogo dele.</p></div>' : ''}<div class="box"${t.ult.length ? '' : ' hidden'}><h3>Últimos ${t.ult.length} jogos</h3><div class="ultj" style="margin-top:12px">${t.ult.map((u) => `<span class="num" style="color:var(--muted)">${h(u.d)}</span><span class="form"><i class="${u.r}">${u.r}</i></span><span>${u.m ? 'em casa' : 'fora'} · <b>${h(u.adv)}</b></span><span class="sc">${u.gp} x ${u.gc}</span><small>${u.esc != null ? '🚩 ' + u.esc + ' a ' + u.escC + ' · 🟨 ' + u.am + ' · ' + u.fal + ' faltas' : ''}</small>`).join('')}</div>
@@ -1333,7 +1333,12 @@ I.campo = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>
 /* ---------- JOGOS DO DIA: ficha completa jogo a jogo, sem precisar abrir o PackBall (R$ 0) ---------- */
 const PREST = { 'Premier League': 10, 'Brasileirão': 10, 'Champions League': 10, 'Libertadores': 10, 'LaLiga': 9, 'Serie A': 9, 'Bundesliga': 9, 'Ligue 1': 8, 'Liga Portugal': 7, 'Eredivisie': 6, 'Liga MX': 6, 'MLS': 6, 'Süper Lig': 6, 'Argentina': 6, 'Championship': 5, 'Brasileirão Série B': 4 };
 const prest = (l) => (PREST[l] != null ? PREST[l] : 3);
-const achaTime = (liga, nome) => { for (const L of D.ligas || []) { if (L.dg && liga && L.dg !== liga) continue; const t = L.times.find((q) => mMesmo(q.n, nome)); if (t) return { L, t }; } return null; };
+const todasLigas = () => (D.ligas || []).concat(D.avulsos || []);
+const achaTime = (liga, nome, chave) => {
+  if (chave) for (const L of todasLigas()) { if (chave.indexOf(L.id + '|') !== 0) continue; const t = (L.times || []).find((q) => L.id + '|' + q.n === chave); if (t) return { L, t }; }
+  for (const L of todasLigas()) { if (L.dg && liga && L.dg !== liga) continue; const t = (L.times || []).find((q) => mMesmo(q.n, nome)); if (t) return { L, t }; } return null;
+};
+const fichaDe = (x, lado) => achaTime(x.liga, x[lado], x.g && x.g.fichas && x.g.fichas[lado]);
 const mRep = (x) => (x.g && x.g.rep && x.g.rep.fatos && x.g.rep.fatos.length ? x.g.rep : null);
 function pvr(x) {
   const g = x.g, pv = g.mercados[0].p, em = merc(x, 'emp'), pe = em ? em.p : 0, pz = Math.max(0, 1 - pv - pe), pm = g.pm || {};
@@ -1351,7 +1356,7 @@ function interesse(x) {
   return s;
 }
 function manchete(x) {
-  const g = x.g, r = pvr(x), pv = r.fav.real, L = [], F = g.fav, Z = g.zebra, tC = achaTime(x.liga, x.casa), tF = achaTime(x.liga, x.fora);
+  const g = x.g, r = pvr(x), pv = r.fav.real, L = [], F = g.fav, Z = g.zebra, tC = fichaDe(x, 'casa'), tF = fichaDe(x, 'fora');
   if (pv >= .62) L.push(`${F} é o pai de todos aqui: vence ${Math.round(pv * 10)} a cada 10. ${Z} vai precisar de milagre ou de um VAR bem humorado.`);
   if (pv < .42) L.push('Jogo de cara ou coroa com sotaque de futebol: ninguém é favorito de verdade. Aqui o jeito é ler o preço com lupa.');
   if (g.mediaGols >= 3.2) L.push(`Jogo para quem gosta de gol: os dois somam ${f1(g.mediaGols)} por jogo. Goleiro, reze.`);
@@ -1403,22 +1408,22 @@ function vJogos() {
 }
 const gLista = (L, top, fil) => (L.length ? L.map((x) => cardJogo(x, !!top[x.id])).join('') : `<div class="box"><p class="note">Nenhum jogo ${fil === 'top' ? 'entre os principais ' : ''}com esse filtro. ${fil === 'top' ? 'Toque em "Todos" para ver a lista completa.' : ''}</p></div>`);
 function ladoDossie(x, k) {
-  const g = x.g, nome = k === 'casa' ? x.casa : x.fora, L = g[k], T = k === 'casa' ? g.tagsCasa : g.tagsFora, u5 = g.ult5 && g.ult5[k], ra = x.raio && x.raio[k], q = achaTime(x.liga, nome);
+  const g = x.g, nome = k === 'casa' ? x.casa : x.fora, L = g[k], T = k === 'casa' ? g.tagsCasa : g.tagsFora, u5 = g.ult5 && g.ult5[k], ra = x.raio && x.raio[k], q = fichaDe(x, k);
   const mom = T && T.length ? `<div class="mom">${T.map((t) => `<div class="${t.tom}"><span>${t.e}</span><span><b>${h(t.n)}</b><small>${h(t.d)}</small></span></div>`).join('')}</div>` : '<p class="note" style="margin-top:10px">Fase normal: nada fora do comum.</p>';
   const ult = q && q.t.ult && q.t.ult.length ? `<div class="ultj" style="margin-top:10px">${q.t.ult.slice(-6).map((u) => `<span class="num" style="color:var(--muted)">${h(u.d)}</span><span class="form"><i class="${u.r}">${u.r}</i></span><span>${u.m ? 'em casa' : 'fora'} · ${h(u.adv)}</span><span class="sc">${u.gp} x ${u.gc}</span><small>${u.esc != null ? '🚩 ' + u.esc + ' a ' + u.escC + ' · 🟨 ' + u.am : ''}</small>`).join('')}</div>` : '';
   return `<div class="flat"><div class="row" style="gap:8px">${crest(nome)}<b class="grow" style="font:700 16px/1 var(--display)">${h(nome)}</b>${forma(u5)}</div>
     ${q ? `<div class="fala" style="margin-top:8px"><span>${h(falaTime(q.t))}</span></div>` : ''}${mom}${ult}
     <p class="note" style="margin-top:10px">${L && L.pos ? `<b>${L.pos}º</b> · ${L.pts} pts em ${L.j} jogos · gols ${L.gp} a ${L.gc}` : 'Sem tabela lida'}${ra ? ` · últimos ${ra.n10}: ${ra.v10}V ${ra.e10}E ${ra.d10}D` : ''}${L && L.mando ? ` · ${k === 'casa' ? 'em casa' : 'fora'}: ${L.mando.pts} pts em ${L.mando.j}` : ''}</p>
     ${L ? `<div class="cmp" style="margin-top:8px"><span>Escalação</span><div class="bar ${L.esc >= 80 ? '' : L.esc >= 65 ? 'w' : 'b'}"><i style="width:${L.esc || 0}%"></i></div><b>${L.esc != null ? L.esc + '%' : '—'}</b></div>` : ''}
-    ${q ? `<button class="prox" data-time="${h(q.L.id + '|' + q.t.n)}" style="margin-top:10px"><span><b>Todos os números de ${h(nome)}</b><small>gols, escanteios, faltas, cartões, casa e fora, últimos jogos</small></span>${ic('seta')}</button>` : `<p class="note" style="margin-top:8px">Ficha completa por time só nos campeonatos da aba Ligas.</p>`}</div>`;
+    ${q ? `<button class="prox" data-time="${h(q.L.id + '|' + q.t.n)}" style="margin-top:10px"><span><b>Todos os números de ${h(nome)}</b><small>gols, escanteios, faltas, cartões, casa e fora, últimos jogos</small></span>${ic('seta')}</button>` : `<p class="note" style="margin-top:8px">O PackBall ainda não leu o histórico deste time. Os números completos entram sozinhos quando ele ler (em até 30 minutos depois da leitura).</p>`}</div>`;
 }
 function numLado(x) {
-  const a = achaTime(x.liga, x.casa), b = achaTime(x.liga, x.fora); if (!a || !b) return '';
-  const A = a.t, B = b.t, sa = A.st, sb = B.st, M = a.L.media;
+  const a = fichaDe(x, 'casa'), b = fichaDe(x, 'fora'); if (!a || !b) return '';
+  const A = a.t, B = b.t, sa = A.st, sb = B.st, M = a.L.media || {}, hf = (v) => (v == null ? null : v / 2);
   const lin = (rot, va, vb, un, ref) => va == null || vb == null ? '' : `<span class="num">${f1(va)}</span><div class="mid2"><small>${rot}</small><div class="dv"><i style="width:${Math.round(va / (va + vb || 1) * 100)}%"></i></div>${ref != null ? `<small class="dim">campeonato: ${f1(ref)}${un}</small>` : ''}</div><span class="num">${f1(vb)}</span>`;
   return `<div class="box"><h3>Os dois lado a lado</h3><p class="note" style="margin:6px 0 10px">Por jogo. ${h(x.casa)} à esquerda, ${h(x.fora)} à direita. A barra mostra quem tem mais.</p><div class="dvs">
-  ${lin('Gols que faz', pj(A.gp, A.j), pj(B.gp, B.j), '', M.gols / 2)}${lin('Gols que leva', pj(A.gc, A.j), pj(B.gc, B.j), '', M.gols / 2)}
-  ${sa && sb ? lin('Escanteios a favor', sa.escP, sb.escP, '', M.esc / 2) + lin('Escanteios contra', sa.escC, sb.escC, '', M.esc / 2) + lin('Amarelos', sa.am, sb.am, '', M.cart / 2) + lin('Faltas que faz', sa.falP, sb.falP, '', M.fal / 2) + lin('Chutes', sa.ch, sb.ch, '', null) : ''}</div>
+  ${lin('Gols que faz', pj(A.gp, A.j), pj(B.gp, B.j), '', hf(M.gols))}${lin('Gols que leva', pj(A.gc, A.j), pj(B.gc, B.j), '', M.gols / 2)}
+  ${sa && sb ? lin('Escanteios a favor', sa.escP, sb.escP, '', hf(M.esc)) + lin('Escanteios contra', sa.escC, sb.escC, '', hf(M.esc)) + lin('Amarelos', sa.am, sb.am, '', hf(M.cart)) + lin('Faltas que faz', sa.falP, sb.falP, '', hf(M.fal)) + lin('Chutes', sa.ch, sb.ch, '', null) : ''}</div>
   ${sa && sb ? '<p class="note" style="margin-top:8px">Escanteios, cartões, faltas e chutes: média dos últimos jogos de cada time (todas as competições).</p>' : '<p class="note" style="margin-top:8px">Escanteios, faltas e cartões deste campeonato entram quando o robô ler o PackBall dos dois times.</p>'}</div>`;
 }
 function vDossie() {
