@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#06120c">
-<title>Entradas Assertivas (demonstração)</title>
+<title>Entradas Assertivas</title>
 <style>html,body{margin:0;background:#06120c}[hidden]{display:none!important}</style>
 <script>window.E2_API="https://script.google.com/macros/s/AKfycbyZCiciCl_NpLK81kucifOglSNrm_b8vjAbTWi4US9Ji6OUlrlQp-TYgwUfuw7dDew6mA/exec"</script>
 </head>
@@ -389,6 +389,7 @@ details.dupd>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:10p
 .jsug{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:12px}
 .jsug>div{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg2);font-size:13px;display:grid;gap:6px;align-content:start}.jsug b{font-weight:700;font-size:14px}.jsug span{color:var(--soft)}.jsug .chip{justify-self:start}
 #jdia{scroll-margin-top:12px}.rep>b{min-width:40px;text-align:right}
+.aviso{margin:18px 0 96px;padding:0 4px;font-size:12px;line-height:1.5;color:var(--muted);text-align:center}.aviso b{color:var(--soft)}
 .demo{border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 12%,transparent);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--soft)}.demo b{color:var(--fg)}
 details.maq>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:4px 0;list-style:none}details.maq>summary::before{content:"▸ "}details.maq[open]>summary::before{content:"▾ "}details.maq>div{display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr)}details.maq>div>*{min-width:0}
 
@@ -1277,7 +1278,7 @@ function vEscola() {
     <div><b>2. Placar e bronca</b>Depois do jogo, comparo meu palpite com o que aconteceu. Errei muito, corrijo muito. Errei pouco, corrijo pouco.</div>
     <div><b>3. Caderno</b>Guardo a memória de cada campeonato e de cada time: mais gol ou menos gol do que a odd esperava.</div>
     <div><b>4. Prova todo dia</b>Minha nota é comparada com a do professor, dia a dia. Só viro regra se eu ganhar dele por bastante tempo, e se você aprovar.</div></div>
-    <p class="note" style="margin-top:10px">Sou um robô fixo, de conta de padaria: sem IA, custo R$ 0. Nunca olho o resultado antes de dar o palpite.</p></div>
+    <p class="note" style="margin-top:10px">Sou um robô fixo, de conta de padaria: sem IA. Nunca olho o resultado antes de dar o palpite.</p></div>
   <p class="note"><b>Papo reto:</b> o ganho de hoje é pequeno e eu não vou fingir que é grande. A boa notícia é que a escola funciona: ela mede, ela reprova o que não presta e ela mostra onde falta dado. Com as fontes novas, é aqui que a melhora vai aparecer primeiro.</p>`;
 }
 /* ---------- FLUXO E ROTINA ---------- */
@@ -1325,7 +1326,7 @@ function vNovidades() {
   if ((x = acha((x) => x.g.sinais && x.g.sinais.zebAlta))) novo(x, '🔥', 'Zebra em fase melhor', x.g.sinais.zebAlta.t, `${par(x)}. O favorito de papel pode não ser o favorito de campo.`);
   It.sort((a, b) => String(a.x.hora).localeCompare(String(b.x.hora)));
   const css = '<style>.nv{display:grid;grid-template-columns:46px 34px 1fr;gap:10px;align-items:start;padding:12px 14px;margin-bottom:10px}.nv time{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}.nv .em{font-size:26px;line-height:1}.nv .k{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--good)}.nv h3{margin:2px 0;font-size:16px;text-transform:none;letter-spacing:0}.nv p.tx{margin:0;color:var(--muted);font-size:14px}.sv{display:block;font-style:normal;font-size:11px;color:var(--amber);margin-top:2px}</style>';
-  return `${css}<section class="hero"><div class="heroL"><div><div class="eyebrow">Novidades</div><h1>O que há de <em>novo hoje</em></h1><p class="lead">Frases e figuras montadas sozinhas com o que o PackBall e as odds mostram agora, em ordem de horário. Mudam todo dia, porque dependem dos jogos. Custo R$ 0.</p></div>${mascote('festa', 96)}</div></section>`
+  return `${css}<section class="hero"><div class="heroL"><div><div class="eyebrow">Novidades</div><h1>O que há de <em>novo hoje</em></h1><p class="lead">Frases e figuras montadas sozinhas com o que o PackBall e as odds mostram agora, em ordem de horário. Mudam todo dia, porque dependem dos jogos.</p></div>${mascote('festa', 96)}</div></section>`
     + (It.length ? It.map((i) => `<article class="box nv"><time>${h(i.x.hora)}</time><span class="em">${i.e}</span><div><p class="k">${h(i.tipo)}</p><h3>${i.tit}</h3><p class="tx">${i.txt}</p></div></article>`).join('') : '<div class="box"><p class="note">Ainda sem novidade para os jogos que não começaram. O robô olha de novo em 30 minutos.</p></div>')
     + '<p class="note">Atualizado com os dados de ' + h(D.geradoEm || '') + '. Frase é curiosidade, não é promessa nem sinal de aposta.</p>';
 }
@@ -1399,7 +1400,7 @@ function vJogos() {
   const fil = S.gfil === 'todos' ? 'todos' : 'top';
   const L = Lg.filter((x) => (fil === 'todos' || top[x.id]) && (!q || (x.casa + ' ' + x.fora + ' ' + x.liga).toLowerCase().includes(q)));
   const tem = Lg.length;
-  return `<section class="hero"><div class="heroL"><div><div class="eyebrow">Jogos do dia · custo R$ 0</div><h1>Todo o jogo, <em>sem abrir o PackBall</em></h1><p class="lead">Toque num jogo e veja a fase dos dois times, o que as notícias dizem, os pontos de atenção e o que o preço diz contra o que de fato acontece em jogos parecidos. Tudo em ordem de horário.</p></div>${mascote('festa', 96)}</div></section>
+  return `<section class="hero"><div class="heroL"><div><div class="eyebrow">Jogos do dia</div><h1>Todo o jogo, <em>sem abrir o PackBall</em></h1><p class="lead">Toque num jogo e veja a fase dos dois times, o que as notícias dizem, os pontos de atenção e o que o preço diz contra o que de fato acontece em jogos parecidos. Tudo em ordem de horário.</p></div>${mascote('festa', 96)}</div></section>
   <div class="lens2" role="group" aria-label="Dia"><button data-gdia="hoje" aria-pressed="${dia === 'hoje'}">${h(dataDia('hoje'))}</button><button data-gdia="proximo" aria-pressed="${dia === 'proximo'}">${h(dataDia('amanha'))}</button></div>
   <div class="lens2" role="group" aria-label="Quais jogos"><button data-gfil="top" aria-pressed="${fil === 'top'}">⭐ Os principais (${Object.keys(top).length})</button><button data-gfil="todos" aria-pressed="${fil === 'todos'}">Todos os ${tem} jogos</button></div>
   <input class="gbusca" data-gbusca="1" type="search" placeholder="Buscar time ou campeonato" value="${h(S.gbusca || '')}" aria-label="Buscar jogo">
@@ -1489,7 +1490,7 @@ const MOTP = [
 function vMotiv() {
   const J = (D.hoje || []).concat(D.proximo || []).filter((x) => x.g && !x.comecou).map((x) => ({ x, mo: motJogo(x) })).filter((o) => o.mo.chips).sort((a, b) => (a.x.dia === b.x.dia ? hMin(a.x.hora) - hMin(b.x.hora) : a.x.dia === D.dia ? -1 : 1));
   const tem = Object.keys(MOTC || {}).length;
-  return `<div class="ttl"><div><div class="eyebrow">Motivação · pela tabela do campeonato · custo R$ 0</div><h1>Quem <em>precisa</em> do resultado?</h1></div></div>
+  return `<div class="ttl"><div><div class="eyebrow">Motivação · pela tabela do campeonato</div><h1>Quem <em>precisa</em> do resultado?</h1></div></div>
   <p class="note">O robô olha a tabela e marca o que cada time ainda disputa na reta final (depois de 60% do campeonato): 🏆 briga pelo título, 🆘 foge da queda, 😴 nada em disputa, ⬇️ já caiu, 👑 já é campeão. O selo aparece nas propostas. <b>Por enquanto é só informação: não muda nenhuma proposta.</b></p>
   <div class="box"><h3>Jogos de hoje e amanhã com algo em disputa</h3><div style="margin-top:6px">${J.map((o) => `<div class="jl2"><span class="hh num">${h(o.x.hora)}</span><div><b>${h(o.x.casa)} × ${h(o.x.fora)}</b><small>${h(o.x.liga)}${o.x.dia === D.dia ? '' : ' · amanhã'}</small><div class="chips">${o.mo.chips}</div>${o.mo.nota ? `<div class="fala" style="font-size:12px"><span>${h(o.mo.nota[1])}</span></div>` : ''}</div><button class="chip" data-ficha="${h(o.x.id)}">abrir</button></div>`).join('') || `<p class="note" style="padding:12px 0">Nenhum jogo aberto agora em campeonato na reta final${tem ? '' : ' (os campeonatos da Europa ainda estão na primeira metade)'}.</p>`}</div>
     <p class="note" style="margin-top:8px">Hoje a tabela existe para 8 campeonatos. Os da Europa estão no começo: o selo neles só aparece na reta final. Agora ele vale para o Brasileirão.</p></div>
@@ -1510,7 +1511,7 @@ function render() {
   const V = { top: vTop, jogos: vJogos, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), juiz: vJuiz, mais: vMais }; MOTC = null;
   $('#view').innerHTML = (parado() ? `<div class="demo" role="alert"><b>⏸️ Robô parado.</b> Os dados são de ${h(D.geradoEm || '')} e deveriam se renovar a cada 30 minutos. <b>Não use para apostar</b> até voltar.</div>`
     : D.publico && VIVO ? `<div class="demo" role="note"><b>🧪 Em teste.</b> Os dados se atualizam sozinhos a cada 30 minutos (última vez: ${h(D.geradoEm || '')}). Estamos medindo antes de valer dinheiro. Nada aqui é promessa de lucro.</div>`
-    : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)();
+    : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)() + `<p class="aviso" role="note"><b>+18 · Jogue com responsabilidade.</b> Apostar envolve risco de perda e nada aqui garante lucro: são probabilidades calculadas com jogos passados. Só aposte o que pode perder. Precisa de ajuda? Ligue 188 (CVV, 24 h).</p>`;
   $('#side').innerHTML = wide ? vSlip('D') : '';
   $('#nav').innerHTML = TABS.map((t) => `<button data-tab="${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}${t[0] === 'bilhete' && S.slip.length ? `<span class="badge">${S.slip.length}</span>` : ''}</button>`).join('');
   $('#tema').innerHTML = TEMA === 'light' ? '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.500z"/></svg><span>Escuro</span>' : '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></svg><span>Claro</span>'; $('#tema').setAttribute('aria-label', TEMA === 'light' ? 'Mudar para tema escuro' : 'Mudar para tema claro');
