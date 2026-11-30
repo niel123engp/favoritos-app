@@ -1091,10 +1091,10 @@ function vJuiz() {
   ];
   const acc = (k, e, t, sub, corpo) => `<details class="acc" data-acc="${k}"${S.jacc[k] ? ' open' : ''}><summary><span class="e" aria-hidden="true">${e}</span><span>${t}<small>${sub}</small></span></summary><div class="in">${S.jacc[k] ? corpo() : ''}</div></details>`;
   const t4 = JCAT.map((c) => { const r = jRes(dia.cats[c[0]] || []), z = r.n >= 10 ? jZ(r) : 0; return `<button data-jcat="${c[0]}" aria-pressed="${c[0] === cat}"><small>${c[1]} ${c[2]}</small><span class="n"><span class="g">✅ ${r.g}</span><span class="b">❌ ${r.r}</span></span><span class="v ${z >= 1 ? 'ok' : z <= -1 ? 'no' : ''}">${r.n ? `acertou <b>${pc(r.deu)}</b> · prometia ${pc(r.disse)}` : 'nada fechado ainda'}</span></button>`; }).join('');
-  const diasR = `<div class="lgs" role="group" aria-label="Dia">${C.slice().reverse().map((d) => { const q = jDia(d); return `<button data-jdia="${h(d.dia)}" aria-pressed="${d.dia === dia.dia}">${d.dia === D.dia ? 'Hoje' : q.sem + ' ' + q.dm}</button>`; }).join('')}</div>`;
+  const diasR = `<div class="lgs" role="group" aria-label="Dia">${C.slice().reverse().map((d) => { const q = jDia(d); return `<button data-jdia="${h(d.dia)}" aria-pressed="${d.dia === dia.dia}">${d.dia === D.dia ? 'Hoje ' + q.dm : q.sem + ' ' + q.dm}</button>`; }).join('')}</div>`;
   const nRed = I.filter((i) => i.ok === 0).length, nAb = I.filter((i) => i.ok == null).length;
   const semAc = C.length ? `${mil(tot.g)} green em ${mil(tot.n)} conferidas em ${C.length} dias` : '';
-  return `<div class="ttl"><div><div class="eyebrow">Juiz · green ou red, proposta a proposta</div><h1>${vivo ? 'Hoje' : qd.sem + ' ' + qd.dm}: <em>${R.g} green</em>, ${R.r} red</h1></div></div>
+  return `<div class="ttl"><div><div class="eyebrow">Juiz · green ou red, proposta a proposta</div><h1>${vivo ? 'Hoje, ' + qd.sem + ' ' + qd.dm : qd.sem + ' ' + qd.dm}: <em>${R.g} green</em>, ${R.r} red</h1></div></div>
   ${diasR}
   <div class="jt4">${t4}</div>
   <div class="box" id="jdia">
