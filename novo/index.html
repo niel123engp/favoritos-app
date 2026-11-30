@@ -628,7 +628,7 @@ function veredito() {
 function vSlip(sufixo) {
   const c = slipCalc(), T = D.regua.top20, n = c.L.length;
   return `<div class="slip"><h2>Bilhete</h2><div class="sub">${n ? (n === 1 ? 'Aposta simples' : n === 2 ? 'Dupla' : n === 3 ? 'Tripla' : 'Múltipla de ' + n) : 'Monte a múltipla e veja quanto ela precisa pagar'}</div>
-  ${n ? `<ul>${c.L.map((o) => `<li><div><b>${h(o.m.txt)}</b><small>${h(o.x.hora)} · ${h(o.x.casa)} × ${h(o.x.fora)} · mínima ${f2(o.m.justa)}</small></div><span class="p">${pc(o.m.p)}</span><button class="x" data-del="${h(o.x.id)}" data-m="${o.m.id}" aria-label="Tirar">${ic('x')}</button></li>`).join('')}</ul>
+  ${n ? `<ul>${c.L.map((o) => `<li><div><b>${h(o.m.txt)}</b>${o.mid === 'dc' || o.mid === 'ea' ? '<em class="sv">opção segura, sem vantagem provada</em>' : ''}<small>${h(o.x.hora)} · ${h(o.x.casa)} × ${h(o.x.fora)} · mínima ${f2(o.m.justa)}</small></div><span class="p">${pc(o.m.p)}</span><button class="x" data-del="${h(o.x.id)}" data-m="${o.m.id}" aria-label="Tirar">${ic('x')}</button></li>`).join('')}</ul>
   <div class="tot"><div><b>${pc(c.p)}</b><span>chance de acertar tudo</span></div><div><b>${f2(c.justa)}</b><span>só vale se pagar isto ou mais</span></div></div>
   <div class="ask"><label for="oddCasa${sufixo}">Quanto a casa paga?</label><input id="oddCasa${sufixo}" data-odd="1" inputmode="decimal" placeholder="${f2(c.justa)}" value="${h(S.oddCasa)}" autocomplete="off"></div>
   <div data-verd="1">${veredito()}</div>${loucura(c)}` : `<p class="empty">Toque no + de uma proposta, ou peça uma pronta com as mais assertivas do dia:</p>`}
@@ -650,7 +650,7 @@ function pronta(tipo) {
 /* ---------- GERADOR DE BILHETES ----------
    A pessoa diz quantos bilhetes, a odd de cada um e a chance mínima de cada aposta. O gerador sorteia entre as apostas
    com mais sinais a favor e nunca repete a mesma aposta: primeiro tenta só jogos novos; se faltar jogo, usa um jogo já usado com outro mercado. */
-const GERM = ['v', 'dc', 'fm', 'o15', 'o25', 'u25', 'u35', 'u45', 'btts', 'nbtts', 'x2', 'emp', 'z', 'v2', 'vz', 'vbtts', 'o35'];
+const GERM = ['v', 'dc', 'ea', 'fm', 'o15', 'o25', 'u25', 'u35', 'u45', 'btts', 'nbtts', 'x2', 'emp', 'z', 'v2', 'vz', 'vbtts', 'o35'];
 const gNum = (v, lo, hi, pad) => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : pad; };
 const gPedido = () => ({ q: Math.round(gNum(S.gq, 1, 20, 5)), odd: gNum(S.godd, 1.1, 500, 1.6), pm: gNum(S.gpm, 5, 92, 70) / 100 });
 function gerarBilhetes(q, T, pm, usados, jogosUsados) {
@@ -696,7 +696,7 @@ function vGerador() {
     const n = G.ticks.length, esp = G.ticks.reduce((a, t) => a + t.p, 0);
     res = (n ? `<div class="res">Pedido: odd <b>${f2(G.odd)}</b>, cada aposta com <b>${pc(G.pm)}</b> ou mais de chance. Um bilhete de odd ${f2(G.odd)} acerta perto de <b>${pc(1 / G.odd)}</b> das vezes. Destes ${n}, a conta diz que batem <b>uns ${f1(esp)}</b>. Nenhuma aposta se repete.</div>` : '')
       + (n < G.pedidos ? `<div class="res">${n ? `Só deu para montar <b>${n} de ${G.pedidos}</b>` : '<b>Não deu para montar nenhum</b>'} sem repetir aposta com essa odd e essa chance. Baixe a chance mínima, mude a odd ou troque o dia.</div>` : '')
-      + G.ticks.map((t, i) => { const L = t.legs.map((l) => ({ x: jogo(l.id), m: merc(jogo(l.id), l.m) })).filter((o) => o.x && o.m);
+      + G.ticks.map((t, i) => { const L = t.legs.map((l) => ({ x: jogo(l.id), m: merc(jogo(l.id), l.m), mid: l.m })).filter((o) => o.x && o.m);
         return `<div class="bt"><div class="hd"><b>Bilhete ${i + 1}</b><span>${f2(t.justa)} <small>odd mínima · ${pc(t.p)}</small></span></div>
         <ul>${L.map((o) => `<li><div><b>${h(o.m.txt)}</b><small>${h(o.x.hora)} · ${h(o.x.casa)} × ${h(o.x.fora)} · mínima ${f2(o.m.justa)}</small></div><span class="p">${pc(o.m.p)}</span></li>`).join('')}</ul>
         <button class="use" data-guse="${i}">Abrir este bilhete</button></div>`; }).join('')
@@ -1216,13 +1216,40 @@ function vFluxo() {
     <p class="note" style="margin-top:14px">Custo de tudo isto: R$ 0. A única IA paga continua sendo a de notícias do Report, já aprovada, com teto de US$ 1 por dia.</p></div>`;
 }
 
+
+/* ---------- Novidades do dia: frases e figuras montadas por regra, com os dados do PackBall de hoje (R$ 0, sem IA) ---------- */
+const hsh = (t) => { let a = 7; for (const c of String(t)) a = (a * 33 + c.charCodeAt(0)) % 100003; return a; };
+function vNovidades() {
+  const dia = D.dia || '', pick = (L, k) => L[hsh(dia + '|' + k) % L.length], It = [], vistos = {};
+  const J = abertos(S.dia).slice().sort((a, b) => String(a.hora).localeCompare(String(b.hora)));
+  const par = (x) => `${h(x.casa)} × ${h(x.fora)} · ${h(x.liga)}`;
+  const novo = (x, e, tipo, tit, txt) => { It.push({ x, e, tipo, tit, txt }); vistos[x.id] = 1; };
+  const tagDe = (x, n) => [...(x.g.tagsCasa || []).map((t) => ({ ...t, time: x.casa })), ...(x.g.tagsFora || []).map((t) => ({ ...t, time: x.fora }))].find((t) => t.n === n);
+  const acha = (f, ord, rev) => { const L = J.filter((x) => !vistos[x.id] && f(x)); if (ord) L.sort((a, b) => rev ? ord(b) - ord(a) : ord(a) - ord(b)); return L[0]; };
+  let x;
+  if ((x = acha((x) => x.g.queda >= 4, (x) => x.g.queda, true))) novo(x, '💸', 'Dinheiro entrando', `Odd do ${h(x.favorito)} caiu ${String(x.g.queda).replace('.', ',')}%`, `${par(x)}. ${pick(['Quando a odd cai assim, tem gente grande apostando.', 'Dinheiro forte chegou nesse lado.', 'A casa viu apostador esperto e baixou o preço.'], 'q')}`);
+  if ((x = acha((x) => x.g.sinais && x.g.sinais.pbZebra))) novo(x, '📡', 'PackBall discorda do mercado', x.g.sinais.pbZebra.t, `${par(x)}. ${pick(['Quando o PackBall e a casa não combinam, vale olhar duas vezes.', 'Duas fontes, duas opiniões. Confira antes de entrar.'], 'p')}`);
+  if ((x = acha((x) => tagDe(x, 'Rei do empate')))) { const t = tagDe(x, 'Rei do empate'); novo(x, '🪢', 'Figura: Rei do empate', `${h(t.time)}: ${h(t.d)}`, `${par(x)}. ${pick(['Bom jogo para olhar empate anula e dupla chance.', 'Aqui o ponto parece sempre dividido.'], 'e')}`); }
+  if ((x = acha((x) => tagDe(x, 'Muralha')))) { const t = tagDe(x, 'Muralha'); novo(x, '🧱', 'Figura: Muralha', `${h(t.time)} ${h(t.d)}`, `${par(x)}. ${pick(['Defesa que não deixa passar.', 'Ônibus estacionado na frente do gol.'], 'm')}`); }
+  if ((x = acha((x) => tagDe(x, 'Embalado')))) { const t = tagDe(x, 'Embalado'); novo(x, '✅', 'Figura: Embalado', `${h(t.time)}: ${h(t.d)}`, `${par(x)}. ${pick(['Time com a bola toda.', 'Confiança lá em cima.'], 'b')}`); }
+  if ((x = acha((x) => x.g.mediaGols >= 3.2, (x) => x.g.mediaGols, true))) novo(x, '⚽', 'Jogo de chuva de gols', `Os dois têm ${String(x.g.mediaGols).replace('.', ',')} gols em média`, `${par(x)}. ${pick(['Bom para mais de 2,5 e para os dois marcam.', 'Goleiro de plantão vai ter trabalho.'], 'g')}`);
+  if ((x = acha((x) => x.g.mediaGols != null && x.g.mediaGols <= 2.1, (x) => x.g.mediaGols))) novo(x, '😴', 'Jogo de pouca emoção', `Os dois têm só ${String(x.g.mediaGols).replace('.', ',')} gols em média`, `${par(x)}. ${pick(['Vai ser na base da retranca.', 'Remédio para insônia.'], 'n')}`);
+  if ((x = acha((x) => /chuva|temporal|neve/i.test(x.g.clima || '')))) novo(x, '🌧️', 'Clima de hoje', `${h(x.g.clima)} em ${h(x.g.estadio || 'campo')}`, `${par(x)}${x.g.arbitro ? ` · árbitro ${h(x.g.arbitro)}` : ''}. Chão pesado costuma travar o jogo.`);
+  if ((x = acha((x) => x.g.sinais && x.g.sinais.carrasco))) novo(x, '😈', 'Freguês no confronto', x.g.sinais.carrasco.t, `${par(x)}. ${pick(['Confronto direto pesa.', 'Tem time que tem o outro no bolso.'], 'c')}`);
+  if ((x = acha((x) => x.g.sinais && x.g.sinais.zebAlta))) novo(x, '🔥', 'Zebra em fase melhor', x.g.sinais.zebAlta.t, `${par(x)}. O favorito de papel pode não ser o favorito de campo.`);
+  It.sort((a, b) => String(a.x.hora).localeCompare(String(b.x.hora)));
+  const css = '<style>.nv{display:grid;grid-template-columns:46px 34px 1fr;gap:10px;align-items:start;padding:12px 14px;margin-bottom:10px}.nv time{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}.nv .em{font-size:26px;line-height:1}.nv .k{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--good)}.nv h3{margin:2px 0;font-size:16px;text-transform:none;letter-spacing:0}.nv p.tx{margin:0;color:var(--muted);font-size:14px}.sv{display:block;font-style:normal;font-size:11px;color:var(--amber);margin-top:2px}</style>';
+  return `${css}<section class="hero"><div class="heroL"><div><div class="eyebrow">Novidades</div><h1>O que há de <em>novo hoje</em></h1><p class="lead">Frases e figuras montadas sozinhas com o que o PackBall e as odds mostram agora, em ordem de horário. Mudam todo dia, porque dependem dos jogos. Custo R$ 0.</p></div>${mascote('festa', 96)}</div></section>`
+    + (It.length ? It.map((i) => `<article class="box nv"><time>${h(i.x.hora)}</time><span class="em">${i.e}</span><div><p class="k">${h(i.tipo)}</p><h3>${i.tit}</h3><p class="tx">${i.txt}</p></div></article>`).join('') : '<div class="box"><p class="note">Ainda sem novidade para os jogos que não começaram. O robô olha de novo em 30 minutos.</p></div>')
+    + '<p class="note">Atualizado com os dados de ' + h(D.geradoEm || '') + '. Frase é curiosidade, não é promessa nem sinal de aposta.</p>';
+}
 /* ---------- moldura ---------- */
-const TABS = [['top', 'Propostas', 'top'], ['bilhete', 'Bilhete', 'bilhete'], ['ligas', 'Ligas', 'ligas'], ['prova', 'A prova', 'prova'], ['juiz', 'Juiz', 'juiz'], ['escola', 'Escolinha', 'escola'], ['fluxo', 'Fluxo', 'fluxo']];
+const TABS = [['top', 'Propostas', 'top'], ['bilhete', 'Bilhete', 'bilhete'], ['novid', 'Novidades', 'ponto'], ['ligas', 'Ligas', 'ligas'], ['prova', 'A prova', 'prova'], ['juiz', 'Juiz', 'juiz'], ['escola', 'Escolinha', 'escola'], ['fluxo', 'Fluxo', 'fluxo']];
 function render() {
   if (ERRO) { $('#view').innerHTML = `<div class="box"><p class="note">Não consegui ler os dados: ${h(ERRO)}</p></div>`; return; }
   if (!D) return;
   const wide = matchMedia('(min-width:1080px)').matches; let tab = S.tab; if (wide && tab === 'bilhete') tab = 'top';
-  const V = { top: vTop, ligas: vLigas, bilhete: () => vSlip('M'), prova: vProva, juiz: vJuiz, escola: vEscola, fluxo: vFluxo };
+  const V = { top: vTop, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), prova: vProva, juiz: vJuiz, escola: vEscola, fluxo: vFluxo };
   $('#view').innerHTML = (parado() ? `<div class="demo" role="alert"><b>⏸️ Robô parado.</b> Os dados são de ${h(D.geradoEm || '')} e deveriam se renovar a cada 30 minutos. <b>Não use para apostar</b> até voltar.</div>`
     : D.publico && VIVO ? `<div class="demo" role="note"><b>🧪 Em teste.</b> Os dados se atualizam sozinhos a cada 30 minutos (última vez: ${h(D.geradoEm || '')}). Estamos medindo antes de valer dinheiro. Nada aqui é promessa de lucro.</div>`
     : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)();
