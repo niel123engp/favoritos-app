@@ -1018,18 +1018,15 @@ const JFORA = { 1: '🌧️ adiado · não conta', 2: '⏱️ prorrogação · n
 // duplas: propostas na ordem do horário, 1ª com a 2ª, 3ª com a 4ª... R$ 100 em cada dupla
 const JORD = [['hora', '🕐 Por horário'], ['prob', '🎯 Mais prováveis primeiro'], ['odd', '💵 Maior odd primeiro']];
 // montador: 1ª perna de uma aba, 2ª de outra (ou da mesma), na ordem escolhida. Nunca repete aposta nem põe o mesmo jogo duas vezes na dupla.
-function jDuplas(IA, IB, vivo, aj, ord) {
-  if (vivo) { // no dia de hoje: o que ainda não começou é casado entre si, para dar dupla que ainda dá para apostar
-    const nowM = agoraMin(), fut = (i) => i.ok == null && !i.ad && hMin(i.hora) > nowM, soma = (x, y) => ({ P: x.P.concat(y.P), n: x.n + y.n, g: x.g + y.g, ab: x.ab + y.ab, sobra: x.sobra + y.sobra, fora: x.fora + y.fora, ap: x.ap + y.ap, lucro: x.lucro + y.lucro, sp: x.sp + y.sp, quase: x.quase + y.quase });
-    const pa = IA.filter((i) => !fut(i)), fa = IA.filter(fut), mesmo = IA === IB, pb = mesmo ? pa : IB.filter((i) => !fut(i)), fb = mesmo ? fa : IB.filter(fut);
-    return soma(jDuplas1(pa, pb, true, aj, ord), jDuplas1(fa, fb, true, aj, ord)); }
-  return jDuplas1(IA, IB, false, aj, ord);
-}
+// REGRA FIXA (01/12): a combinação de cada dia é montada UMA vez sobre a lista inteira de propostas do dia (aberta ou fechada),
+// sem olhar relógio nem resultado. Assim, quando um jogo termina, só a dupla dele muda de "aberta" para green/red; as outras não se mexem.
+function jDuplas(IA, IB, vivo, aj, ord) { return jDuplas1(IA, IB, vivo, aj, ord); }
 function jDuplas1(IA, IB, vivo, aj, ord) {
-  const vale = (i) => !i.ad && (vivo || i.ok != null), kk = (i) => i.jogo + '|' + i.m;
-  const arr = (I) => { const L = I.filter(vale); return ord === 'prob' ? L.slice().sort((a, b) => b.p - a.p) : ord === 'odd' ? L.slice().sort((a, b) => b.justa - a.justa) : L; };
+  const kk = (i) => i.jogo + '|' + i.m;
+  const arr = (I) => I.slice().sort((a, b) => (ord === 'prob' ? b.p - a.p : ord === 'odd' ? b.justa - a.justa : hMin(a.hora) - hMin(b.hora)) || (a.jogo < b.jogo ? -1 : a.jogo > b.jogo ? 1 : a.m < b.m ? -1 : a.m > b.m ? 1 : 0));
   const A = arr(IA), B = IA === IB ? A : arr(IB), usado = {}, P = [], sobra = [];
   A.forEach((a) => { if (usado[kk(a)]) return; const b = B.find((x) => !usado[kk(x)] && x.jogo !== a.jogo); if (!b) { sobra.push(a); return; } usado[kk(a)] = usado[kk(b)] = 1;
+    if (a.ad || b.ad) return;   // jogo adiado: a dupla não vale
     const odd = Math.max(1.01, Math.round(a.justa * b.justa * (1 + aj) * 100) / 100), est = a.ok === 0 || b.ok === 0 ? 0 : a.ok === 1 && b.ok === 1 ? 1 : null;
     P.push({ a, b, odd, est, p: a.p * b.p, lucro: est === 1 ? (odd - 1) * 100 : est === 0 ? -100 : 0, quase: est === 0 && (a.ok === 1 || b.ok === 1) }); });
   const F = P.filter((x) => x.est != null), g = F.filter((x) => x.est === 1).length;
