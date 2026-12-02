@@ -1040,7 +1040,7 @@ const hMin = (x) => { const m = String(x || '').match(/^(\d{1,2}):(\d{2})/); ret
 function vDuplas() {
   const P = D.proximos || [];
   if (!P.length) return `<section class="hero"><div class="eyebrow">Duplas</div><h1>Duplas dos <em>próximos dias</em></h1><p class="lead">Ainda não chegaram as propostas dos próximos dias. O robô traz isso sozinho assim que a lista da DG tiver os jogos.</p></section>`;
-  const dia = P.find((x) => x.dia === S.pdia) || P[0], hojeP = dia.dia === D.dia, nowM = agoraMin(), q = jDia(dia);
+  const dia0 = P.find((x) => x.dia === S.pdia) || P[0], cfH = (D.conferencia || []).find((c) => c.dia === D.dia && c.dia === dia0.dia), dia = cfH ? { ...dia0, cats: cfH.cats } : dia0, hojeP = dia.dia === D.dia, nowM = agoraMin(), q = jDia(dia);
   const cj = JCORTE.find((c) => c[0] === S.jcorte) || JCORTE[0], p1 = JCAT.find((c) => c[0] === S.jd1) || JCAT[0], p2 = JCAT.find((c) => c[0] === S.jd2) || p1, jo = JORD.find((o) => o[0] === S.jord) || JORD[0];
   const IA = dia.cats[p1[0]] || [], IB = p2[0] === p1[0] ? IA : dia.cats[p2[0]] || [], r = jDuplas(IA, IB, false, cj[2], jo[0]);
   const segJ = (attr, sel, L, rot) => `<div class="row" style="gap:8px;margin-top:8px;align-items:center"><small style="color:var(--muted);min-width:64px">${rot}</small><div class="scroll" style="min-width:0;flex:1"><div class="seg" role="group" aria-label="${rot}">${L.map((c) => `<button ${attr}="${c[0]}" aria-pressed="${c[0] === sel}">${c.length > 2 ? '<span aria-hidden="true">' + c[1] + '</span>' + c[2] : c[1]}</button>`).join('')}</div></div></div>`;
