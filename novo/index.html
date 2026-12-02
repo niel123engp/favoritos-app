@@ -1034,6 +1034,29 @@ function jDuplas1(IA, IB, vivo, aj, ord) {
 }
 const agoraMin = () => { try { const t = new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour12: false }).split(':'); return +t[0] * 60 + +t[1]; } catch (e) { return 0; } };
 const hMin = (x) => { const m = String(x || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : 9999; };
+// DUPLAS DOS PRÓXIMOS DIAS (02/12): mesmos botões do Cofrinho, mas sobre os jogos que ainda não aconteceram (hoje que falta, amanhã, +2, +3).
+// Mesma regra fixa: a combinação do dia é montada uma vez sobre a lista inteira do dia; jogo que já começou só fica marcado, nada se mexe.
+function vDuplas() {
+  const P = D.proximos || [];
+  if (!P.length) return `<section class="hero"><div class="eyebrow">Duplas</div><h1>Duplas dos <em>próximos dias</em></h1><p class="lead">Ainda não chegaram as propostas dos próximos dias. O robô traz isso sozinho assim que a lista da DG tiver os jogos.</p></section>`;
+  const dia = P.find((x) => x.dia === S.pdia) || P[0], hojeP = dia.dia === D.dia, nowM = agoraMin(), q = jDia(dia);
+  const cj = JCORTE.find((c) => c[0] === S.jcorte) || JCORTE[0], p1 = JCAT.find((c) => c[0] === S.jd1) || JCAT[0], p2 = JCAT.find((c) => c[0] === S.jd2) || p1, jo = JORD.find((o) => o[0] === S.jord) || JORD[0];
+  const IA = dia.cats[p1[0]] || [], IB = p2[0] === p1[0] ? IA : dia.cats[p2[0]] || [], r = jDuplas(IA, IB, false, cj[2], jo[0]);
+  const segJ = (attr, sel, L, rot) => `<div class="row" style="gap:8px;margin-top:8px;align-items:center"><small style="color:var(--muted);min-width:64px">${rot}</small><div class="scroll" style="min-width:0;flex:1"><div class="seg" role="group" aria-label="${rot}">${L.map((c) => `<button ${attr}="${c[0]}" aria-pressed="${c[0] === sel}">${c.length > 2 ? '<span aria-hidden="true">' + c[1] + '</span>' + c[2] : c[1]}</button>`).join('')}</div></div></div>`;
+  const chips = P.map((x) => { const t = jDia(x), n = x.dia === D.dia ? 'Hoje' : t.sem + ' ' + t.dm; return `<button data-pdia="${h(x.dia)}" aria-pressed="${x.dia === dia.dia}">${n} <small style="opacity:.7">${x.jogos} jogos</small></button>`; }).join('');
+  const ini = (i) => hojeP && hMin(i.hora) <= nowM;
+  const perna = (i) => `<span class="l">${ini(i) ? '🔒' : '🎟️'} <span class="num">${h(i.hora)}</span> ${h(i.txt)} <small style="display:inline">· ${h(i.jogo)}${i.liga ? ' · ' + h(i.liga) : ''}</small></span>`;
+  const livre = (x) => !(ini(x.a) || ini(x.b)), L = r.P.filter(livre), J = r.P.filter((x) => !livre(x)), num = new Map(r.P.map((x, k) => [x, k + 1]));
+  const lin = (x) => `<div class="dup"><div><small>Dupla ${num.get(x)} · odd mínima ${f2(x.odd)} · chance das duas juntas ${pc(x.p)}</small>${perna(x.a)}${perna(x.b)}</div><div class="rs">${livre(x) ? 'R$ 100' : '🔒'}<small>${livre(x) ? 'dá para apostar' : 'já começou'}</small></div></div>`;
+  return `<section class="hero"><div class="eyebrow">Duplas</div><h1>Duplas dos <em>próximos dias</em></h1><p class="lead">Só jogos que ainda não aconteceram. Mesmos botões do Cofrinho: a combinação é fixa, então a mesma escolha dá sempre as mesmas duplas naquele dia.</p></section>
+  <div class="box"><h3>🎟️ Escolha o dia e monte</h3>
+    <div class="scroll" style="margin-top:8px"><div class="seg" role="group" aria-label="Dia">${chips}</div></div>
+    ${segJ('data-jd1', p1[0], JCAT, '1ª perna')}${segJ('data-jd2', p2[0], JCAT, '2ª perna')}${segJ('data-jord', jo[0], JORD, 'Ordem')}${segJ('data-jcorte', cj[0], JCORTE, 'Odd')}
+    <div class="grid3" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="stat"><b>${r.P.length}</b><span>duplas em ${q.sem} ${q.dm}</span></div><div class="stat"><b>${L.length}</b><span>${hojeP ? 'ainda dá para apostar' : 'prontas para apostar'}</span></div><div class="stat"><b>R$ ${mil(L.length * 100)}</b><span>se apostar todas (R$ 100 cada)</span></div></div>
+    <p class="note" style="margin-top:10px">A odd mínima é a menor odd que ainda vale a pena: abaixo dela, não aposte. ${jo[0] === 'odd' ? '<b>Maior odd primeiro</b> quer dizer: a fila começa pelas apostas de odd mais alta (as mais difíceis de bater) e vai descendo. Dá duplas mais arriscadas e que pagam mais.' : jo[0] === 'prob' ? '<b>Mais prováveis primeiro</b> começa pelas apostas que o motor mais acredita e vai descendo.' : '<b>Por horário</b> casa os jogos mais cedo do dia primeiro.'}</p>
+    <div>${L.map(lin).join('') || '<p class="note" style="padding:10px 0">Nenhuma dupla livre neste dia com essas escolhas.</p>'}${J.length ? `<details class="dupd"><summary>${J.length} já começaram</summary><div>${J.map(lin).join('')}</div></details>` : ''}</div>
+  </div>`;
+}
 function vJuiz() {
   const C = D.conferencia || [];
   const maq = D.publico ? '' : `<details class="box maq"><summary>Sala de máquinas: os robôs, o registro e o dinheiro apostado de verdade</summary><div>${juizMaquinas()}</div></details>`;
@@ -1482,7 +1505,7 @@ function vDossie() {
 }
 
 /* ---------- moldura ---------- */
-const TABS = [['top', 'Propostas', 'top'], ['jogos', 'Jogos', 'campo'], ['bilhete', 'Bilhete', 'bilhete'], ['novid', 'Novidades', 'ponto'], ['juiz', 'Juiz', 'juiz'], ['ligas', 'Ligas', 'ligas'], ['mais', 'Mais', 'pontos']];
+const TABS = [['top', 'Propostas', 'top'], ['jogos', 'Jogos', 'campo'], ['bilhete', 'Bilhete', 'bilhete'], ['dup', 'Duplas', 'juiz'], ['novid', 'Novidades', 'ponto'], ['juiz', 'Juiz', 'juiz'], ['ligas', 'Ligas', 'ligas'], ['mais', 'Mais', 'pontos']];
 I.pontos = '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
 const MAIS = [['prova', '📈', 'A prova', 'o motor acerta a chance que mostra?'], ['motiv', '🔥', 'Motivação', 'o que cada time ainda disputa'], ['escola', '🎓', 'Escolinha', 'o robô que aprende'], ['fluxo', '🔧', 'Como funciona', 'os robôs e o caminho dos dados']];
 function vMais() {
@@ -1519,7 +1542,7 @@ function render() {
   if (ERRO) { $('#view').innerHTML = `<div class="box"><p class="note">Não consegui ler os dados: ${h(ERRO)}</p></div>`; return; }
   if (!D) return;
   const wide = matchMedia('(min-width:1080px)').matches; let tab = S.tab; if (wide && tab === 'bilhete') tab = 'top';
-  const V = { top: vTop, jogos: vJogos, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), juiz: vJuiz, mais: vMais }; MOTC = null;
+  const V = { top: vTop, jogos: vJogos, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), dup: vDuplas, juiz: vJuiz, mais: vMais }; MOTC = null;
   $('#view').innerHTML = (parado() ? `<div class="demo" role="alert"><b>⏸️ Robô parado.</b> Os dados são de ${h(D.geradoEm || '')} e deveriam se renovar a cada 30 minutos. <b>Não use para apostar</b> até voltar.</div>`
     : D.publico && VIVO ? `<div class="demo" role="note"><b>🔄 Atualiza sozinho a cada 30 minutos</b> (última vez: ${h(D.geradoEm || '')}). Nada aqui garante lucro.</div>`
     : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)() + `<p class="aviso" role="note"><b>+18 · Jogue com responsabilidade.</b> Apostar envolve risco de perda e nada aqui garante lucro: são probabilidades calculadas com jogos passados. Só aposte o que pode perder. Precisa de ajuda? Ligue 188 (CVV, 24 h).</p>`;
@@ -1532,7 +1555,7 @@ function render() {
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-tema]')) { TEMA = TEMA === 'light' ? 'dark' : 'light'; lsSet('ea.tema', TEMA); temaAplica(); render(); return; }
-  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-jord],[data-jatalho],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
+  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-jord],[data-jatalho],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
   const d = b.dataset;
   if (d.gdia) S.gdia = d.gdia;
   else if (d.gfil) { S.gfil = d.gfil; lsSet('ea.gfil', S.gfil); }
@@ -1564,6 +1587,7 @@ document.addEventListener('click', (e) => {
   else if (d.jlpf) S.jlpf = d.jlpf;
   else if (d.jlig) S.jlig = S.jlig === d.jlig ? '' : d.jlig;
   else if (d.jatalho) { S.jacc.cofre = true; S.tab = 'juiz'; lsSet('ea.tab', 'juiz'); S.jdia = D.dia; S.jd1 = 'seg'; S.jd2 = d.jatalho === 'mix' ? 'risco' : 'seg'; S.jord = 'hora'; S.jcat = 'seg'; S.jdup = true; }
+  else if (d.pdia) S.pdia = d.pdia;
   else if (d.jd1) S.jd1 = d.jd1;
   else if (d.jd2) S.jd2 = d.jd2;
   else if (d.jord) S.jord = d.jord;
