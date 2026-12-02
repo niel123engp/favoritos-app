@@ -387,7 +387,7 @@ details.dupd>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:10p
 .jl .rs{text-align:right;display:grid;gap:4px;justify-items:end}.jl .sc{font:800 15px/1 var(--display)}
 .gr{font:800 11px/1 var(--display);letter-spacing:.06em;border-radius:8px;padding:5px 8px;display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
 .gr.g{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good)}.gr.b{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}.gr.w{background:var(--bg2);color:var(--muted)}
-.jseq{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 2px}.jseq i{width:12px;height:12px;border-radius:50%;background:var(--bg2);border:1px solid var(--line2)}.jseq i.g{background:var(--good);border-color:var(--good)}.jseq i.b{background:var(--bad);border-color:var(--bad)}
+.jseq{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 2px}.jseq i{width:12px;height:12px;border-radius:50%;background:var(--bg2);border:1px solid var(--line2)}.jseq i.f,.lgf{background:#4f8cff;border-color:#4f8cff}.lgf{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px}.jseq i.g{background:var(--good);border-color:var(--good)}.jseq i.b{background:var(--bad);border-color:var(--bad)}
 .jsug{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:12px}
 .jsug>div{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg2);font-size:13px;display:grid;gap:6px;align-content:start}.jsug b{font-weight:700;font-size:14px}.jsug span{color:var(--soft)}.jsug .chip{justify-self:start}
 #jdia{scroll-margin-top:12px}.rep>b{min-width:40px;text-align:right}
@@ -1145,9 +1145,9 @@ function vJuiz() {
   <div class="jt4">${t4}</div>
   <div class="box" id="jdia">
     <div class="fala" style="font-size:15px;margin-top:0"><span>${cn[2]}: ${V[3] ? JFALA[V[3]][cat] : V[2] + '.'}</span></div>
-    <div class="jseq" aria-hidden="true">${I.map((i) => `<i class="${i.ok === 1 ? 'g' : i.ok === 0 ? 'b' : ''}" title="${h(i.hora + ' ' + i.jogo)}"></i>`).join('')}</div>
+    <div class="jseq" aria-hidden="true">${I.map((i) => `<i class="${i.ok === 1 ? 'g' : i.ok === 0 ? 'b' : (!vivo && i.ok == null) ? 'f' : ''}" title="${h(i.hora + ' ' + i.jogo)}"></i>`).join('')}</div>${I.some((i) => !vivo && i.ok == null) ? '<p class="note" style="margin:4px 0 0"><span class="lgf"></span> azul = fora da conta (adiado ou sem resultado): não entra em green nem em red.</p>' : ''}
     <input class="jq" type="search" data-jq="1" value="${h(S.jq)}" placeholder="🔎 Procurar time ou campeonato" aria-label="Procurar time ou campeonato" style="margin-top:10px">
-    <div class="scroll" style="margin-top:10px"><div class="seg" role="group" aria-label="Filtro">${[['todas', 'Todas ' + I.length], ['red', '❌ Red ' + nRed], ['green', '✅ Green ' + R.g]].concat(nAb ? [['aberto', (vivo ? '⏳ Abertas ' : '❓ Fora da conta ') + nAb]] : []).map((f) => `<button data-jfil="${f[0]}" aria-pressed="${fil === f[0]}">${f[1]}</button>`).join('')}</div></div>
+    <div class="scroll" style="margin-top:10px"><div class="seg" role="group" aria-label="Filtro">${[['todas', 'Todas ' + I.length], ['red', '❌ Red ' + nRed], ['green', '✅ Green ' + R.g]].concat(nAb ? [['aberto', (vivo ? '⏳ Abertas ' : '🔵 Fora da conta ') + nAb]] : []).map((f) => `<button data-jfil="${f[0]}" aria-pressed="${fil === f[0]}">${f[1]}</button>`).join('')}</div></div>
     <div id="jlist" style="margin-top:6px">${jLista(dia, cat)}</div></div>
   ${acc('acum', '📊', 'Todos os dias somados', semAc, () => `<div class="jc">${cards}</div><p class="note">A barra é o que acertou. O risquinho é o que o motor prometia. Colado no risco é o certo.</p>
     <div class="box"><h3>Acerto por dia, aba por aba</h3><div class="jm">${minis}</div></div>
