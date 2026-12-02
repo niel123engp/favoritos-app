@@ -575,6 +575,7 @@ let D = null, ERRO = null, IDX = {};
 const S = { gdia: 'hoje', gfil: lsGet('ea.gfil') === 'todos' ? 'todos' : 'top', gj: null, gbusca: '', liga: lsGet('ea.liga') || 'I1', lver: 'tabela', time: null, tab: lsGet('ea.tab') || 'top', dia: null, lente: ['seg', 'risco', 'doido', 'preco'].includes(lsGet('ea.lente')) ? lsGet('ea.lente') : 'seg', max: 20, slip: [], ficha: null, fm: null, oddCasa: '', histDia: null, gq: lsGet('ea.gq') || '5', godd: lsGet('ea.godd') || '1,60', gpm: lsGet('ea.gpm') || '70', gen: null, ord: lsGet('ea.ord') === 'rank' ? 'rank' : 'hora', mais: ['prova', 'escola', 'fluxo'].includes(lsGet('ea.mais')) ? lsGet('ea.mais') : 'prova', jacc: {}, jq: '' };
 if (['prova', 'escola', 'fluxo'].includes(S.tab)) { S.mais = S.tab; S.tab = 'mais'; }
 try { const s = JSON.parse(lsGet('ea.slip') || '[]'); if (Array.isArray(s)) S.slip = s; } catch (e) {}
+S.apost = {}; try { const a = JSON.parse(lsGet('ea.apost') || '{}'); if (a && typeof a === 'object') S.apost = a; } catch (e) {}
 
 const jogo = (id) => IDX[id];
 const merc = (g, m) => (g && g.g ? g.g.mercados.find((q) => q.id === m) : null);
@@ -1047,12 +1048,19 @@ function vDuplas() {
   const ini = (i) => hojeP && hMin(i.hora) <= nowM;
   const perna = (i) => `<span class="l">${ini(i) ? '🔒' : '🎟️'} <span class="num">${h(i.hora)}</span> ${h(i.txt)} <small style="display:inline">· ${h(i.jogo)}${i.liga ? ' · ' + h(i.liga) : ''}</small></span>`;
   const livre = (x) => !(ini(x.a) || ini(x.b)), L = r.P.filter(livre), J = r.P.filter((x) => !livre(x)), num = new Map(r.P.map((x, k) => [x, k + 1]));
-  const lin = (x) => `<div class="dup"><div><small>Dupla ${num.get(x)} · odd mínima ${f2(x.odd)} · chance das duas juntas ${pc(x.p)}</small>${perna(x.a)}${perna(x.b)}</div><div class="rs">${livre(x) ? 'R$ 100' : '🔒'}<small>${livre(x) ? 'dá para apostar' : 'já começou'}</small></div></div>`;
+  const kA = (x) => dia.data + '|' + x.a.jogo + '|' + x.a.m + '|' + x.b.jogo + '|' + x.b.m;
+  const lin = (x) => { const k = kA(x), ap = S.apost[k], ab = S.apForm === k;
+    const bt = ap ? `<div class="rs" style="color:var(--green,#4ade80)">✅ R$ ${mil(ap.valor)}<small>odd ${f2(ap.odd)}${ap.casa ? ' · ' + h(ap.casa) : ''}</small><small><button class="chip" data-apdel="${h(k)}" style="margin-top:4px">Desfazer</button></small></div>`
+      : livre(x) ? `<div class="rs">R$ 100<small>dá para apostar</small><button class="chip" data-apo="${h(k)}" style="margin-top:4px">Apostei</button></div>` : `<div class="rs">🔒<small>já começou</small></div>`;
+    const fm = ab && !ap ? `<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:end;padding-top:6px"><label style="font-size:12px;color:var(--muted)">Odd que peguei<br><input id="ap-odd" inputmode="decimal" placeholder="ex.: ${f2(x.odd)}" value="${f2(x.odd)}" style="width:90px"></label><label style="font-size:12px;color:var(--muted)">Casa<br><input id="ap-casa" placeholder="ex.: Parimatch" style="width:130px"></label><label style="font-size:12px;color:var(--muted)">Valor R$<br><input id="ap-val" inputmode="decimal" value="100" style="width:80px"></label><button class="chip" data-apsave="${h(k)}">Salvar</button><button class="chip" data-apcancel="1">Cancelar</button></div>` : '';
+    return `<div class="dup"><div><small>Dupla ${num.get(x)} · odd mínima ${f2(x.odd)} · chance das duas juntas ${pc(x.p)}</small>${perna(x.a)}${perna(x.b)}</div>${bt}${fm}</div>`; };
+  const meus = Object.keys(S.apost).filter((k) => k.slice(0, 10) === dia.data), mTot = meus.reduce((t, k) => t + (+S.apost[k].valor || 0), 0);
   return `<section class="hero"><div class="eyebrow">Duplas</div><h1>Duplas dos <em>próximos dias</em></h1><p class="lead">Só jogos que ainda não aconteceram. Mesmos botões do Cofrinho: a combinação é fixa, então a mesma escolha dá sempre as mesmas duplas naquele dia.</p></section>
   <div class="box"><h3>🎟️ Escolha o dia e monte</h3>
     <div class="scroll" style="margin-top:8px"><div class="seg" role="group" aria-label="Dia">${chips}</div></div>
     ${segJ('data-jd1', p1[0], JCAT, '1ª perna')}${segJ('data-jd2', p2[0], JCAT, '2ª perna')}${segJ('data-jord', jo[0], JORD, 'Ordem')}${segJ('data-jcorte', cj[0], JCORTE, 'Odd')}
     <div class="grid3" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="stat"><b>${r.P.length}</b><span>duplas em ${q.sem} ${q.dm}</span></div><div class="stat"><b>${L.length}</b><span>${hojeP ? 'ainda dá para apostar' : 'prontas para apostar'}</span></div><div class="stat"><b>R$ ${mil(L.length * 100)}</b><span>se apostar todas (R$ 100 cada)</span></div></div>
+    ${meus.length ? `<p class="note" style="margin-top:10px"><b>Minhas apostas neste dia:</b> ${meus.length} dupla(s), R$ ${mil(mTot)} apostados. Ficam guardadas neste aparelho.</p>` : ''}
     <p class="note" style="margin-top:10px">A odd mínima é a menor odd que ainda vale a pena: abaixo dela, não aposte. ${jo[0] === 'odd' ? '<b>Maior odd primeiro</b> quer dizer: a fila começa pelas apostas de odd mais alta (as mais difíceis de bater) e vai descendo. Dá duplas mais arriscadas e que pagam mais.' : jo[0] === 'prob' ? '<b>Mais prováveis primeiro</b> começa pelas apostas que o motor mais acredita e vai descendo.' : '<b>Por horário</b> casa os jogos mais cedo do dia primeiro.'}</p>
     <div>${L.map(lin).join('') || '<p class="note" style="padding:10px 0">Nenhuma dupla livre neste dia com essas escolhas.</p>'}${J.length ? `<details class="dupd"><summary>${J.length} já começaram</summary><div>${J.map(lin).join('')}</div></details>` : ''}</div>
   </div>`;
@@ -1555,7 +1563,7 @@ function render() {
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-tema]')) { TEMA = TEMA === 'light' ? 'dark' : 'light'; lsSet('ea.tema', TEMA); temaAplica(); render(); return; }
-  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-jord],[data-jatalho],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
+  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-apo],[data-apsave],[data-apdel],[data-apcancel],[data-jord],[data-jatalho],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
   const d = b.dataset;
   if (d.gdia) S.gdia = d.gdia;
   else if (d.gfil) { S.gfil = d.gfil; lsSet('ea.gfil', S.gfil); }
@@ -1587,6 +1595,12 @@ document.addEventListener('click', (e) => {
   else if (d.jlpf) S.jlpf = d.jlpf;
   else if (d.jlig) S.jlig = S.jlig === d.jlig ? '' : d.jlig;
   else if (d.jatalho) { S.jacc.cofre = true; S.tab = 'juiz'; lsSet('ea.tab', 'juiz'); S.jdia = D.dia; S.jd1 = 'seg'; S.jd2 = d.jatalho === 'mix' ? 'risco' : 'seg'; S.jord = 'hora'; S.jcat = 'seg'; S.jdup = true; }
+  else if (d.apo) S.apForm = d.apo;
+  else if (d.apcancel) S.apForm = null;
+  else if (d.apdel) { delete S.apost[d.apdel]; lsSet('ea.apost', JSON.stringify(S.apost)); }
+  else if (d.apsave) { const nm = (id) => parseFloat(String(($(id) || {}).value || '').replace(',', '.')); const odd = nm('#ap-odd'), val = nm('#ap-val');
+    if (!(odd >= 1.01) || !(val > 0)) { ['#ap-odd', '#ap-val'].forEach((q) => { if ($(q)) $(q).style.outline = '2px solid #f87171'; }); return; }
+    S.apost[d.apsave] = { odd: odd, valor: val, casa: String(($('#ap-casa') || {}).value || '').slice(0, 30), em: new Date().toISOString() }; S.apForm = null; lsSet('ea.apost', JSON.stringify(S.apost)); }
   else if (d.pdia) S.pdia = d.pdia;
   else if (d.jd1) S.jd1 = d.jd1;
   else if (d.jd2) S.jd2 = d.jd2;
