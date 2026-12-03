@@ -387,7 +387,7 @@ details.dupd>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:10p
 .jl .rs{text-align:right;display:grid;gap:4px;justify-items:end}.jl .sc{font:800 15px/1 var(--display)}
 .gr{font:800 11px/1 var(--display);letter-spacing:.06em;border-radius:8px;padding:5px 8px;display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
 .gr.g{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good)}.gr.b{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}.gr.w{background:var(--bg2);color:var(--muted)}
-.jseq{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 2px}.jseq i{width:12px;height:12px;border-radius:50%;background:var(--bg2);border:1px solid var(--line2)}.jseq i.f,.lgf{background:#4f8cff;border-color:#4f8cff}.lgf{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px}.jseq i.g{background:var(--good);border-color:var(--good)}.jseq i.b{background:var(--bad);border-color:var(--bad)}
+.jseq{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 2px}.jseq i{width:12px;height:12px;border-radius:50%;background:var(--bg2);border:1px solid var(--line2)}.jseq i.f,.lgf{background:#4f8cff;border-color:#4f8cff}.jseq i.p,.lgf.lp{background:#f5c542;border-color:#f5c542}.jseq i.d,.lgf.ld{background:#8a948e;border-color:#8a948e}.lgf{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px}.jseq i.g{background:var(--good);border-color:var(--good)}.jseq i.b{background:var(--bad);border-color:var(--bad)}
 .jsug{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:12px}
 .jsug>div{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg2);font-size:13px;display:grid;gap:6px;align-content:start}.jsug b{font-weight:700;font-size:14px}.jsug span{color:var(--soft)}.jsug .chip{justify-self:start}
 #jdia{scroll-margin-top:12px}.rep>b{min-width:40px;text-align:right}
@@ -1015,7 +1015,7 @@ const jVer = (r) => (!r.n ? ['', '⏳', 'Nada fechado ainda', null] : r.n < 10 ?
 const jDia = (c) => { const p = String(c.data).split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); return { sem: SEMANA[dt.getDay()].slice(0, 3), dm: p[2] + '/' + p[1] }; };
 const rs = (v) => (v >= 0 ? '+' : '–') + 'R$ ' + mil(Math.abs(Math.round(v)));
 const JCORTE = [['0', 'Na odd mínima', 0], ['mais', 'Casa paga 5% a mais', .05], ['menos', 'Casa paga 5% a menos', -.05]];
-const JFORA = { 1: '🌧️ adiado · não conta', 2: '⏱️ prorrogação · não conta', 3: '❓ sem placar confirmado' };
+const JFORA = { 1: '🌧️ adiado · não aconteceu', 2: '⏳ aguardando dado (prorrogação)', 3: '⏳ aguardando confirmação do placar' };
 // duplas: propostas na ordem do horário, 1ª com a 2ª, 3ª com a 4ª... R$ 100 em cada dupla
 const JORD = [['hora', '🕐 Por horário'], ['prob', '🎯 Mais prováveis primeiro'], ['odd', '💵 Maior odd primeiro']];
 // montador: 1ª perna de uma aba, 2ª de outra (ou da mesma), na ordem escolhida. Nunca repete aposta nem põe o mesmo jogo duas vezes na dupla.
@@ -1082,7 +1082,7 @@ function vJuiz() {
     return `<button data-jdia="${h(d.dia)}" data-jcat="${c[0]}" aria-pressed="${d.dia === dia.dia && c[0] === cat}" title="${q.sem} ${q.dm}: ${r.g} green em ${r.n}${r.n ? ' (' + pc(r.deu) + '); prometido ' + pc(r.disse) : ''}"><span class="v">${r.n ? pc(r.deu) : '—'}</span><span class="t"><i style="height:${Math.round((r.deu || 0) * 100)}%"></i>${r.n ? `<u style="bottom:${Math.round(r.disse * 100)}%"></u>` : ''}</span><span class="d">${q.sem} ${q.dm.slice(0, 2)}</span></button>`; }).join('')}</div></div>`).join('');
   // o dia escolhido
   const I = dia.cats[cat] || [], R = jRes(I), V = jVer(R), qd = jDia(dia), vivo = dia.dia === D.dia;
-  const fil = ['todas', 'green', 'red', 'aberto'].includes(S.jfil) ? S.jfil : 'todas';
+  const fil = ['todas', 'green', 'red', 'aberto', 'fora', 'dev'].includes(S.jfil) ? S.jfil : 'todas';
   // cofrinho das duplas
   const cj = JCORTE.find((c) => c[0] === S.jcorte) || JCORTE[0], p1 = JCAT.find((c) => c[0] === S.jd1) || JCAT[0], p2 = JCAT.find((c) => c[0] === S.jd2) || p1, jo = JORD.find((o) => o[0] === S.jord) || JORD[0], DD = C.map((d) => { const IA = d.cats[p1[0]] || [], IB = p2[0] === p1[0] ? IA : d.cats[p2[0]] || []; return { d, q: jDia(d), r: jDuplas(IA, IB, d.dia === D.dia, cj[2], jo[0]) }; });
   const dT = DD.reduce((t, x) => ({ n: t.n + x.r.n, g: t.g + x.r.g, ap: t.ap + x.r.ap, lucro: t.lucro + x.r.lucro, sp: t.sp + x.r.sp, quase: t.quase + x.r.quase, fora: t.fora + x.r.fora }), { n: 0, g: 0, ap: 0, lucro: 0, sp: 0, quase: 0, fora: 0 });
@@ -1138,16 +1138,16 @@ function vJuiz() {
   const acc = (k, e, t, sub, corpo) => `<details class="acc" data-acc="${k}"${S.jacc[k] ? ' open' : ''}><summary><span class="e" aria-hidden="true">${e}</span><span>${t}<small>${sub}</small></span></summary><div class="in">${S.jacc[k] ? corpo() : ''}</div></details>`;
   const t4 = JCAT.map((c) => { const r = jRes(dia.cats[c[0]] || []), z = r.n >= 10 ? jZ(r) : 0; return `<button data-jcat="${c[0]}" aria-pressed="${c[0] === cat}"><small>${c[1]} ${c[2]}</small><span class="n"><span class="g">✅ ${r.g}</span><span class="b">❌ ${r.r}</span></span><span class="v ${z >= 1 ? 'ok' : z <= -1 ? 'no' : ''}">${r.n ? `acertou <b>${pc(r.deu)}</b> · prometia ${pc(r.disse)}` : 'nada fechado ainda'}</span></button>`; }).join('');
   const diasR = `<div class="lgs" role="group" aria-label="Dia">${C.slice().reverse().map((d) => { const q = jDia(d); return `<button data-jdia="${h(d.dia)}" aria-pressed="${d.dia === dia.dia}">${d.dia === D.dia ? 'Hoje ' + q.dm : q.sem + ' ' + q.dm}</button>`; }).join('')}</div>`;
-  const nRed = I.filter((i) => i.ok === 0).length, nAb = I.filter((i) => i.ok == null).length;
+  const nRed = I.filter((i) => i.ok === 0).length, nAb = I.filter((i) => i.ok == null && !i.dv && i.ad !== 1).length, nFora = I.filter((i) => i.ad === 1).length, nDev = I.filter((i) => i.dv).length;
   const semAc = C.length ? `${mil(tot.g)} green em ${mil(tot.n)} conferidas em ${C.length} dias` : '';
   return `<div class="ttl"><div><div class="eyebrow">Juiz · green ou red, proposta a proposta</div><h1>${vivo ? 'Hoje, ' + qd.sem + ' ' + qd.dm : qd.sem + ' ' + qd.dm}: <em>${R.g} green</em>, ${R.r} red</h1></div></div>
   ${diasR}
   <div class="jt4">${t4}</div>
   <div class="box" id="jdia">
     <div class="fala" style="font-size:15px;margin-top:0"><span>${cn[2]}: ${V[3] ? JFALA[V[3]][cat] : V[2] + '.'}</span></div>
-    <div class="jseq" aria-hidden="true">${I.map((i) => `<i class="${i.ok === 1 ? 'g' : i.ok === 0 ? 'b' : (!vivo && i.ok == null) ? 'f' : ''}" title="${h(i.hora + ' ' + i.jogo)}"></i>`).join('')}</div>${I.some((i) => !vivo && i.ok == null) ? '<p class="note" style="margin:4px 0 0"><span class="lgf"></span> azul = fora da conta (adiado ou sem resultado): não entra em green nem em red.</p>' : ''}
+    <div class="jseq" aria-hidden="true">${I.map((i) => `<i class="${i.ok === 1 ? 'g' : i.ok === 0 ? 'b' : i.ad === 1 ? 'f' : i.dv ? 'd' : !vivo ? 'p' : ''}" title="${h(i.hora + ' ' + i.jogo)}"></i>`).join('')}</div>${!vivo && (nFora || nAb || nDev) ? '<p class="note" style="margin:4px 0 0">' + (nFora ? '<span class="lgf"></span> azul = jogo adiado (não aconteceu). ' : '') + (nAb ? '<span class="lgf lp"></span> amarelo = jogo que aconteceu e espera um dado para virar green ou red. ' : '') + (nDev ? '<span class="lgf ld"></span> cinza = devolvida (empate anula). ' : '') + '</p>' : ''}
     <input class="jq" type="search" data-jq="1" value="${h(S.jq)}" placeholder="🔎 Procurar time ou campeonato" aria-label="Procurar time ou campeonato" style="margin-top:10px">
-    <div class="scroll" style="margin-top:10px"><div class="seg" role="group" aria-label="Filtro">${[['todas', 'Todas ' + I.length], ['red', '❌ Red ' + nRed], ['green', '✅ Green ' + R.g]].concat(nAb ? [['aberto', (vivo ? '⏳ Abertas ' : '🔵 Fora da conta ') + nAb]] : []).map((f) => `<button data-jfil="${f[0]}" aria-pressed="${fil === f[0]}">${f[1]}</button>`).join('')}</div></div>
+    <div class="scroll" style="margin-top:10px"><div class="seg" role="group" aria-label="Filtro">${[['todas', 'Todas ' + I.length], ['red', '❌ Red ' + nRed], ['green', '✅ Green ' + R.g]].concat(nAb ? [['aberto', (vivo ? '⏳ Abertas ' : '🟡 Aguardando dado ') + nAb]] : []).concat(nFora ? [['fora', '🔵 Adiados ' + nFora]] : []).concat(nDev ? [['dev', '↩️ Devolvidas ' + nDev]] : []).map((f) => `<button data-jfil="${f[0]}" aria-pressed="${fil === f[0]}">${f[1]}</button>`).join('')}</div></div>
     <div id="jlist" style="margin-top:6px">${jLista(dia, cat)}</div></div>
   ${acc('acum', '📊', 'Todos os dias somados', semAc, () => `<div class="jc">${cards}</div><p class="note">A barra é o que acertou. O risquinho é o que o motor prometia. Colado no risco é o certo.</p>
     <div class="box"><h3>Acerto por dia, aba por aba</h3><div class="jm">${minis}</div></div>
@@ -1167,10 +1167,10 @@ function vJuiz() {
 /* a lista do dia escolhido: é refeita sozinha enquanto se digita na busca */
 function jLista(dia, cat) {
   const I = dia.cats[cat] || [], vivo = dia.dia === D.dia, nowM = agoraMin(), q = mNorm(S.jq).join(' ');
-  const fil = ['todas', 'green', 'red', 'aberto'].includes(S.jfil) ? S.jfil : 'todas', mx = S.jmax || 40;
-  const If = I.filter((i) => (fil === 'todas' || (fil === 'green' ? i.ok === 1 : fil === 'red' ? i.ok === 0 : i.ok == null)) && (!q || mNorm(i.jogo + ' ' + (i.liga || '') + ' ' + i.txt).join(' ').includes(q)));
-  const selo = (i) => (i.ad ? `<span class="gr w">${JFORA[i.ad] || 'não conta'}</span>` : i.ok === 1 ? '<span class="gr g">✅ GREEN</span>' : i.ok === 0 ? '<span class="gr b">❌ RED</span>'
-    : !vivo ? '<span class="gr w">❓ sem placar · não conta</span>' : hMin(i.hora) > nowM ? '<span class="gr w">🕒 ainda vai jogar</span>' : '<span class="gr w">⏳ em campo</span>');
+  const fil = ['todas', 'green', 'red', 'aberto', 'fora', 'dev'].includes(S.jfil) ? S.jfil : 'todas', mx = S.jmax || 40;
+  const If = I.filter((i) => (fil === 'todas' || (fil === 'green' ? i.ok === 1 : fil === 'red' ? i.ok === 0 : fil === 'fora' ? i.ad === 1 : fil === 'dev' ? !!i.dv : (i.ok == null && !i.dv && i.ad !== 1))) && (!q || mNorm(i.jogo + ' ' + (i.liga || '') + ' ' + i.txt).join(' ').includes(q)));
+  const selo = (i) => (i.dv ? '<span class="gr w">↩️ devolvida (empate anula)</span>' : i.ad ? `<span class="gr w">${JFORA[i.ad] || '⏳ aguardando dado'}</span>` : i.ok === 1 ? '<span class="gr g">✅ GREEN</span>' : i.ok === 0 ? '<span class="gr b">❌ RED</span>'
+    : !vivo ? `<span class="gr w">⏳ aguardando ${i.placar ? (/vence um dos tempos/.test(i.txt) ? 'o placar do 1º tempo' : 'um dado') : 'o placar'}</span>` : hMin(i.hora) > nowM ? '<span class="gr w">🕒 ainda vai jogar</span>' : '<span class="gr w">⏳ em campo</span>');
   return (If.slice(0, mx).map((i) => `<div class="jl2 ${i.ok === 0 ? 'red' : ''}"><span class="hh num">${h(i.hora)}</span><div><b>${h(i.txt)}</b><small>${h(i.jogo)}</small><small>${i.liga ? h(i.liga) + ' · ' : ''}chance ${pc(i.p)}</small></div><div class="rs"><span class="sc num">${i.placar ? h(i.placar) : '—'}</span>${selo(i)}</div></div>`).join('')
     || `<p class="note" style="padding:14px 0">${q ? 'Nada encontrado para "' + h(S.jq) + '" nesta aba e neste dia.' : 'Nenhuma proposta aqui.'}</p>`)
     + (If.length > mx ? `<button class="more" data-jmais="1">Mostrar mais ${Math.min(40, If.length - mx)} de ${If.length - mx}</button>` : '');
