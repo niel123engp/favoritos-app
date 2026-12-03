@@ -1022,11 +1022,17 @@ const JORD = [['hora', '🕐 Por horário'], ['prob', '🎯 Mais prováveis prim
 // REGRA FIXA (01/12): a combinação de cada dia é montada UMA vez sobre a lista inteira de propostas do dia (aberta ou fechada),
 // sem olhar relógio nem resultado. Assim, quando um jogo termina, só a dupla dele muda de "aberta" para green/red; as outras não se mexem.
 function jDuplas(IA, IB, vivo, aj, ord) { return jDuplas1(IA, IB, vivo, aj, ord); }
+// Identidade do jogo: o mesmo jogo escrito de jeitos diferentes (acento, CD, AD, SC, FC, RJ...) vale como um só.
+const JPREF = new Set(['fc', 'cf', 'sc', 'ac', 'afc', 'ec', 'cd', 'ad', 'ud', 'sd', 'rj', 'sk', 'fk', 'club', 'de', 'cp', 'sp', 'as', 'sv', 'vfb', 'tsg', '1']);
+const jIdT = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w && !JPREF.has(w)).join(' ');
+const jIdJogo = (j) => String(j).split(/\s+x\s+/i).map(jIdT).join('|');
 function jDuplas1(IA, IB, vivo, aj, ord) {
-  const kk = (i) => i.jogo + '|' + i.m;
+  const kk = (i) => jIdJogo(i.jogo) + '|' + i.m;
+  const semRep = (I) => { const v = {}; return I.filter((i) => { const k = kk(i); if (v[k]) return false; v[k] = 1; return true; }); };   // a mesma aposta nunca entra duas vezes
+  const IA0 = IA, IB0 = IB; IA = semRep(IA); IB = IB0 === IA0 ? IA : semRep(IB);
   const arr = (I) => I.slice().sort((a, b) => (ord === 'prob' ? b.p - a.p : ord === 'odd' ? b.justa - a.justa : hMin(a.hora) - hMin(b.hora)) || (a.jogo < b.jogo ? -1 : a.jogo > b.jogo ? 1 : a.m < b.m ? -1 : a.m > b.m ? 1 : 0));
   const A = arr(IA), B = IA === IB ? A : arr(IB), usado = {}, P = [], sobra = [];
-  A.forEach((a) => { if (usado[kk(a)]) return; const b = B.find((x) => !usado[kk(x)] && x.jogo !== a.jogo); if (!b) { sobra.push(a); return; } usado[kk(a)] = usado[kk(b)] = 1;
+  A.forEach((a) => { if (usado[kk(a)]) return; const b = B.find((x) => !usado[kk(x)] && jIdJogo(x.jogo) !== jIdJogo(a.jogo)); if (!b) { sobra.push(a); return; } usado[kk(a)] = usado[kk(b)] = 1;
     if (a.ad || b.ad) return;   // jogo adiado: a dupla não vale
     const odd = Math.max(1.01, Math.round(a.justa * b.justa * (1 + aj) * 100) / 100), est = a.ok === 0 || b.ok === 0 ? 0 : a.ok === 1 && b.ok === 1 ? 1 : null;
     P.push({ a, b, odd, est, p: a.p * b.p, lucro: est === 1 ? (odd - 1) * 100 : est === 0 ? -100 : 0, quase: est === 0 && (a.ok === 1 || b.ok === 1) }); });
