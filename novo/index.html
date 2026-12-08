@@ -512,10 +512,14 @@ const folgaC = () => (D.motor.folga != null ? D.motor.folga : -3);
 const valeC = (k, m) => { const so = (D.motor.so || {})[k], r = refO(m); if (!so) return true; if (!r || !m.p || !so.includes(m.id)) return false; const sb = (m.p * r - 1) * 100; if (k !== 'doido' && sb < folgaC()) return false; if (k === 'seg' && (r < D.motor.piso - 1e-9 || m.p < .7)) return false; return true; };
 const pagaC = (m) => { const r = refO(m); return r && m.p * r >= 1 ? 100 : 0; };
 // endereço das casas (os mesmos que o leitor de cotações já abre). Só abre o site: não entra na conta nem aposta. Casa sem endereço conhecido fica sem botão.
-// 1win, Melbet, Stake e Shuffle não abrem no Brasil (bloqueio do provedor): sem botão para elas
-const CASAS = { '1xbit': 'https://1xbit1.com/', parimatch: 'https://parimatch-hub.bet/', thrill: 'https://thrill.com/', bet25: 'https://bet25.com/' };
-const CASA_FORA = /^(1win|melbet|stake|shuffle)$/i;
-const linkCasa = (m) => { if (CASA_FORA.test(String(m.casaAposta || '').trim())) return null; if (m.link && /^https:\/\//.test(m.link)) return m.link; return m.odd && m.casaAposta ? CASAS[String(m.casaAposta).toLowerCase().replace(/[^a-z0-9]/g, '')] || null : null; };
+const CASAS = { '1xbit': 'https://1xbit1.com/', parimatch: 'https://parimatch-hub.bet/', shuffle: 'https://shuffle.com/pt/sports/soccer?section=upcoming', stake: 'https://stake.com/pt/sports/soccer', thrill: 'https://thrill.com/', bet25: 'https://bet25.com/' };
+// casa sem botão (nenhuma hoje)
+const CASA_FORA = /(?!)/;
+// ENDEREÇO QUE ABRE (08/12): o robô das cotações grava o link no endereço oficial da casa; algumas casas abrem por outro endereço.
+// Aqui troca só o começo do link (mesmo caminho do jogo). Casa: [endereço oficial, endereço que abre]. Vazio = usa o link como veio.
+const CASA_DOM = {};
+const abreLink = (u) => { if (!u) return u; for (const k in CASA_DOM) { const [de, para] = CASA_DOM[k]; if (de && para && u.startsWith(de)) return para + u.slice(de.length); } return u; };
+const linkCasa = (m) => { if (CASA_FORA.test(String(m.casaAposta || '').trim())) return null; if (m.link && /^https:\/\//.test(m.link)) return abreLink(m.link); return m.odd && m.casaAposta ? CASAS[String(m.casaAposta).toLowerCase().replace(/[^a-z0-9]/g, '')] || null : null; };
 const cortadas = (dia) => (pisoNovo(dia) ? Math.max(0, topCert(dia, 999, true).length - topCert(dia).length) : 0);
 const APOIO = { pb: ['pb', 'PackBall concorda'], esc: ['esc', 'Escalação cheia'], queda: ['queda', 'Odd caindo'], fase: ['fase', 'Fase melhor'], desf: ['desf', 'Rival desfalcado'], gols: ['gols', 'Times de muitos gols'], poucos: ['gols', 'Times de poucos gols'], pbContra: ['pb', 'PackBall duvida do favorito'], desfFav: ['desf', 'Favorito desfalcado'] };
 const LENTES = [['seg', '🛡️', 'Com segurança', 'chance acima de 70%'], ['risco', '⚖️', 'Vale o risco', 'paga perto do dobro'], ['doido', '🤪', 'Tu é doido, mas faz sentido', 'paga muito e pode acontecer'], ['preco', '💰', 'Preço a favor', 'odd real acima do justo']];
@@ -1102,7 +1106,7 @@ const jIdJogo = (j) => String(j).split(/\s+x\s+/i).map(jIdT).join('|');
 // DUPLA NA MESMA CASA (08/12): com as odds de cada casa (i.co, da aba "Mercados"), as duas pernas têm de estar na mesma casa.
 // Escolhe a casa que paga mais pela dupla (maior produto). Sem casa em comum, o par não é montado. Perna sem i.co (dias antigos): como antes.
 const casaDupla = (a, b) => { if (!a.co || !b.co) return null; let m = null; Object.keys(a.co).forEach((c) => { const ob = +b.co[c], oa = +a.co[c]; if (ob > 1 && oa > 1 && (!m || oa * ob > m.oc)) m = { casa: c, oa, ob, oc: oa * ob }; }); if (m) m.oc = Math.round(m.oc * 100) / 100; return m || false; };
-const linkNaCasa = (i, casa) => { if (CASA_FORA.test(String(casa || '').trim())) return null; const L = D && D.casasLink && D.casasLink[i.jogo]; const u = L && L[casa]; return u && /^https:\/\//.test(u) ? u : null; };
+const linkNaCasa = (i, casa) => { if (CASA_FORA.test(String(casa || '').trim())) return null; const L = D && D.casasLink && D.casasLink[i.jogo]; const u = L && L[casa]; return u && /^https:\/\//.test(u) ? abreLink(u) : null; };
 // A DUPLA DE UMA PROPOSTA (08/12): as duplas da mesma aba (1ª e 2ª perna da mesma aba, por horário), montadas como na aba Duplas.
 // Serve para a proposta mostrar, lado a lado, a aposta simples (melhor casa) e onde ela entra na dupla (casa da dupla, odd da perna e da dupla).
 let DUPC = { k: null, m: null };
@@ -1142,7 +1146,7 @@ function vDuplas() {
   const segJ = (attr, sel, L, rot) => `<div class="row" style="gap:8px;margin-top:8px;align-items:center"><small style="color:var(--muted);min-width:64px">${rot}</small><div class="scroll" style="min-width:0;flex:1"><div class="seg" role="group" aria-label="${rot}">${L.map((c) => `<button ${attr}="${c[0]}" aria-pressed="${c[0] === sel}">${c.length > 2 ? '<span aria-hidden="true">' + c[1] + '</span>' + c[2] : c[1]}</button>`).join('')}</div></div></div>`;
   const chips = P.map((x) => { const t = jDia(x), n = x.dia === D.dia ? 'Hoje' : t.sem + ' ' + t.dm; return `<button data-pdia="${h(x.dia)}" aria-pressed="${x.dia === dia.dia}">${n} <small style="opacity:.7">${x.jogos} jogos</small></button>`; }).join('');
   const ini = (i) => hojeP && hMin(i.hora) <= nowM;
-  const perna = (i, cs) => { const oc = cs ? (i === cs.ia ? cs.oa : cs.ob) : null, lk = cs ? linkNaCasa(i, cs.casa) : (i.lk && /^https:\/\//.test(i.lk) ? i.lk : null);
+  const perna = (i, cs) => { const oc = cs ? (i === cs.ia ? cs.oa : cs.ob) : null, lk = cs ? linkNaCasa(i, cs.casa) : (i.lk && /^https:\/\//.test(i.lk) ? abreLink(i.lk) : null);
     return `<span class="l">${ini(i) ? '🔒' : '🎟️'} <span class="num">${h(i.hora)}</span> ${h(i.txt)} <small style="display:inline">· ${h(i.jogo)}${i.liga ? ' · ' + h(i.liga) : ''}${cs ? ' · ' + h(cs.casa) + ' paga ' + f2(oc) + (i.cb && i.cb !== cs.casa && i.odd > oc + 1e-9 ? ' (sozinha, a melhor é ' + h(i.cb) + ' ' + f2(i.odd) + ')' : '') : i.odd ? ' · ' + (i.cb ? h(i.cb) + ' paga ' : 'mercado perto de ') + f2(i.odd) : ''}${lk && !ini(i) ? ` · <a href="${h(lk)}" target="_blank" rel="noopener noreferrer">abrir no jogo${cs ? ' na ' + h(cs.casa) : ''} ↗</a>` : ''}</small></span>`; };
   const livre = (x) => !(ini(x.a) || ini(x.b)), L = r.P.filter(livre), J = r.P.filter((x) => !livre(x)), num = new Map(r.P.map((x, k) => [x, k + 1]));
   const kA = (x) => dia.data + '|' + x.a.jogo + '|' + x.a.m + '|' + x.b.jogo + '|' + x.b.m;
