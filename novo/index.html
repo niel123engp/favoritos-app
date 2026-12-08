@@ -609,7 +609,8 @@ const tagsDoJogo = (x, n) => { const peso = (t) => (t.n === 'Força máxima' ? 0
   return [...(x.g.tagsCasa || []).map((t) => ({ ...t, time: x.casa })), ...(x.g.tagsFora || []).map((t) => ({ ...t, time: x.fora }))].sort((a, b) => peso(b) - peso(a)).slice(0, n); };
 const porque = (x, m, n = 9) => { const S = x.g.sinais || {}; return (m.pq || []).slice(0, n).map((k) => S[k]).filter(Boolean); };
 const contra = (x, m, n = 9) => { const S = x.g.sinais || {}; return (m.ct || []).slice(0, n).map((k) => S[k]).filter(Boolean); };
-const cada = (p) => (p >= .5 ? 'mais da metade das vezes' : 'cerca de 1 a cada ' + Math.max(2, Math.round(1 / p)));
+// o texto bate com a chance: 44% vira "44 em cada 100" (antes arredondava para "1 a cada 2"); "1 a cada N" só quando N é quase exato (até 4%)
+const cada = (p) => { if (p >= .5) return 'mais da metade das vezes'; const n = Math.round(1 / p); return n >= 2 && Math.abs(1 / p - n) * p <= .04 ? 'cerca de 1 a cada ' + n : Math.max(1, Math.round(p * 100)) + ' em cada 100'; };
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
 let D = null, ERRO = null, IDX = {};
@@ -701,9 +702,9 @@ function motJogo(x) {
 
 /* ---------- TOP 20 ---------- */
 function propRow(o, i) {
-  const { x, m } = o, on = noSlip(x.id, m.id), alto = m.p < .5, mo = motJogo(x), hora = S.ord === 'hora', cs = casaOn(S.dia) && S.lente !== 'preco' && refO(m), lk = cs ? linkCasa(m) : null;
+  const { x, m } = o, on = noSlip(x.id, m.id), alto = m.p < .5, mo = motJogo(x), hora = S.ord === 'hora', cs = casaOn(S.dia) && S.lente !== 'preco' && refO(m), lkJ = cs && m.odd && !m.link ? linkNaCasa({ jogo: x.casa + ' x ' + x.fora }, m.casaAposta) : null, lk = cs ? (lkJ || linkCasa(m)) : null;   // sem link no mercado (odd da lista da DG): o link do jogo nessa casa
   const sbC = cs ? (m.p * cs - 1) * 100 : 0;
-  const preco = cs ? `<span class="chip ${sbC >= 0 ? 'g' : ''}">${ic('preco')}${sbC >= 0 ? 'paga acima do justo' : 'paga perto do justo'} · justo ${f2(m.justa)}</span>` : m.odd ? `<span class="chip ${m.sobra >= 0 ? 'g' : 'b'}">${ic('preco')}${h(m.casaAposta || 'DG')} paga ${f2(m.odd)} · ${sg(m.sobra)}</span>` : m.mercado ? `<span class="chip ${m.sobra >= 0 ? 'g' : ''}">${ic('preco')}mercado perto de ${f2(m.mercado)}${m.sobra != null ? ' · ' + sg(m.sobra) : ''}</span>` : '';
+  const preco = cs ? `<span class="chip ${sbC > .5 ? 'g' : ''}">${ic('preco')}${sbC > .5 ? 'paga ' + Math.round(sbC) + '% acima do justo' : sbC >= -.5 ? 'paga o justo' : 'paga ' + Math.round(-sbC) + '% abaixo do justo'} · justo ${f2(m.justa)}</span>` : m.odd ? `<span class="chip ${m.sobra >= 0 ? 'g' : 'b'}">${ic('preco')}${h(m.casaAposta || 'DG')} paga ${f2(m.odd)} · ${sg(m.sobra)}</span>` : m.mercado ? `<span class="chip ${m.sobra >= 0 ? 'g' : ''}">${ic('preco')}mercado perto de ${f2(m.mercado)}${m.sobra != null ? ' · ' + sg(m.sobra) : ''}</span>` : '';
   const np = (m.pq || []).length, ct = (m.ct || []).length;
   const tags = mo.chips || tagsDoJogo(x, 1).map((t) => `<span class="tag ${t.tom}" title="${h(t.d)}">${t.e}<b>${h(t.n)}</b><span>· ${h(t.time)}</span></span>`).join('');
   return `<div class="prop cp ${on ? 'on' : ''}"><div class="rank num">${hora ? h(x.hora) : String(i + 1).padStart(2, '0')}</div>
@@ -716,12 +717,12 @@ function propRow(o, i) {
     <div class="chips">${preco}${tags}${np || ct ? `<span class="chip">${np ? '👍 ' + np : ''}${np && ct ? ' · ' : ''}${ct ? '👎 ' + ct : ''} · ver motivos</span>` : ''}</div>
   </button>
   <div class="right">${ring(m.p)}
-  <button class="add" data-add="${h(x.id)}" data-m="${m.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar do bilhete' : 'Pôr no bilhete'}">${ic(on ? 'ok' : 'mais')}</button></div>${cs ? apostaDupla(x, m, lk) : ''}${lk && !cs ? (m.link ? `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir no jogo ↗<small>${h(m.casaAposta)} · ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>` : `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir a ${h(m.casaAposta)} ↗<small>procure ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>`) : ''}</div>`;
+  <button class="add" data-add="${h(x.id)}" data-m="${m.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar do bilhete' : 'Pôr no bilhete'}">${ic(on ? 'ok' : 'mais')}</button></div>${cs ? apostaDupla(x, m, lk, !!(m.link || lkJ)) : ''}${lk && !cs ? (m.link ? `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir no jogo ↗<small>${h(m.casaAposta)} · ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>` : `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir a ${h(m.casaAposta)} ↗<small>procure ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>`) : ''}</div>`;
 }
 /* SIMPLES x DUPLA (08/12, pedido do Adriano): dois botões lado a lado. Simples = a casa que paga mais por esta aposta sozinha.
    Dupla = a casa onde a dupla desta aposta paga mais (as duas pernas têm de estar na mesma casa), com a odd desta perna lá e a odd da dupla. */
-function apostaDupla(x, m, lk) {
-  const simples = lk ? `<a class="ap1" href="${h(lk)}" target="_blank" rel="noopener noreferrer"><span>Aposta simples</span><b>${h(m.casaAposta || 'casa')} · ${f2(m.odd)}</b><small>R$ 100 viram R$ ${Math.round(m.odd * 100)} · ${m.link ? 'abrir o jogo' : 'abrir a casa'} ↗</small></a>`
+function apostaDupla(x, m, lk, ehJogo) {
+  const simples = lk ? `<a class="ap1" href="${h(lk)}" target="_blank" rel="noopener noreferrer"><span>Aposta simples</span><b>${h(m.casaAposta || 'casa')} · ${f2(m.odd)}</b><small>R$ 100 viram R$ ${Math.round(m.odd * 100)} · ${ehJogo ? 'abrir o jogo' : 'abrir a casa'} ↗</small></a>`
     : `<div class="ap1 off"><span>Aposta simples</span><b>${h(m.casaAposta || 'casa')} · ${f2(m.odd)}</b><small>sem link desta casa</small></div>`;
   const diaN = S.dia === 'hoje' ? D.dia : D.amanha, du = duplaDe(diaN, S.lente, x.casa + ' x ' + x.fora, m.id);
   let dupla;
@@ -751,7 +752,7 @@ function placarAba() {
     ${ult.length >= 3 ? `<div class="plb" aria-hidden="true">${barra}</div>` : ''}<button class="pljz" data-tab="juiz">Ver tudo no Juiz →</button></section>`;
 }
 function vTop() {
-  const Lr = lista(), Lt = S.ord === 'hora' ? Lr.slice().sort((a, b) => hMin(a.x.hora) - hMin(b.x.hora)) : Lr, L = Lt.slice(0, S.max), R = D.regua, T = R.top20, O = R.ousadas, H = D.historico || [], St = D.sentido;
+  const Lr = lista(), Lt = S.ord === 'hora' ? Lr.slice().sort((a, b) => hMin(a.x.hora) - hMin(b.x.hora)) : Lr.slice().sort((a, b) => b.m.p - a.m.p), L = Lt.slice(0, S.max), R = D.regua, T = R.top20, O = R.ousadas, H = D.historico || [], St = D.sentido;
   const hn = H.reduce((a, d) => a + d.n, 0), ha = H.reduce((a, d) => a + d.acertos, 0);
   const media = Lt.length ? Lt.reduce((a, o) => a + o.m.p, 0) / Lt.length : 0, qd = S.dia === 'hoje' ? 'hoje' : 'amanhã', n = Lt.length;
   const tit = { seg: `As <em>${n}</em> mais certas de ${qd}`, risco: `<em>${n}</em> que valem o risco ${qd}`, doido: `<em>${n}</em> loucuras de ${qd} que fazem sentido`, preco: `<em>${n}</em> com o preço a favor ${qd}` }[S.lente];
