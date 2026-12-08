@@ -824,9 +824,9 @@ function vFicha() {
     <div class="chips">${L.desf && L.desf.length ? L.desf.map((d) => `<span class="chip b">${h(d.nome || d)}</span>`).join('') : '<span class="chip g">sem desfalque que pese</span>'}</div></div>` : '');
   return `<div class="scrim" data-close="1"></div><div class="drawer" role="dialog" aria-label="${h(x.casa)} x ${h(x.fora)}">
   <button class="back" data-close="1">${ic('volta')}Voltar</button>
-  <div class="duel"><div class="tm">${crest(x.casa, 1)}<b>${h(x.casa)}</b><small>${g.casa && g.casa.pos ? g.casa.pos + 'º na tabela' : 'mandante'}</small></div>
+  <div class="duel"><div class="tm">${crest(x.casa, 1)}<b>${h(x.casa)}</b><small>${g.casa && g.casa.pos ? g.casa.pos + 'º na ' + h(x.liga) : 'mandante'}</small></div>
     <div class="mid"><b>${h(x.hora)}</b><small>${h(x.liga)}</small></div>
-    <div class="tm">${crest(x.fora, 1)}<b>${h(x.fora)}</b><small>${g.fora && g.fora.pos ? g.fora.pos + 'º na tabela' : 'visitante'}</small></div></div>
+    <div class="tm">${crest(x.fora, 1)}<b>${h(x.fora)}</b><small>${g.fora && g.fora.pos ? g.fora.pos + 'º na ' + h(x.liga) : 'visitante'}</small></div></div>
   <div class="meta" style="justify-content:center">${[g.estadio, g.clima, g.arbitro ? 'árbitro ' + g.arbitro : null].filter(Boolean).map(h).join(' · ')}</div>
   <div><div class="tri">${tri.map((t) => `<i style="flex:${Math.max(.1, t[0])};background:${t[1]}">${pc(t[0])}</i>`).join('')}</div><div class="trilab"><span>${h(tri[0][2])}</span><span>empate</span><span>${h(tri[2][2])}</span></div></div>
 
@@ -1461,10 +1461,10 @@ function ladoDossie(x, k) {
   const mom = T && T.length ? `<div class="mom">${T.map((t) => `<div class="${t.tom}"><span>${t.e}</span><span><b>${h(t.n)}</b><small>${h(t.d)}</small></span></div>`).join('')}</div>` : '<p class="note" style="margin-top:10px">Fase normal: nada fora do comum.</p>';
   const ult = q && q.t.ult && q.t.ult.length ? `<div class="ultj" style="margin-top:10px">${q.t.ult.slice(-6).map((u) => `<span class="num" style="color:var(--muted)">${h(u.d)}</span><span class="form"><i class="${u.r}">${u.r}</i></span><span>${u.m ? 'em casa' : 'fora'} · ${h(u.adv)}</span><span class="sc">${u.gp} x ${u.gc}</span><small>${u.esc != null ? '🚩 ' + u.esc + ' a ' + u.escC + ' · 🟨 ' + u.am : ''}</small>`).join('')}</div>` : '';
   return `<div class="flat"><div class="row" style="gap:8px">${crest(nome)}<b class="grow" style="font:700 16px/1 var(--display)">${h(nome)}</b>${forma(u5)}</div>
-    ${q ? `<div class="fala" style="margin-top:8px"><span>${h(falaTime(q.t))}</span></div>` : ''}${mom}${ult}
-    <p class="note" style="margin-top:10px">${L && L.pos ? `<b>${L.pos}º</b> · ${L.pts} pts em ${L.j} jogos · gols ${L.gp} a ${L.gc}` : 'Sem tabela lida'}${ra ? ` · últimos ${ra.n10}: ${ra.v10}V ${ra.e10}E ${ra.d10}D` : ''}${L && L.mando ? ` · ${k === 'casa' ? 'em casa' : 'fora'}: ${L.mando.pts} pts em ${L.mando.j}` : ''}</p>
+    ${q ? `<div class="fala" style="margin-top:8px"><span>${h(falaTime(q.t))}</span></div>` : ''}${mom}${ult ? '<p class="note" style="margin:10px 0 0">Últimos jogos · ' + h(q.L.nome) + '</p>' : ''}${ult}
+    <p class="note" style="margin-top:10px">${L && L.pos ? `<b>${L.pos}º</b> na ${h(x.liga)} · ${L.pts} pts em ${L.j} jogos · gols ${L.gp} a ${L.gc}` : 'Sem tabela lida'}${ra ? ` · últimos ${ra.n10}: ${ra.v10}V ${ra.e10}E ${ra.d10}D` : ''}${L && L.mando ? ` · ${k === 'casa' ? 'em casa' : 'fora'}: ${L.mando.pts} pts em ${L.mando.j}` : ''}</p>
     ${L ? `<div class="cmp" style="margin-top:8px"><span>Escalação</span><div class="bar ${L.esc >= 80 ? '' : L.esc >= 65 ? 'w' : 'b'}"><i style="width:${L.esc || 0}%"></i></div><b>${L.esc != null ? L.esc + '%' : '—'}</b></div>` : ''}
-    ${q ? `<button class="prox" data-time="${h(q.L.id + '|' + q.t.n)}" style="margin-top:10px"><span><b>Todos os números de ${h(nome)}</b><small>gols, escanteios, faltas, cartões, casa e fora, últimos jogos</small></span>${ic('seta')}</button>` : `<p class="note" style="margin-top:8px">O PackBall ainda não leu o histórico deste time. Os números completos entram sozinhos quando ele ler (em até 30 minutos depois da leitura).</p>`}</div>`;
+    ${q ? `<button class="prox" data-time="${h(q.L.id + '|' + q.t.n)}" style="margin-top:10px"><span><b>Todos os números de ${h(nome)}</b><small>gols, escanteios, faltas, cartões, casa e fora, últimos jogos</small></span>${ic('seta')}</button>` : `<div class="prox" style="margin-top:10px;opacity:.55;cursor:default"><span><b>Todos os números de ${h(nome)}</b><small>Ainda não temos o campeonato dele. Sem ele, não há últimos jogos nem números completos.</small></span></div>`}</div>`;
 }
 function numLado(x) {
   const a = fichaDe(x, 'casa'), b = fichaDe(x, 'fora'); if (!a || !b) return '';
@@ -1485,7 +1485,7 @@ function vDossie() {
   const frase = f.preco == null ? '' : dif[0] === 'g' ? `Pelo preço, ${h(f.nome)} deveria vencer ${pc(f.preco)}, mas nos ${r.n} jogos parecidos venceu ${pc(f.real)}. O mercado parece estar sendo mão de vaca com ele.` : dif[0] === 'b' ? `Pelo preço, ${h(f.nome)} deveria vencer ${pc(f.preco)}, mas nos ${r.n} jogos parecidos venceu só ${pc(f.real)}. O preço está mais otimista que a história.` : `Pelo preço, ${h(f.nome)} deveria vencer ${pc(f.preco)} e nos ${r.n} jogos parecidos venceu ${pc(f.real)}. Preço e história concordam.`;
   return `<div class="scrim" data-gfecha="1"></div><div class="drawer" role="dialog" aria-label="${h(x.casa)} x ${h(x.fora)}">
   <button class="back" data-gfecha="1">${ic('volta')}Voltar</button>
-  <div class="duel"><div class="tm">${crest(x.casa, 1)}<b>${h(x.casa)}</b><small>${g.casa && g.casa.pos ? g.casa.pos + 'º na tabela' : 'mandante'}</small></div><div class="mid"><b>${h(x.hora)}</b><small>${h(x.liga)}</small></div><div class="tm">${crest(x.fora, 1)}<b>${h(x.fora)}</b><small>${g.fora && g.fora.pos ? g.fora.pos + 'º na tabela' : 'visitante'}</small></div></div>
+  <div class="duel"><div class="tm">${crest(x.casa, 1)}<b>${h(x.casa)}</b><small>${g.casa && g.casa.pos ? g.casa.pos + 'º na ' + h(x.liga) : 'mandante'}</small></div><div class="mid"><b>${h(x.hora)}</b><small>${h(x.liga)}</small></div><div class="tm">${crest(x.fora, 1)}<b>${h(x.fora)}</b><small>${g.fora && g.fora.pos ? g.fora.pos + 'º na ' + h(x.liga) : 'visitante'}</small></div></div>
   <div class="meta" style="justify-content:center">${[g.estadio, g.clima, g.arbitro ? 'árbitro ' + g.arbitro : null].filter(Boolean).map(h).join(' · ')}</div>
   <div class="box"><div class="eyebrow" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:600">Em 10 segundos</div>
     <div class="fala" style="font-size:16px;margin-top:8px"><span>${h(manchete(x))}</span></div>
