@@ -334,7 +334,8 @@ details.acc>summary .e{font-size:20px;line-height:1}details.acc>summary small{di
 details.acc>summary::after{content:"▸";margin-left:auto;color:var(--muted);font-size:14px}details.acc[open]>summary::after{content:"▾"}
 details.acc>.in{padding:0 12px 14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}details.acc>.in>*{min-width:0}
 details.acc.soft{background:none;border-style:dashed}details.acc.soft>summary{font-size:13px;color:var(--soft);padding:10px 14px}
-.ircasa{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:center;text-decoration:none;border:1px solid color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 12%,transparent);color:var(--fg);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px}.ircasa small{font-weight:400;font-size:11px;color:var(--muted)}.ircasa:hover{background:color-mix(in srgb,var(--good) 20%,transparent)}
+.ircasa{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:center;text-decoration:none;border:1px solid color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 12%,transparent);color:var(--fg);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px}.ircasa small{font-weight:400;font-size:11px;color:var(--muted)}
+.ap2{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.ap1{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--fg);border:1px solid color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 12%,transparent);border-radius:12px;padding:8px 10px;font:inherit;text-align:left;cursor:pointer}.ap1.d{border-color:color-mix(in srgb,var(--gold,#f5c542) 60%,transparent);background:color-mix(in srgb,var(--gold,#f5c542) 12%,transparent)}.ap1 span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.ap1 b{font-size:15px}.ap1 small{font-size:11px;color:var(--muted)}.ap1.off{opacity:.75}.ircasa:hover{background:color-mix(in srgb,var(--good) 20%,transparent)}
 .prop.cp{align-items:start;padding:11px 12px}.prop.cp .pick{font-size:18px;margin-top:4px}.prop.cp .fala{margin-top:4px;font-size:12px}.prop.cp .chips{margin-top:6px}
 .prop.cp .lin{font-size:12px;color:var(--muted);margin-top:5px}.prop.cp .lin b{color:var(--fg);font-family:var(--display);font-size:14px}
 .prop.cp .rank{font-size:15px;width:44px;color:var(--fg);padding-top:3px}
@@ -709,7 +710,20 @@ function propRow(o, i) {
     <div class="chips">${preco}${tags}${np || ct ? `<span class="chip">${np ? '👍 ' + np : ''}${np && ct ? ' · ' : ''}${ct ? '👎 ' + ct : ''} · ver motivos</span>` : ''}</div>
   </button>
   <div class="right">${ring(m.p)}
-  <button class="add" data-add="${h(x.id)}" data-m="${m.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar do bilhete' : 'Pôr no bilhete'}">${ic(on ? 'ok' : 'mais')}</button></div>${lk ? (m.link ? `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir no jogo ↗<small>${h(m.casaAposta)} · ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>` : `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir a ${h(m.casaAposta)} ↗<small>procure ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>`) : ''}</div>`;
+  <button class="add" data-add="${h(x.id)}" data-m="${m.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar do bilhete' : 'Pôr no bilhete'}">${ic(on ? 'ok' : 'mais')}</button></div>${cs ? apostaDupla(x, m, lk) : ''}${lk && !cs ? (m.link ? `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir no jogo ↗<small>${h(m.casaAposta)} · ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>` : `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir a ${h(m.casaAposta)} ↗<small>procure ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>`) : ''}</div>`;
+}
+/* SIMPLES x DUPLA (08/12, pedido do Adriano): dois botões lado a lado. Simples = a casa que paga mais por esta aposta sozinha.
+   Dupla = a casa onde a dupla desta aposta paga mais (as duas pernas têm de estar na mesma casa), com a odd desta perna lá e a odd da dupla. */
+function apostaDupla(x, m, lk) {
+  const simples = lk ? `<a class="ap1" href="${h(lk)}" target="_blank" rel="noopener noreferrer"><span>Aposta simples</span><b>${h(m.casaAposta || 'casa')} · ${f2(m.odd)}</b><small>R$ 100 viram R$ ${Math.round(m.odd * 100)} · ${m.link ? 'abrir o jogo' : 'abrir a casa'} ↗</small></a>`
+    : `<div class="ap1 off"><span>Aposta simples</span><b>${h(m.casaAposta || 'casa')} · ${f2(m.odd)}</b><small>sem link desta casa</small></div>`;
+  const diaN = S.dia === 'hoje' ? D.dia : D.amanha, du = duplaDe(diaN, S.lente, x.casa + ' x ' + x.fora, m.id);
+  let dupla;
+  if (du && du.x.cs) {
+    const cs = du.x.cs, minha = du.eu === du.x.a ? cs.oa : cs.ob, u = linkNaCasa(du.eu, cs.casa);
+    dupla = `<a class="ap1 d" ${u ? `href="${h(u)}" target="_blank" rel="noopener noreferrer"` : ''}><span>Na dupla ${du.n} · com ${h(du.outra.txt)}</span><b>${h(cs.casa)} · ${f2(minha)} → dupla ${f2(cs.oc)}</b><small>R$ 100 viram R$ ${Math.round(cs.oc * 100)} · ${u ? 'abrir o jogo na ' + h(cs.casa) + ' ↗' : 'sem link'}</small></a>`;
+  } else dupla = `<button class="ap1 d off" data-irdup="${h(diaN)}|${h(S.lente)}"><span>Na dupla</span><b>${du ? 'casa da dupla ainda sem odd por casa' : 'sem par nesta aba'}</b><small>ver a aba Duplas →</small></button>`;
+  return `<div class="ap2">${simples}${dupla}</div>`;
 }
 /* PLACAR DA ABA: o que esta mesma aba fez ontem e está fazendo hoje (números do Juiz), com a fala do narrador. Honesto: mostra o prometido ao lado. */
 const PLACARF = {
@@ -1087,6 +1101,19 @@ const jIdJogo = (j) => String(j).split(/\s+x\s+/i).map(jIdT).join('|');
 // Escolhe a casa que paga mais pela dupla (maior produto). Sem casa em comum, o par não é montado. Perna sem i.co (dias antigos): como antes.
 const casaDupla = (a, b) => { if (!a.co || !b.co) return null; let m = null; Object.keys(a.co).forEach((c) => { const ob = +b.co[c], oa = +a.co[c]; if (ob > 1 && oa > 1 && (!m || oa * ob > m.oc)) m = { casa: c, oa, ob, oc: oa * ob }; }); if (m) m.oc = Math.round(m.oc * 100) / 100; return m || false; };
 const linkNaCasa = (i, casa) => { const L = D && D.casasLink && D.casasLink[i.jogo]; const u = L && L[casa]; return u && /^https:\/\//.test(u) ? u : null; };
+// A DUPLA DE UMA PROPOSTA (08/12): as duplas da mesma aba (1ª e 2ª perna da mesma aba, por horário), montadas como na aba Duplas.
+// Serve para a proposta mostrar, lado a lado, a aposta simples (melhor casa) e onde ela entra na dupla (casa da dupla, odd da perna e da dupla).
+let DUPC = { k: null, m: null };
+function duplaDe(diaN, lente, jogo, mid) {
+  if (!D || !D.proximos || lente === 'preco') return null;
+  const k = (D.geradoMs || D.geradoEm) + '|' + diaN + '|' + lente;
+  if (DUPC.k !== k) {
+    const d0 = D.proximos.find((x) => x.dia === diaN), cf = d0 && (D.conferencia || []).find((c) => c.dia === D.dia && c.dia === d0.dia), cats = d0 ? (cf ? cf.cats : d0.cats) : null, I = cats ? cats[lente] || [] : [];
+    const r = jDuplas(I, I, false, 0, 'hora'), m = {}; r.P.forEach((x, n) => { [[x.a, x.b], [x.b, x.a]].forEach(([e, o]) => { m[jIdJogo(e.jogo) + '|' + e.m] = { x, n: n + 1, eu: e, outra: o }; }); });
+    DUPC = { k, m };
+  }
+  return DUPC.m[jIdJogo(jogo) + '|' + mid] || null;
+}
 function jDuplas1(IA, IB, vivo, aj, ord) {
   const kk = (i) => jIdJogo(i.jogo) + '|' + i.m;
   const semRep = (I) => { const v = {}; return I.filter((i) => { const k = kk(i); if (v[k]) return false; v[k] = 1; return true; }); };   // a mesma aposta nunca entra duas vezes
@@ -1114,14 +1141,14 @@ function vDuplas() {
   const chips = P.map((x) => { const t = jDia(x), n = x.dia === D.dia ? 'Hoje' : t.sem + ' ' + t.dm; return `<button data-pdia="${h(x.dia)}" aria-pressed="${x.dia === dia.dia}">${n} <small style="opacity:.7">${x.jogos} jogos</small></button>`; }).join('');
   const ini = (i) => hojeP && hMin(i.hora) <= nowM;
   const perna = (i, cs) => { const oc = cs ? (i === cs.ia ? cs.oa : cs.ob) : null, lk = cs ? linkNaCasa(i, cs.casa) : (i.lk && /^https:\/\//.test(i.lk) ? i.lk : null);
-    return `<span class="l">${ini(i) ? '🔒' : '🎟️'} <span class="num">${h(i.hora)}</span> ${h(i.txt)} <small style="display:inline">· ${h(i.jogo)}${i.liga ? ' · ' + h(i.liga) : ''}${cs ? ' · ' + h(cs.casa) + ' paga ' + f2(oc) : i.odd ? ' · ' + (i.cb ? h(i.cb) + ' paga ' : 'mercado perto de ') + f2(i.odd) : ''}${lk && !ini(i) ? ` · <a href="${h(lk)}" target="_blank" rel="noopener noreferrer">abrir no jogo${cs ? ' na ' + h(cs.casa) : ''} ↗</a>` : ''}</small></span>`; };
+    return `<span class="l">${ini(i) ? '🔒' : '🎟️'} <span class="num">${h(i.hora)}</span> ${h(i.txt)} <small style="display:inline">· ${h(i.jogo)}${i.liga ? ' · ' + h(i.liga) : ''}${cs ? ' · ' + h(cs.casa) + ' paga ' + f2(oc) + (i.cb && i.cb !== cs.casa && i.odd > oc + 1e-9 ? ' (sozinha, a melhor é ' + h(i.cb) + ' ' + f2(i.odd) + ')' : '') : i.odd ? ' · ' + (i.cb ? h(i.cb) + ' paga ' : 'mercado perto de ') + f2(i.odd) : ''}${lk && !ini(i) ? ` · <a href="${h(lk)}" target="_blank" rel="noopener noreferrer">abrir no jogo${cs ? ' na ' + h(cs.casa) : ''} ↗</a>` : ''}</small></span>`; };
   const livre = (x) => !(ini(x.a) || ini(x.b)), L = r.P.filter(livre), J = r.P.filter((x) => !livre(x)), num = new Map(r.P.map((x, k) => [x, k + 1]));
   const kA = (x) => dia.data + '|' + x.a.jogo + '|' + x.a.m + '|' + x.b.jogo + '|' + x.b.m;
   const lin = (x) => { const k = kA(x), ap = S.apost[k], ab = S.apForm === k;
     const bt = ap ? `<div class="rs" style="color:var(--green,#4ade80)">✅ R$ ${mil(ap.valor)}<small>odd ${f2(ap.odd)}${ap.casa ? ' · ' + h(ap.casa) : ''}</small><small><button class="chip" data-apdel="${h(k)}" style="margin-top:4px">Desfazer</button></small></div>`
       : livre(x) ? `<div class="rs">R$ 100<small>dá para apostar</small><button class="chip" data-apo="${h(k)}" style="margin-top:4px">Apostei</button></div>` : `<div class="rs">🔒<small>já começou</small></div>`;
     const fm = ab && !ap ? `<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:end;padding-top:6px"><label style="font-size:12px;color:var(--muted)">Odd que peguei<br><input id="ap-odd" inputmode="decimal" placeholder="ex.: ${f2(x.cs ? x.cs.oc : x.odd)}" value="${f2(x.cs ? x.cs.oc : x.odd)}" style="width:90px"></label><label style="font-size:12px;color:var(--muted)">Casa<br><input id="ap-casa" placeholder="ex.: Parimatch" value="${x.cs ? h(x.cs.casa) : ''}" style="width:130px"></label><label style="font-size:12px;color:var(--muted)">Valor R$<br><input id="ap-val" inputmode="decimal" value="100" style="width:80px"></label><button class="chip" data-apsave="${h(k)}">Salvar</button><button class="chip" data-apcancel="1">Cancelar</button></div>` : '';
-    return `<div class="dup"><div><small>Dupla ${num.get(x)} · odd mínima ${f2(x.odd)}${x.cs ? ` · <b style="color:var(--fg)">tudo na ${h(x.cs.casa)}: ${f2(x.cs.oa)} × ${f2(x.cs.ob)} = ${f2(x.cs.oc)}</b>` : x.a.odd && x.b.odd ? ` · <b style="color:var(--fg)">casas pagam perto de ${f2(x.a.odd * x.b.odd)}</b>` : ''} · chance das duas juntas ${pc(x.p)}</small>${perna(x.a, x.cs && { ...x.cs, ia: x.a })}${perna(x.b, x.cs && { ...x.cs, ia: x.a })}</div>${bt}${fm}</div>`; };
+    return `<div class="dup"><div><small>Dupla ${num.get(x)} · odd mínima ${f2(x.odd)}${x.cs ? ` · <b style="color:var(--fg);font-size:14px">faça na ${h(x.cs.casa)}: ${f2(x.cs.oa)} × ${f2(x.cs.ob)} = ${f2(x.cs.oc)} (R$ 100 viram R$ ${Math.round(x.cs.oc * 100)})</b>` : x.a.odd && x.b.odd ? ` · <b style="color:var(--fg)">casas pagam perto de ${f2(x.a.odd * x.b.odd)}</b>` : ''} · chance das duas juntas ${pc(x.p)}</small>${perna(x.a, x.cs && { ...x.cs, ia: x.a })}${perna(x.b, x.cs && { ...x.cs, ia: x.a })}${x.cs && livre(x) ? (() => { const u1 = linkNaCasa(x.a, x.cs.casa), u2 = linkNaCasa(x.b, x.cs.casa); return `<div class="ap2" style="margin-top:6px"><a class="ap1 d" ${u1 ? `href="${h(u1)}" target="_blank" rel="noopener noreferrer"` : ''}><span>1º jogo</span><b>${h(x.cs.casa)} · ${f2(x.cs.oa)}</b><small>${u1 ? 'abrir na ' + h(x.cs.casa) + ' ↗' : 'sem link'}</small></a><a class="ap1 d" ${u2 ? `href="${h(u2)}" target="_blank" rel="noopener noreferrer"` : ''}><span>2º jogo</span><b>${h(x.cs.casa)} · ${f2(x.cs.ob)}</b><small>${u2 ? 'abrir na ' + h(x.cs.casa) + ' ↗' : 'sem link'}</small></a></div>`; })() : ''}</div>${bt}${fm}</div>`; };
   const meus = Object.keys(S.apost).filter((k) => k.slice(0, 10) === dia.data), mTot = meus.reduce((t, k) => t + (+S.apost[k].valor || 0), 0);
   return `<section class="hero"><div class="eyebrow">Duplas</div><h1>Duplas dos <em>próximos dias</em></h1><p class="lead">Só jogos que ainda não aconteceram. Mesmos botões do Cofrinho: a combinação é fixa, então a mesma escolha dá sempre as mesmas duplas naquele dia.</p></section>
   <div class="box"><h3>🎟️ Escolha o dia e monte</h3>
@@ -1632,7 +1659,7 @@ function render() {
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-tema]')) { TEMA = TEMA === 'light' ? 'dark' : 'light'; lsSet('ea.tema', TEMA); temaAplica(); render(); return; }
-  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-apo],[data-apsave],[data-apdel],[data-apcancel],[data-jord],[data-jatalho],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
+  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-apo],[data-apsave],[data-apdel],[data-apcancel],[data-jord],[data-jatalho],[data-irdup],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
   const d = b.dataset;
   if (d.gdia) S.gdia = d.gdia;
   else if (d.gfil) { S.gfil = d.gfil; lsSet('ea.gfil', S.gfil); }
@@ -1645,6 +1672,7 @@ document.addEventListener('click', (e) => {
   else if (d.time) S.time = d.time;
   else if (d.closet) S.time = null;
   else if (d.tab) { S.tab = d.tab; lsSet('ea.tab', S.tab); scrollTo(0, 0); }
+  else if (d.irdup) { const q = d.irdup.split('|'); S.tab = 'dup'; lsSet('ea.tab', 'dup'); S.pdia = q[0]; S.jd1 = S.jd2 = q[1]; S.jord = 'hora'; scrollTo(0, 0); }
   else if (d.dia) { S.dia = d.dia; S.max = 20; }
   else if (d.lente) { S.lente = d.lente; S.max = 20; lsSet('ea.lente', S.lente); }
   else if (d.mais) S.max += 20;
