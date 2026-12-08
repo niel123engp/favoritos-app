@@ -791,19 +791,12 @@ function veredito() {
   return sobra >= 0 ? `<div class="verd g">Vale. A casa paga ${f2(o)} e o justo é ${f2(c.justa)}: sobra ${sg(sobra)} a seu favor. R$ 100 voltam R$ ${Math.round(o * 100)} em ${pc(c.p)} das vezes.</div>`
     : `<div class="verd b">Não vale. A casa paga ${f2(o)} e o justo é ${f2(c.justa)}: faltam ${f1(-sobra)}% para a conta fechar. Procure odd melhor ou troque uma perna.</div>`;
 }
+// BILHETE (08/12, pedido do Adriano): só o montador, igual ao boletim de uma casa de apostas. Ele põe as apostas com o + (de qualquer aba),
+// tira com o X, e embaixo aparece em destaque onde fazer o bilhete: a casa que paga mais pelo bilhete inteiro, com o botão de cada jogo.
 function vSlip(sufixo) {
-  const c = slipCalc(), T = D.regua.top20, n = c.L.length;
-  return `<div class="slip"><h2>Bilhete</h2><div class="sub">${n ? (n === 1 ? 'Aposta simples' : n === 2 ? 'Dupla' : n === 3 ? 'Tripla' : 'Múltipla de ' + n) : 'Monte a múltipla e veja quanto ela precisa pagar'}</div>
-  ${n ? `<ul>${c.L.map((o) => `<li><div><b>${h(o.m.txt)}</b>${o.mid === 'dc' || o.mid === 'ea' ? '<em class="sv">opção segura, sem vantagem provada</em>' : ''}<small>${h(o.x.hora)} · ${h(o.x.casa)} × ${h(o.x.fora)} · mínima ${f2(o.m.justa)}</small></div><span class="p">${pc(o.m.p)}</span><button class="x" data-del="${h(o.x.id)}" data-m="${o.m.id}" aria-label="Tirar">${ic('x')}</button></li>`).join('')}</ul>
-  <div class="tot"><div><b>${pc(c.p)}</b><span>chance de acertar tudo</span></div><div><b>${f2(c.justa)}</b><span>só vale se pagar isto ou mais</span></div></div>
-  <div class="ask"><label for="oddCasa${sufixo}">Quanto a casa paga?</label><input id="oddCasa${sufixo}" data-odd="1" inputmode="decimal" placeholder="${f2(c.justa)}" value="${h(S.oddCasa)}" autocomplete="off"></div>
-  <div data-verd="1">${veredito()}</div>${loucura(c)}` : `<p class="empty">Toque no + de uma proposta, ou peça uma pronta com as mais assertivas do dia:</p>`}
-  <div class="quick">${[['2', 'Dupla'], ['3', 'Tripla'], ['o3', 'Odd 3'], ['o5', 'Odd 5']].map((q) => { const c = pronta(q[0]); return `<button data-auto="${q[0]}">${q[1]}<small>${c.legs.length ? pc(c.p) + ' · ' + c.legs.length + ' jogos' : '—'}</small></button>`; }).join('')}
-  ${(() => { const c = pronta('maluco'); return c.legs.length >= 2 ? `<button class="wide" data-auto="maluco"><span>🤪 Bilhete do maluco</span><small>paga ${f1(c.justa)} · ${cada(c.p).replace('cerca de 1 a cada ', '1 em ')}</small></button>` : ''; })()}
-  <button class="wide" data-auto="dado"><span>🎲 Me surpreenda</span><small>segura + risco + loucura</small></button></div>
-  ${n ? '<button class="clear" data-limpar="1">Limpar bilhete</button>' : ''}
-  ${vGerador()}
-  <p class="sub" style="margin-top:10px">Na prova de ${T.dias} dias, as duplas das mais certas fecharam ${Math.round(T.duplasOk / T.duplas * 100)}% das vezes e as triplas ${Math.round(T.triplasOk / T.triplas * 100)}%.</p></div>`;
+  const n = slipLegs().length;
+  return `<div class="slip"><h2>Bilhete</h2><div class="sub">${n ? (n === 1 ? 'Aposta simples' : n === 2 ? 'Dupla' : n === 3 ? 'Tripla' : 'Múltipla de ' + n) : 'Monte o seu bilhete'}</div>
+  ${vMontador()}${n ? '<button class="clear" data-limpar="1">Limpar bilhete</button>' : ''}</div>`;
 }
 function pronta(tipo) {
   const out = []; let odd = 1; const poe = (o) => { if (!o || out.some((l) => l.id === o.x.id)) return false; out.push({ id: o.x.id, m: o.m.id }); odd *= 1 / o.m.p; return true; };
@@ -880,24 +873,22 @@ function vGerador() {
 function oddsPorCasa(m) { const co = Object.assign({}, m.co || {}); if (m.odd && m.casaAposta && !Object.keys(co).some((c) => c.toLowerCase() === String(m.casaAposta).toLowerCase())) co[m.casaAposta] = m.odd; return co; }
 function vMontador() {
   const L = slipLegs(), n = L.length, tit = '<h3>🏦 Onde fazer o seu bilhete</h3>';
-  if (!n) return `<div class="gen">${tit}<p class="sub" style="margin-top:4px">Toque no <b>+</b> das apostas que você quiser, de qualquer aba e de qualquer jogo: 1 é aposta simples, 2 é dupla, 3 ou mais é múltipla. Aqui aparece na hora a casa que paga mais pelo bilhete inteiro, a odd de cada aposta nela e o botão para abrir cada jogo.</p></div>`;
+  if (!n) return `<p class="empty">Toque no <b>+</b> das apostas que você quiser, de qualquer aba e de qualquer jogo: 1 é aposta simples, 2 é dupla, 3 ou mais é múltipla. Aqui aparece na hora a casa que paga mais pelo bilhete inteiro, a odd de cada aposta nela e o botão para abrir cada jogo.</p>`;
   const C = {}; L.forEach((o, i) => { const co = oddsPorCasa(o.m); Object.keys(co).forEach((c) => { const v = +co[c]; if (!(v > 1)) return; const q = C[c] || (C[c] = { n: 0, odd: 1, perna: {} }); q.n++; q.odd *= v; q.perna[i] = v; }); });
   const R = Object.keys(C).map((c) => ({ c, ...C[c] })).sort((a, b) => b.n - a.n || b.odd - a.odd), p = L.reduce((a, o) => a * o.m.p, 1), justa = 1 / p;
   const tipo = n === 1 ? 'aposta simples' : n === 2 ? 'dupla' : n === 3 ? 'tripla' : 'múltipla de ' + n;
   const linha = (o, i, c, v) => { const u = c ? linkNaCasa({ jogo: o.x.casa + ' x ' + o.x.fora }, c) : null;
-    return `<li><div><b>${h(o.m.txt)}</b><small>${h(o.x.hora)} · ${h(o.x.casa)} × ${h(o.x.fora)}${v ? ' · ' + h(c) + ' paga <b>' + f2(v) + '</b>' : ' · <b>esta casa não tem</b>'}</small></div>${u && v ? `<a class="ap1 d" style="padding:6px 10px;align-self:center;color:var(--paperink);border-color:var(--paperink)" href="${h(u)}" target="_blank" rel="noopener noreferrer"><b style="font-size:13px">abrir ↗</b></a>` : `<span class="p">${pc(o.m.p)}</span>`}</li>`; };
-  if (!R.length) return `<div class="gen">${tit}<div class="res">Ainda não tenho a odd das casas para ${n === 1 ? 'esta aposta' : 'estas apostas'}. Ela chega com a próxima leitura das casas (de 2 em 2 horas).</div></div>`;
+    return `<li><div><b>${h(o.m.txt)}</b><small>${h(o.x.hora)} · ${h(o.x.casa)} × ${h(o.x.fora)}${v ? ' · ' + h(c) + ' paga <b>' + f2(v) + '</b>' : ' · <b>esta casa não tem</b>'}</small></div><span style="display:flex;align-items:center;gap:8px"><span class="p">${pc(o.m.p)}</span>${u && v ? `<a class="ap1 d" style="padding:6px 10px;color:var(--paperink);border-color:var(--paperink)" href="${h(u)}" target="_blank" rel="noopener noreferrer"><b style="font-size:13px">abrir ↗</b></a>` : ''}<button class="x" data-del="${h(o.x.id)}" data-m="${o.m.id}" aria-label="Tirar">${ic('x')}</button></span></li>`; };
+  if (!R.length) return `<ul>${L.map((o, i) => linha(o, i, null, null)).join('')}</ul><div class="gen">${tit}<div class="res">Ainda não tenho a odd das casas para ${n === 1 ? 'esta aposta' : 'estas apostas'}. Ela chega com a próxima leitura das casas (de 2 em 2 horas).</div></div>`;
   const b = R[0], todas = R.filter((q) => q.n === n);
   if (b.n === n) {
     const sb = (b.odd / justa - 1) * 100, outras = todas.slice(1, 4);
-    return `<div class="gen">${tit}<div class="res" style="font-size:15px">Faça a ${tipo} na <b>${h(b.c)}</b>: odd <b>${f2(b.odd)}</b>, R$ 100 viram <b>R$ ${mil(Math.round(b.odd * 100))}</b>. Chance de acertar ${n === 1 ? '' : 'tudo '}<b>${pc(p)}</b> · ${sb > .5 ? 'paga ' + Math.round(sb) + '% acima do justo' : sb >= -.5 ? 'paga o justo' : 'paga ' + Math.round(-sb) + '% abaixo do justo'} (${f2(justa)}).</div>
-    <ul>${L.map((o, i) => linha(o, i, b.c, b.perna[i])).join('')}</ul>
+    return `<ul>${L.map((o, i) => linha(o, i, b.c, b.perna[i])).join('')}</ul><div class="gen">${tit}<div class="res" style="font-size:15px">Faça a ${tipo} na <b>${h(b.c)}</b>: odd <b>${f2(b.odd)}</b>, R$ 100 viram <b>R$ ${mil(Math.round(b.odd * 100))}</b>. Chance de acertar ${n === 1 ? '' : 'tudo '}<b>${pc(p)}</b> · ${sb > .5 ? 'paga ' + Math.round(sb) + '% acima do justo' : sb >= -.5 ? 'paga o justo' : 'paga ' + Math.round(-sb) + '% abaixo do justo'} (${f2(justa)}).</div>
     ${outras.length ? `<p class="sub" style="margin-top:6px">Outras casas com ${n === 1 ? 'essa aposta' : 'todas'}: ${outras.map((q) => h(q.c) + ' ' + f2(q.odd)).join(' · ')}.</p>` : ''}
     <p class="sub" style="margin-top:6px">Confira a odd na casa antes de apostar: ela muda.</p></div>`;
   }
   const falta = L.map((o, i) => (b.perna[i] ? null : o)).filter(Boolean);
-  return `<div class="gen">${tit}<div class="res">Nenhuma casa tem as ${n} apostas juntas. A que tem mais é a <b>${h(b.c)}</b>: ${b.n} de ${n}, odd <b>${f2(b.odd)}</b> com elas. Falta${falta.length > 1 ? 'm' : ''}: ${falta.map((o) => h(o.m.txt)).join(', ')}. Tire ${falta.length > 1 ? 'essas' : 'essa'} do bilhete ou troque por outra aposta do mesmo jogo.</div>
-  <ul>${L.map((o, i) => linha(o, i, b.c, b.perna[i])).join('')}</ul></div>`;
+  return `<ul>${L.map((o, i) => linha(o, i, b.c, b.perna[i])).join('')}</ul><div class="gen">${tit}<div class="res">Nenhuma casa tem as ${n} apostas juntas. A que tem mais é a <b>${h(b.c)}</b>: ${b.n} de ${n}, odd <b>${f2(b.odd)}</b> com elas. Falta${falta.length > 1 ? 'm' : ''}: ${falta.map((o) => h(o.m.txt)).join(', ')}. Tire ${falta.length > 1 ? 'essas' : 'essa'} do bilhete (no X) ou troque por outra aposta do mesmo jogo.</div></div>`;
 }
 function loucura(c) {
   const p = c.p, n = [[.6, '🧘 Pé no chão', 'Bilhete de quem dorme cedo.'], [.35, '🦁 Corajoso', 'Tem risco, tem motivo.'], [.15, '🎢 Ousado', 'Segura no corrimão.'], [.05, '🤪 Tu é doido', 'Mas a conta está na sua frente.'], [0, '🚀 Isso é coisa de maluco', 'Se bater, conta pra todo mundo.']].find((q) => p >= q[0]);
