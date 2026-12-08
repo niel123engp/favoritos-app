@@ -392,6 +392,20 @@ details.dupd>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:10p
 .jsug>div{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg2);font-size:13px;display:grid;gap:6px;align-content:start}.jsug b{font-weight:700;font-size:14px}.jsug span{color:var(--soft)}.jsug .chip{justify-self:start}
 #jdia{scroll-margin-top:12px}.rep>b{min-width:40px;text-align:right}
 .aviso{margin:18px 0 96px;padding:0 4px;font-size:12px;line-height:1.5;color:var(--muted);text-align:center}.aviso b{color:var(--soft)}
+/* placar da aba (08/12): cartão de abertura das Propostas */
+.placar{position:relative;overflow:hidden;display:grid;gap:12px;padding:16px;border-radius:22px;border:1px solid var(--line2);background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--amber) 16%,transparent),transparent 55%),linear-gradient(160deg,var(--hero1),var(--hero3));box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.placar::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;border:2px solid color-mix(in srgb,var(--fg) 9%,transparent);box-shadow:0 0 0 26px color-mix(in srgb,var(--fg) 4%,transparent);pointer-events:none}
+.pl1{display:flex;gap:12px;align-items:center}.pl1 svg{flex:none;animation:quica 2.6s ease-in-out infinite}.plf{margin:4px 0 0;font:700 17px/1.25 var(--display);color:var(--fg);text-wrap:balance}
+.pl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.plk{background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.plk b{display:block;font:800 26px/1 var(--display);color:var(--amber);font-variant-numeric:tabular-nums}.plk b small{font:600 13px/1 var(--body);color:var(--muted)}.plk span{display:block;margin-top:5px;font-size:12px;line-height:1.35;color:var(--muted)}
+.plb{display:flex;gap:8px;align-items:flex-end;height:62px}.pb{display:grid;justify-items:center;align-content:end;gap:3px;flex:1;max-width:44px}.pb i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--line2);transform-origin:bottom;animation:sobe .7s cubic-bezier(.2,.8,.2,1) both}.pb.g i{background:var(--good)}.pb.b i{background:var(--bad)}.pb small{font-size:10px;color:var(--dim)}
+.pljz{justify-self:start;font:600 13px/1 var(--body);color:var(--amber);padding:6px 0;background:none;border:0;cursor:pointer}
+.tesoura{display:flex;gap:10px;align-items:flex-start;border:1px dashed color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 9%,transparent);border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.45;color:var(--soft)}.tesoura b{color:var(--fg)}.tesoura>span{font-size:20px;line-height:1.1}
+.list>.prop{animation:chega .35s ease both}.list>.prop:nth-child(2){animation-delay:.04s}.list>.prop:nth-child(3){animation-delay:.08s}.list>.prop:nth-child(4){animation-delay:.12s}.list>.prop:nth-child(5){animation-delay:.16s}
+.prop{transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}.prop:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.add:active{transform:scale(.9)}.add[aria-pressed="true"]{animation:pulo .35s ease}
+@keyframes quica{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}@keyframes sobe{from{transform:scaleY(.1)}to{transform:none}}@keyframes chega{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes pulo{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pl1 svg,.pb i,.list>.prop,.add[aria-pressed="true"]{animation:none}.prop{transition:none}}
 .demo{border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 12%,transparent);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--soft)}.demo b{color:var(--fg)}
 details.maq>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:4px 0;list-style:none}details.maq>summary::before{content:"▸ "}details.maq[open]>summary::before{content:"▾ "}details.maq>div{display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr)}details.maq>div>*{min-width:0}
 
@@ -480,6 +494,13 @@ const MF = { v: (a, b) => a > b, dc: (a, b) => a >= b, fm: (a) => a >= 1, o15: (
   z: (a, b) => a < b, v2: (a, b) => a - b >= 2, vz: (a, b) => a > b && b === 0, vbtts: (a, b) => a > b && b > 0, o35: (a, b) => a + b >= 4 };
 const mf = (id) => { const q = /^pe(\d)(\d)$/.exec(id); return q ? (a, b) => a === +q[1] && b === +q[2] : MF[id] || (() => false); };
 const TOPM = ['v', 'dc', 'fm', 'o15', 'o25', 'u25', 'u35', 'u45', 'btts', 'nbtts', 'x2'];
+// PISO DE ODD (08/12/2026): o robô manda D.motor = { piso, pisoAntes, pisoDesde }. A partir de pisoDesde, o "Com segurança" não mostra odd justa abaixo do piso
+// nem os tipos que as casas quase não abrem ou que prometiam mais do que entregavam. Sem D.motor (robô antigo), tudo fica como era.
+const TOPM2 = ['v', 'dc', 'fm', 'o15', 'o25', 'u25', 'u35', 'btts', 'nbtts', 'x2'];
+const isoMais = (iso, n) => { const p = String(iso || '').split('-'); if (p.length < 3) return ''; const d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return d.toISOString().slice(0, 10); };
+const pisoNovo = (dia) => { const m = D && D.motor; return !!(m && m.pisoDesde && isoMais(D.iso, dia === 'proximo' ? 1 : 0) >= m.pisoDesde); };
+const pisoDe = (dia) => (pisoNovo(dia) ? D.motor.piso : (D && D.motor && D.motor.pisoAntes) || 1.2);
+const cortadas = (dia) => (pisoNovo(dia) ? Math.max(0, topCert(dia, 999, true).length - topCert(dia).length) : 0);
 const APOIO = { pb: ['pb', 'PackBall concorda'], esc: ['esc', 'Escalação cheia'], queda: ['queda', 'Odd caindo'], fase: ['fase', 'Fase melhor'], desf: ['desf', 'Rival desfalcado'], gols: ['gols', 'Times de muitos gols'], poucos: ['gols', 'Times de poucos gols'], pbContra: ['pb', 'PackBall duvida do favorito'], desfFav: ['desf', 'Favorito desfalcado'] };
 const LENTES = [['seg', '🛡️', 'Com segurança', 'chance acima de 70%'], ['risco', '⚖️', 'Vale o risco', 'paga perto do dobro'], ['doido', '🤪', 'Tu é doido, mas faz sentido', 'paga muito e pode acontecer'], ['preco', '💰', 'Preço a favor', 'odd real acima do justo']];
 const OUSADAS = ['z', 'v2', 'vz', 'vbtts', 'o35', 'emp'], RISCO = ['v', 'ea', 'o25', 'u25', 'btts', 'nbtts', 'x2', 'z', 'v2', 'vz', 'o35'];
@@ -495,11 +516,11 @@ const FALAS = {
   pe: ['Na mosca? Só pra quem tem coragem.', 'Placar cravado. Coisa de vidente.'],
   maluco: ['Isso é campanha de maluco: {ap}% nos últimos 10.', 'Tá voando baixo: {ap}% dos pontos nos últimos 10.', 'Quem segura {F}? {ap}% nos últimos 10.'],
   afundaZeb: ['{Z} tá afundando. Fica com {F}.', 'Do outro lado, o barco tá fazendo água.', '{Z} vem de mal a pior.'],
-  certa: ['Pule de dez. Só confere se a odd paga.', 'Barbada. Mas barbada só vale com odd.', 'Essa é pra dormir tranquilo.', 'Mais firme que prego em peroba.', 'Tá no papo. Quase.'],
-  gols: ['Aqui a rede balança.', 'Dois times que não sabem jogar fechado.', 'Tem gol nesse jogo.'],
-  poucos: ['Jogo amarrado, de pouca emoção.', 'Vai ser na base da retranca.', 'Zero a zero com cara de zero a zero.'],
-  dupla: ['Com o empate no bolso, fica mais fácil.', 'Cinto e suspensório.'],
-  padrao: ['Os gêmeos assinam embaixo.', 'A conta fecha. Agora é com a odd.', 'Bola na marca do pênalti.']
+  certa: ['Pule de dez. Só confere se a odd paga.', 'Barbada. Mas barbada só vale com odd.', 'Essa é pra dormir tranquilo.', 'Mais firme que prego em peroba.', 'Tá no papo. Quase.', 'Mais garantido que pastel em feira.', 'Se der errado, a culpa é do juiz. Sempre é.', 'Essa até a sogra aprova.'],
+  gols: ['Aqui a rede balança.', 'Dois times que não sabem jogar fechado.', 'Tem gol nesse jogo.', 'Zagueiro aqui é figurante.', 'Leva o guarda-chuva: vai chover gol.', 'Goleiro vai pedir hora extra.'],
+  poucos: ['Jogo amarrado, de pouca emoção.', 'Vai ser na base da retranca.', 'Zero a zero com cara de zero a zero.', 'Dois ônibus estacionados na área.', 'Jogo pra passar roupa assistindo.'],
+  dupla: ['Com o empate no bolso, fica mais fácil.', 'Cinto e suspensório.', 'Dois caminhos pra dar certo, um só pra dar errado.', 'Aposta com airbag.'],
+  padrao: ['Os gêmeos assinam embaixo.', 'A conta fecha. Agora é com a odd.', 'Bola na marca do pênalti.', '400 jogos iguais não mentem. Às vezes exageram.', 'Tá redondinha. Falta a casa pagar direito.']
 };
 const RUIM = ['Afundando', 'De mal a pior', 'Ladeira abaixo'];
 function fala(x, m) {
@@ -583,9 +604,9 @@ const abertos = (dia) => { const v = {}; return (D[dia] || []).filter((x) => x.g
 const nota = (m) => Math.round(m.p * 100) + (m.apoio ? m.apoio.length : 0) * .4 + (m.sobra != null && m.sobra >= 0 ? .5 : 0);
 // regra do gol: aposta contra o jeito do campeonato (m.cl, marcada pelo robô) vai para o fim da fila do jogo. Nunca tira entrada.
 const filaGol = (ops) => ops.filter((m) => !m.cl).concat(ops.filter((m) => m.cl));
-function topCert(dia, n = 999) {
-  const teto = 1 / 1.2 + 1e-9, cand = [];
-  abertos(dia).forEach((x) => { const ops = filaGol(x.g.mercados.filter((m) => TOPM.includes(m.id) && m.p != null && m.p <= teto && m.p >= .7).sort((a, b) => nota(b) - nota(a))); if (ops.length) cand.push({ x, ops }); });
+function topCert(dia, n = 999, antigo = false) {
+  const teto = 1 / (antigo ? 1.2 : pisoDe(dia)) + 1e-9, cand = [], ids = !antigo && pisoNovo(dia) ? TOPM2 : TOPM;
+  abertos(dia).forEach((x) => { const ops = filaGol(x.g.mercados.filter((m) => ids.includes(m.id) && m.p != null && m.p <= teto && m.p >= .7).sort((a, b) => nota(b) - nota(a))); if (ops.length) cand.push({ x, ops }); });
   cand.sort((a, b) => nota(b.ops[0]) - nota(a.ops[0]));
   const out = [], conta = {}, cota = Math.max(7, Math.ceil(Math.min(n, cand.length) * .35));
   for (const c of cand) { if (out.length >= n) break; for (const m of c.ops) { if ((conta[m.id] || 0) >= cota) continue; conta[m.id] = (conta[m.id] || 0) + 1; out.push({ x: c.x, m }); break; } }
@@ -676,6 +697,25 @@ function propRow(o, i) {
   <div class="right">${ring(m.p)}
   <button class="add" data-add="${h(x.id)}" data-m="${m.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar do bilhete' : 'Pôr no bilhete'}">${ic(on ? 'ok' : 'mais')}</button></div></div>`;
 }
+/* PLACAR DA ABA: o que esta mesma aba fez ontem e está fazendo hoje (números do Juiz), com a fala do narrador. Honesto: mostra o prometido ao lado. */
+const PLACARF = {
+  bom: ['Ontem foi baile. Hoje a bola começa do zero.', 'Ontem deu aula. Sem salto alto hoje.', 'Ontem o narrador ficou rouco de gritar green.'],
+  ok: ['Ontem foi dentro do combinado. Sem susto, sem festa.', 'Ontem fez o feijão com arroz. E feijão com arroz enche barriga.', 'Ontem entregou o que prometeu. Coisa rara no futebol.'],
+  ruim: ['Ontem a zebra pastou no nosso quintal. Acontece, e a conta do mês é que manda.', 'Ontem foi dia de goleiro inspirado do outro lado. Faz parte do combinado.', 'Ontem o juiz, o VAR e o vento jogaram contra. Hoje tem mais.'],
+  doido: ['Aba de maluco é assim: 1 em 4 já é dia normal.', 'Aqui perder 3 seguidas é terça-feira. Stake pequena sempre.']
+};
+function placarAba() {
+  const C = D.conferencia || [], cat = S.lente, conta = (d) => { const L = ((d && d.cats && d.cats[cat]) || []).filter((i) => (i.ok === 1 || i.ok === 0) && !i.ad && !i.dv); const n = L.length, a = L.filter((i) => i.ok === 1).length, p = n ? L.reduce((s, i) => s + i.p, 0) / n : 0; return { n, a, p }; };
+  const hojeD = C.find((d) => d.data === D.iso), ant = C.filter((d) => d.data < D.iso && conta(d).n >= 3), ontD = ant[ant.length - 1];
+  if (!ontD && !hojeD) return '';
+  const o = conta(ontD), hj = conta(hojeD), ult = ant.slice(-7), tot = ult.reduce((s, d) => { const c = conta(d); s.n += c.n; s.a += c.a; s.p += c.p * c.n; return s; }, { n: 0, a: 0, p: 0 });
+  const dif = o.n ? o.a / o.n - o.p : 0, tom = cat === 'doido' ? 'doido' : dif >= .04 ? 'bom' : dif <= -.06 ? 'ruim' : 'ok', F = PLACARF[tom], fr = F[hue(String(ontD ? ontD.data : D.iso) + cat) % F.length];
+  const dm = (d) => String(d.data).slice(8, 10) + '/' + String(d.data).slice(5, 7);
+  const barra = ult.map((d) => { const c = conta(d), t = c.n ? c.a / c.n : 0, alt = Math.max(8, Math.round(t * 44)), cls = c.n && t >= c.p - .02 ? 'g' : c.n && t < c.p - .08 ? 'b' : ''; return `<span class="pb ${cls}" title="${dm(d)}: ${c.a} de ${c.n} (prometido ${pc(c.p)})"><i style="height:${alt}px"></i><small>${String(d.data).slice(8, 10)}</small></span>`; }).join('');
+  return `<section class="placar" aria-label="Placar desta aba"><div class="pl1">${mascote(tom === 'bom' ? 'festa' : tom === 'ruim' ? 'burro' : tom === 'doido' ? 'zebra' : 'professor', 54)}<div><div class="eyebrow">Placar desta aba · números do Juiz</div><p class="plf">${h(fr)}</p></div></div>
+    <div class="pl2">${o.n ? `<div class="plk"><b>${o.a}<small> de ${o.n}</small></b><span>ontem (${dm(ontD)}) · ${pc(o.a / o.n)} de acerto, prometido ${pc(o.p)}</span></div>` : ''}${hj.n ? `<div class="plk"><b>${hj.a}<small> de ${hj.n}</small></b><span>hoje até agora · ${pc(hj.a / hj.n)}</span></div>` : ''}${tot.n ? `<div class="plk"><b>${pc(tot.a / tot.n)}</b><span>nos últimos ${ult.length} dias (${tot.a} de ${tot.n}) · prometido ${pc(tot.p / tot.n)}</span></div>` : ''}</div>
+    ${ult.length >= 3 ? `<div class="plb" aria-hidden="true">${barra}</div>` : ''}<button class="pljz" data-tab="juiz">Ver tudo no Juiz →</button></section>`;
+}
 function vTop() {
   const Lr = lista(), Lt = S.ord === 'hora' ? Lr.slice().sort((a, b) => hMin(a.x.hora) - hMin(b.x.hora)) : Lr, L = Lt.slice(0, S.max), R = D.regua, T = R.top20, O = R.ousadas, H = D.historico || [], St = D.sentido;
   const hn = H.reduce((a, d) => a + d.n, 0), ha = H.reduce((a, d) => a + d.acertos, 0);
@@ -696,6 +736,8 @@ function vTop() {
     <div class="seg" role="group" aria-label="Dia">${[['hoje', 'Hoje'], ['proximo', 'Amanhã']].map((o) => `<button data-dia="${o[0]}" aria-pressed="${S.dia === o[0]}">${o[1]} · ${abertos(o[0]).length}</button>`).join('')}</div></div>
   <div class="lens2" role="group" aria-label="Perfil">${LENTES.map((l) => `<button class="l-${l[0]}" data-lente="${l[0]}" aria-pressed="${S.lente === l[0]}" title="${h(l[3])}"><span aria-hidden="true">${l[1]}</span>${curto[l[0]]}<small>${LISTA[l[0]](S.dia).length}</small></button>`).join('')}</div>
   <div class="ctl" style="justify-content:space-between"><div class="seg" role="group" aria-label="Ordem">${[['hora', '🕒 Por horário'], ['rank', '🎯 Mais certas primeiro']].map((o) => `<button data-ord="${o[0]}" aria-pressed="${S.ord === o[0]}">${o[1]}</button>`).join('')}</div></div>
+  ${placarAba()}
+  ${S.lente === 'seg' && pisoNovo(S.dia) ? `<div class="tesoura" role="note"><span aria-hidden="true">✂️</span><div><b>Odd mixuruca não entra mais.</b> Aqui só aparece proposta com odd mínima de <b>${f2(pisoDe(S.dia))}</b> para cima${cortadas(S.dia) ? `: ${cortadas(S.dia)} jogo${cortadas(S.dia) > 1 ? 's' : ''} de ${S.dia === 'hoje' ? 'hoje' : 'amanhã'} saíram desta aba por isso` : ''}. Abaixo disso a casa quase nunca abre o mercado e, quando abre, fica com um terço do seu ganho.</div></div>` : ''}
   <details class="acc soft" data-acc="top"${S.jacc.top ? ' open' : ''}><summary><span>ℹ️ Como ler esta lista · chance média ${pc(media)}</span></summary><div class="in">
     <p class="note">${lead}</p><div class="kpis">${kp.map((k) => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
     <div class="days">${H.map((d) => `<span class="dayc">dia ${h(d.dia)} <b>${d.acertos}/${d.n}</b>${d.aberto ? ' · ' + d.aberto + ' em jogo' : ''}</span>`).join('')}</div>
@@ -743,7 +785,7 @@ const GERM = ['v', 'dc', 'ea', 'fm', 'o15', 'o25', 'u25', 'u35', 'u45', 'btts', 
 const gNum = (v, lo, hi, pad) => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : pad; };
 const gPedido = () => ({ q: Math.round(gNum(S.gq, 1, 20, 5)), odd: gNum(S.godd, 1.1, 500, 1.6), pm: gNum(S.gpm, 5, 92, 70) / 100 });
 function gerarBilhetes(q, T, pm, usados, jogosUsados) {
-  const PMAX = .93, minLo = -Math.log(PMAX), pool = [];
+  const PMAX = pisoNovo(S.dia) ? 1 / pisoDe(S.dia) + 1e-9 : .93, minLo = -Math.log(PMAX), pool = [];   // o gerador também respeita o piso de odd
   abertos(S.dia).forEach((x) => x.g.mercados.forEach((m) => { if (GERM.includes(m.id) && m.p != null && m.p >= pm && m.p <= PMAX) pool.push({ x, m, k: x.id + '|' + m.id, lo: -Math.log(m.p), q: saldo(m) + (m.sobra != null && m.sobra >= 0 ? 1 : 0) + m.p }); }));
   const lo = Math.log(T * .96), hi = Math.log(T * 1.1), maxLo = pool.reduce((a, c) => Math.max(a, c.lo), 0), out = [];
   let nA = Math.max(2, Math.ceil(lo / (maxLo || 1))), nB = Math.min(8, Math.floor(hi / minLo)); if (nB < nA) { nA = Math.max(1, Math.ceil(lo / (maxLo || 1))); nB = Math.max(nA, nB); }
@@ -795,7 +837,7 @@ function vGerador() {
   <div class="gf"><label>Quantos<input data-g="gq" inputmode="numeric" value="${h(S.gq)}" autocomplete="off"></label><label>Odd de cada<input data-g="godd" inputmode="decimal" value="${h(S.godd)}" autocomplete="off"></label><label>Chance mín. %<input data-g="gpm" inputmode="numeric" value="${h(S.gpm)}" autocomplete="off"></label></div>
   <button class="go" data-gen="novo">Gerar bilhetes</button>${res}</div>
   <div class="gen"><h3>👯 Duplas de hoje, por horário</h3><p class="sub" style="margin-top:4px">Um toque e o app casa todas as propostas de hoje de duas em duas, na ordem do horário, sem repetir aposta. Lá você troca a aba de cada perna e a ordem.</p>
-  <button class="go" data-jatalho="seg">🛡️ Montar duplas de todas as Com segurança</button><button class="more" data-jatalho="mix" style="margin-top:8px">🛡️ + ⚖️ Uma Com segurança com uma Vale o risco</button></div>`;
+  <button class="go" data-jatalho="seg">🛡️ Montar duplas de todas as Com segurança</button><button class="more" data-jatalho="mix" style="margin-top:8px;width:100%;background:transparent;color:var(--paperink);border:1.5px solid var(--paperink);border-radius:12px;padding:11px 10px;font:700 14px/1.2 var(--display)">🛡️ + ⚖️ Uma Com segurança com uma Vale o risco</button></div>`;
 }
 function loucura(c) {
   const p = c.p, n = [[.6, '🧘 Pé no chão', 'Bilhete de quem dorme cedo.'], [.35, '🦁 Corajoso', 'Tem risco, tem motivo.'], [.15, '🎢 Ousado', 'Segura no corrimão.'], [.05, '🤪 Tu é doido', 'Mas a conta está na sua frente.'], [0, '🚀 Isso é coisa de maluco', 'Se bater, conta pra todo mundo.']].find((q) => p >= q[0]);
@@ -1238,6 +1280,7 @@ function jLigas(C) {
 }
 /* ---------- ESCOLINHA: o robô que aprende ---------- */
 const sgn = (v, c = 2) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '–' : '') + Math.abs(v).toFixed(c).replace('.', ','));
+const MOTORV2 = () => (D.motor && D.motor.local ? `<div class="tesoura" role="note"><span aria-hidden="true">🎓</span><div><b>O Professor fez reciclagem.</b> O que o Estagiário tinha aprendido sobre gols (favorito muito forte, jogo muito aberto) entrou no motor: em 10.661 jogos de prova o erro caiu nos 17 tipos de aposta. Por isso a nota do Estagiário contra o Professor voltou para perto de zero: ele precisa de matéria nova (odd de gols, escalação) para passar na frente de novo.</div></div>` : '');
 function vEscola() {
   const A = D.aprendiz; if (!A) return `<section class="hero"><div class="heroL"><div><div class="eyebrow">Escolinha</div><h1>O Estagiário ainda <em>não chegou</em></h1><p class="lead">Ele aparece assim que o histórico carregar.</p></div>${mascote('sono', 110)}</div></section>`;
   const G = A.materias.gol, Rm = A.materias.res, Mi = A.materias.mis, pctDias = A.diasMelhor / A.dias, meta = 1, vo0 = (A.vestibular || []).find((v) => v.id === 'oddgols'), xp = Math.max(0, Math.min(1, Math.max(G.menosErro || 0, vo0 ? vo0.gols : 0) / meta));
@@ -1292,7 +1335,7 @@ function vEscola() {
     ['Árbitro e clima', 'Para cartões e escanteios. Juiz bravo dá cartão; chuva muda o jogo.', 'A procurar', 'depois']
   ];
   const nPb = (D.conferencia || []).reduce((a, c) => a + c.jogos, 0);
-  return `<section class="hero"><div class="heroL"><div><div class="eyebrow">Escolinha do robô · ${A.dias} dias de aula · ${mil(A.jogos)} jogos</div>
+  return MOTORV2() + `<section class="hero"><div class="heroL"><div><div class="eyebrow">Escolinha do robô · ${A.dias} dias de aula · ${mil(A.jogos)} jogos</div>
     <h1>Tô ficando esperto em <em>gols</em></h1>
     <p class="lead">Eu sou o Estagiário. Todo dia eu dou meu palpite <b>antes</b> do jogo, vejo o placar, levo bronca e corrijo. O professor é o motor de jogos gêmeos. Em gols, quando eu discordo dele, quem chega mais perto <b>sou eu</b>. Em "quem ganha", eu ainda apanho da odd, e fico quieto.</p></div>${mascote('aluno', 116)}</div></section>
   <div class="box"><h3>📚 Última aula</h3><p class="note" style="margin:8px 0 0">Estudei até os jogos de <b>${h(dmy(A.ate))}</b>${D.pesadoDe ? ', no estudo de ' + h(D.pesadoDe) : ''}. ${A.aulas ? (A.aulas.n ? 'Aprendi também com <b>' + mil(A.aulas.n) + ' jogos da sua lista</b> já conferidos na segunda fonte (de ' + h(dmy(A.aulas.de).slice(0, 5)) + ' a ' + h(dmy(A.aulas.ate).slice(0, 5)) + '), sem esperar o Banco, que chega com dias de atraso.' : 'Nenhum jogo novo da sua lista para estudar ainda.') + ' O estudo roda no Google, sozinho, várias vezes durante o dia: sempre que tem jogo novo conferido e o último estudo já tem 3 horas.' : 'Hoje eu só estudo quando o Banco recebe jogos, o que leva alguns dias.'}</p></div>
