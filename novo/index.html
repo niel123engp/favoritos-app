@@ -617,6 +617,7 @@ let D = null, ERRO = null, IDX = {};
 const S = { gdia: 'hoje', gfil: lsGet('ea.gfil') === 'todos' ? 'todos' : 'top', gj: null, gbusca: '', liga: lsGet('ea.liga') || 'I1', lver: 'tabela', time: null, tab: lsGet('ea.tab') || 'top', dia: null, lente: ['seg', 'risco', 'doido', 'preco'].includes(lsGet('ea.lente')) ? lsGet('ea.lente') : 'seg', max: 20, slip: [], ficha: null, fm: null, oddCasa: '', histDia: null, gq: lsGet('ea.gq') || '5', godd: lsGet('ea.godd') || '1,60', gpm: lsGet('ea.gpm') || '70', gen: null, ord: lsGet('ea.ord') === 'rank' ? 'rank' : 'hora', mais: ['prova', 'escola', 'fluxo'].includes(lsGet('ea.mais')) ? lsGet('ea.mais') : 'prova', jacc: {}, jq: '' };
 if (['prova', 'escola', 'fluxo'].includes(S.tab)) { S.mais = S.tab; S.tab = 'mais'; }
 try { const s = JSON.parse(lsGet('ea.slip') || '[]'); if (Array.isArray(s)) S.slip = s; } catch (e) {}
+S.minhas = []; try { const a = JSON.parse(lsGet('ea.minhas') || '[]'); if (Array.isArray(a)) S.minhas = a; } catch (e) {}
 S.apost = {}; try { const a = JSON.parse(lsGet('ea.apost') || '{}'); if (a && typeof a === 'object') S.apost = a; } catch (e) {}
 
 const jogo = (id) => IDX[id];
@@ -716,8 +717,8 @@ function propRow(o, i) {
     <div class="fala"><span>${h(mo.nota ? mo.nota[1] : fala(x, m))}</span></div>
     <div class="chips">${preco}${tags}${np || ct ? `<span class="chip">${np ? '👍 ' + np : ''}${np && ct ? ' · ' : ''}${ct ? '👎 ' + ct : ''} · ver motivos</span>` : ''}</div>
   </button>
-  <div class="right">${ring(m.p)}
-  <button class="add" data-add="${h(x.id)}" data-m="${m.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar do bilhete' : 'Pôr no bilhete'}">${ic(on ? 'ok' : 'mais')}</button></div>${cs ? apostaDupla(x, m, lk, !!(m.link || lkJ)) : ''}${lk && !cs ? (m.link ? `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir no jogo ↗<small>${h(m.casaAposta)} · ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>` : `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir a ${h(m.casaAposta)} ↗<small>procure ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>`) : ''}</div>`;
+  <div class="right">${ring(m.p)}<button class="chip" data-mpabrir="p|${h(x.id)}|${m.id}" style="font-size:11px;padding:3px 8px">${S.minhas.some((a) => a.legs.length === 1 && a.legs[0].jogo === x.casa + ' x ' + x.fora && a.legs[0].m === m.id) ? '✅ anotada' : 'Apostei'}</button>
+  <button class="add" data-add="${h(x.id)}" data-m="${m.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar do bilhete' : 'Pôr no bilhete'}">${ic(on ? 'ok' : 'mais')}</button></div>${S.mForm === 'p|' + x.id + '|' + m.id ? formApostei(S.mForm, m.odd || refO(m), m.casaAposta) : ''}${cs ? apostaDupla(x, m, lk, !!(m.link || lkJ)) : ''}${lk && !cs ? (m.link ? `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir no jogo ↗<small>${h(m.casaAposta)} · ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>` : `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir a ${h(m.casaAposta)} ↗<small>procure ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>`) : ''}</div>`;
 }
 /* SIMPLES x DUPLA (08/12, pedido do Adriano): dois botões lado a lado. Simples = a casa que paga mais por esta aposta sozinha.
    Dupla = a casa onde a dupla desta aposta paga mais (as duas pernas têm de estar na mesma casa), com a odd desta perna lá e a odd da dupla. */
@@ -796,7 +797,7 @@ function veredito() {
 function vSlip(sufixo) {
   const n = slipLegs().length;
   return `<div class="slip"><h2>Bilhete</h2><div class="sub">${n ? (n === 1 ? 'Aposta simples' : n === 2 ? 'Dupla' : n === 3 ? 'Tripla' : 'Múltipla de ' + n) : 'Monte o seu bilhete'}</div>
-  ${vMontador()}${n ? '<button class="clear" data-limpar="1">Limpar bilhete</button>' : ''}</div>`;
+  ${vMontador()}${n ? (S.mForm === 'bilhete' ? formApostei('bilhete', MONT.odd, MONT.casa) : `<button class="go" data-mpabrir="bilhete" style="margin-top:10px;width:100%">✅ Apostei neste bilhete</button>`) + '<button class="clear" data-limpar="1">Limpar bilhete</button>' : ''}${vMinhas()}</div>`;
 }
 function pronta(tipo) {
   const out = []; let odd = 1; const poe = (o) => { if (!o || out.some((l) => l.id === o.x.id)) return false; out.push({ id: o.x.id, m: o.m.id }); odd *= 1 / o.m.p; return true; };
@@ -871,7 +872,9 @@ function vGerador() {
    Aqui aparece, na hora, a casa que paga mais pelo bilhete INTEIRO (a múltipla tem de ser feita numa casa só), com a odd de cada aposta nela
    e o botão para abrir cada jogo nessa casa. Se nenhuma casa tem todas as apostas, mostra a que tem mais e o que falta. */
 function oddsPorCasa(m) { const co = Object.assign({}, m.co || {}); if (m.odd && m.casaAposta && !Object.keys(co).some((c) => c.toLowerCase() === String(m.casaAposta).toLowerCase())) co[m.casaAposta] = m.odd; return co; }
+let MONT = { odd: null, casa: null, pernas: [] };
 function vMontador() {
+  MONT = { odd: null, casa: null, pernas: [] };
   const L = slipLegs(), n = L.length, tit = '<h3>🏦 Onde fazer o seu bilhete</h3>';
   if (!n) return `<p class="empty">Toque no <b>+</b> das apostas que você quiser, de qualquer aba e de qualquer jogo: 1 é aposta simples, 2 é dupla, 3 ou mais é múltipla. Aqui aparece na hora a casa que paga mais pelo bilhete inteiro, a odd de cada aposta nela e o botão para abrir cada jogo.</p>`;
   const C = {}; L.forEach((o, i) => { const co = oddsPorCasa(o.m); Object.keys(co).forEach((c) => { const v = +co[c]; if (!(v > 1)) return; const q = C[c] || (C[c] = { n: 0, odd: 1, perna: {} }); q.n++; q.odd *= v; q.perna[i] = v; }); });
@@ -882,6 +885,7 @@ function vMontador() {
   if (!R.length) return `<ul>${L.map((o, i) => linha(o, i, null, null)).join('')}</ul><div class="gen">${tit}<div class="res">Ainda não tenho a odd das casas para ${n === 1 ? 'esta aposta' : 'estas apostas'}. Ela chega com a próxima leitura das casas (de 2 em 2 horas).</div></div>`;
   const b = R[0], todas = R.filter((q) => q.n === n);
   if (b.n === n) {
+    MONT = { odd: b.odd, casa: b.c, pernas: L.map((o, i) => b.perna[i]) };
     const sb = (b.odd / justa - 1) * 100, outras = todas.slice(1, 4);
     return `<ul>${L.map((o, i) => linha(o, i, b.c, b.perna[i])).join('')}</ul><div class="gen">${tit}<div class="res" style="font-size:15px">Faça a ${tipo} na <b>${h(b.c)}</b>: odd <b>${f2(b.odd)}</b>, R$ 100 viram <b>R$ ${mil(Math.round(b.odd * 100))}</b>. Chance de acertar ${n === 1 ? '' : 'tudo '}<b>${pc(p)}</b> · ${sb > .5 ? 'paga ' + Math.round(sb) + '% acima do justo' : sb >= -.5 ? 'paga o justo' : 'paga ' + Math.round(-sb) + '% abaixo do justo'} (${f2(justa)}).</div>
     ${outras.length ? `<p class="sub" style="margin-top:6px">Outras casas com ${n === 1 ? 'essa aposta' : 'todas'}: ${outras.map((q) => h(q.c) + ' ' + f2(q.odd)).join(' · ')}.</p>` : ''}
@@ -889,6 +893,44 @@ function vMontador() {
   }
   const falta = L.map((o, i) => (b.perna[i] ? null : o)).filter(Boolean);
   return `<ul>${L.map((o, i) => linha(o, i, b.c, b.perna[i])).join('')}</ul><div class="gen">${tit}<div class="res">Nenhuma casa tem as ${n} apostas juntas. A que tem mais é a <b>${h(b.c)}</b>: ${b.n} de ${n}, odd <b>${f2(b.odd)}</b> com elas. Falta${falta.length > 1 ? 'm' : ''}: ${falta.map((o) => h(o.m.txt)).join(', ')}. Tire ${falta.length > 1 ? 'essas' : 'essa'} do bilhete (no X) ou troque por outra aposta do mesmo jogo.</div></div>`;
+}
+/* ---------- MINHAS APOSTAS (08/12, pedido do Adriano) ----------
+   Botão "Apostei" em cada proposta (todas as abas) e no Bilhete. Fica guardado neste aparelho (ea.minhas), junto com as duplas marcadas
+   na aba Duplas, numa lista só. Green / red / devolvida / aguardando vem do Juiz (mesma conferência dos placares). Odd, casa e valor dá para editar.
+   Para não perder ao trocar de aparelho ou limpar o navegador: "Baixar cópia" (arquivo) e "Restaurar cópia". */
+const isoDoJogo = (x) => isoMais(D.iso, x.dia === D.dia ? 0 : 1);
+const pernaDe = (x, m, o) => ({ jogo: x.casa + ' x ' + x.fora, m: m.id, txt: m.txt, hora: x.hora, data: isoDoJogo(x), o: o || null });
+let JZC = { k: null, m: null };
+function juizIdx() {
+  const k = D.geradoMs || D.geradoEm; if (JZC.k === k) return JZC.m; const m = {};
+  (D.conferencia || []).forEach((d) => Object.values(d.cats || {}).forEach((L) => L.forEach((i) => { const c = d.data + '|' + jIdJogo(i.jogo) + '|' + i.m; if (!m[c] || (m[c].ok == null && i.ok != null)) m[c] = i; })));
+  (D.proximos || []).forEach((d) => Object.values(d.cats || {}).forEach((L) => L.forEach((i) => { const c = d.data + '|' + jIdJogo(i.jogo) + '|' + i.m; if (!m[c]) m[c] = i; })));
+  JZC = { k, m }; return m;
+}
+const estPerna = (l) => { const i = juizIdx()[l.data + '|' + jIdJogo(l.jogo) + '|' + l.m]; return !i ? { e: null } : i.ad === 1 ? { e: 'ad' } : i.dv ? { e: 'dv', placar: i.placar } : { e: i.ok === 1 ? 'g' : i.ok === 0 ? 'r' : null, placar: i.placar }; };
+function minhasTodas() {
+  const L = S.minhas.map((a) => ({ ...a, fonte: 'm' }));
+  Object.keys(S.apost).forEach((k) => { const q = k.split('|'); if (q.length < 5) return; const a = S.apost[k];
+    L.push({ id: 'dup|' + k, fonte: 'd', em: a.em, casa: a.casa, odd: a.odd, valor: a.valor, legs: [{ jogo: q[1], m: q[2], txt: q[2], data: q[0] }, { jogo: q[3], m: q[4], txt: q[4], data: q[0] }] }); });
+  return L.map((a) => { const es = a.legs.map(estPerna), r = es.some((x) => x.e === 'r') ? 'r' : es.every((x) => x.e === 'g' || x.e === 'dv') ? (es.every((x) => x.e === 'dv') ? 'dv' : 'g') : 'a';
+    let odd = a.odd; es.forEach((x, i) => { if (x.e === 'dv' && a.legs[i].o) odd = odd / a.legs[i].o; });
+    const lucro = r === 'g' ? a.valor * (odd - 1) : r === 'r' ? -a.valor : 0; return { ...a, es, r, lucro }; }).sort((x, y) => String(y.em).localeCompare(String(x.em)));
+}
+function formApostei(k, odd, casa, valor) {
+  return `<div class="apf" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;padding-top:6px;grid-column:1/-1"><label style="font-size:12px">Odd que peguei<br><input id="mp-odd" inputmode="decimal" value="${odd ? f2(odd) : ''}" style="width:80px"></label><label style="font-size:12px">Casa<br><input id="mp-casa" value="${h(casa || '')}" style="width:120px"></label><label style="font-size:12px">Valor R$<br><input id="mp-val" inputmode="decimal" value="${valor || 100}" style="width:70px"></label><button class="chip" data-mpsave="${h(k)}">Salvar</button><button class="chip" data-mpcancel="1">Cancelar</button></div>`;
+}
+function vMinhas() {
+  const L = minhasTodas();
+  const fech = L.filter((a) => a.r === 'g' || a.r === 'r'), ap = fech.reduce((t, a) => t + a.valor, 0), lu = fech.reduce((t, a) => t + a.lucro, 0), g = fech.filter((a) => a.r === 'g').length, rr = fech.length - g, ab = L.filter((a) => a.r === 'a').length;
+  const ico = { g: '✅', r: '❌', dv: '↩️', ad: '⏸️', a: '⏳' }, nome = (l) => (l.txt === l.m ? l.m.toUpperCase() : l.txt);
+  const copia = `<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="chip" data-mpexp="1" style="color:var(--paperink);border-color:var(--paperink)">⬇️ Baixar cópia</button><label class="chip" style="cursor:pointer;color:var(--paperink);border-color:var(--paperink)">⬆️ Restaurar cópia<input type="file" accept=".json,application/json" data-mpimp="1" style="display:none"></label></div>`;
+  return `<details class="acc soft" data-acc="minhas"${S.jacc.minhas ? ' open' : ''} style="margin-top:12px;color:var(--paperink)"><summary style="color:var(--paperink)"><span>📒 Minhas apostas · ${L.length}${L.length ? ` · ${g} ✅ ${rr} ❌ ${ab} ⏳${fech.length ? ' · ' + (lu >= 0 ? '+' : '−') + 'R$ ' + mil(Math.round(Math.abs(lu))) : ''}` : ''}</span></summary><div class="in">
+  ${fech.length ? `<div class="tot" style="margin-top:6px"><div><b>${(lu >= 0 ? '+' : '−') + 'R$ ' + mil(Math.round(Math.abs(lu)))}</b><span>saldo de ${fech.length} fechada(s)</span></div><div><b>${ap ? (lu >= 0 ? '+' : '−') + Math.round(Math.abs(lu) / ap * 100) + '%' : '—'}</b><span>ROI sobre R$ ${mil(Math.round(ap))}</span></div><div><b>${Math.round(g / fech.length * 100)}%</b><span>acerto (${g} de ${fech.length})</span></div></div>` : ''}
+  <p class="sub">${L.length ? 'O resultado aparece sozinho quando o Juiz confere o placar. Toque em ✏️ para acertar a odd, a casa ou o valor que você pegou.' : 'Toque em "Apostei" numa proposta ou no bilhete e ela aparece aqui, com green ou red quando o jogo acabar.'} Fica salvo neste aparelho: baixe uma cópia de vez em quando para não perder se trocar de aparelho ou limpar o navegador.</p>
+  ${L.length ? `<ul>${L.map((a) => `<li><div><b>${ico[a.r]} ${a.legs.length === 1 ? 'Simples' : a.legs.length === 2 ? 'Dupla' : 'Múltipla de ' + a.legs.length} · ${h(a.casa || 'casa')} · odd ${f2(a.odd)} · R$ ${mil(a.valor)}</b>
+    ${a.legs.map((l, i) => `<small style="display:block">${ico[a.es[i].e || 'a']} ${h(String(l.data).slice(8, 10) + '/' + String(l.data).slice(5, 7))}${l.hora ? ' ' + h(l.hora) : ''} · ${h(nome(l))} · ${h(l.jogo)}${a.es[i].placar ? ' (' + h(a.es[i].placar) + ')' : ''}</small>`).join('')}
+    ${S.mForm === 'e|' + a.id ? formApostei('e|' + a.id, a.odd, a.casa, a.valor) : ''}</div>
+    <span class="p">${a.r === 'a' ? '⏳' : a.r === 'dv' ? 'devolvida' : a.r === 'ad' ? 'adiado' : (a.lucro >= 0 ? '+' : '−') + 'R$ ' + mil(Math.round(Math.abs(a.lucro)))}</span><span style="display:flex;gap:4px"><button class="x" data-mpabrir="e|${h(a.id)}" aria-label="Editar">✏️</button><button class="x" data-mpdel="${h(a.id)}" aria-label="Apagar">${ic('x')}</button></span></li>`).join('')}</ul>` : ''}${copia}</div></details>`;
 }
 function loucura(c) {
   const p = c.p, n = [[.6, '🧘 Pé no chão', 'Bilhete de quem dorme cedo.'], [.35, '🦁 Corajoso', 'Tem risco, tem motivo.'], [.15, '🎢 Ousado', 'Segura no corrimão.'], [.05, '🤪 Tu é doido', 'Mas a conta está na sua frente.'], [0, '🚀 Isso é coisa de maluco', 'Se bater, conta pra todo mundo.']].find((q) => p >= q[0]);
@@ -1681,7 +1723,7 @@ function render() {
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-tema]')) { TEMA = TEMA === 'light' ? 'dark' : 'light'; lsSet('ea.tema', TEMA); temaAplica(); render(); return; }
-  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-apo],[data-apsave],[data-apdel],[data-apcancel],[data-jord],[data-jatalho],[data-irdup],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
+  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-apo],[data-apsave],[data-apdel],[data-apcancel],[data-jord],[data-jatalho],[data-irdup],[data-mpabrir],[data-mpsave],[data-mpcancel],[data-mpdel],[data-mpexp],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
   const d = b.dataset;
   if (d.gdia) S.gdia = d.gdia;
   else if (d.gfil) { S.gfil = d.gfil; lsSet('ea.gfil', S.gfil); }
@@ -1707,6 +1749,20 @@ document.addEventListener('click', (e) => {
   else if (d.gen) gerar(d.gen === 'mais');
   else if (d.guse) { const t = S.gen && S.gen.ticks[+d.guse]; if (t) { S.slip = t.legs.map((l) => ({ id: l.id, m: l.m })); S.oddCasa = ''; const sl = b.closest('.slip'); if (sl) setTimeout(() => { const q = document.querySelector('.slip'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); const sd = document.querySelector('#side'); if (sd) sd.scrollTop = 0; }, 30); } }
   else if (d.limpar) { S.slip = []; S.oddCasa = ''; }
+  else if (d.mpabrir) S.mForm = d.mpabrir;
+  else if (d.mpcancel) S.mForm = null;
+  else if (d.mpexp) { const b = new Blob([JSON.stringify({ app: 'entradas-assertivas', versao: 1, em: new Date().toISOString(), minhas: S.minhas, duplas: S.apost }, null, 1)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'minhas-apostas-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove(); return; }
+  else if (d.mpdel) { if (!confirm('Apagar esta aposta da lista?')) return; if (d.mpdel.startsWith('dup|')) { delete S.apost[d.mpdel.slice(4)]; lsSet('ea.apost', JSON.stringify(S.apost)); } else { S.minhas = S.minhas.filter((a) => a.id !== d.mpdel); lsSet('ea.minhas', JSON.stringify(S.minhas)); } }
+  else if (d.mpsave) { const nm = (id) => parseFloat(String(($(id) || {}).value || '').replace(',', '.')); const odd = nm('#mp-odd'), val = nm('#mp-val'), casa = String(($('#mp-casa') || {}).value || '').slice(0, 30);
+    if (!(odd >= 1.01) || !(val > 0)) { ['#mp-odd', '#mp-val'].forEach((q) => { if ($(q)) $(q).style.outline = '2px solid #f87171'; }); return; }
+    if (d.mpsave.startsWith('e|')) { const id = d.mpsave.slice(2);
+      if (id.startsWith('dup|')) { const k = id.slice(4); if (S.apost[k]) { Object.assign(S.apost[k], { odd, valor: val, casa }); lsSet('ea.apost', JSON.stringify(S.apost)); } }
+      else { const a = S.minhas.find((q) => q.id === id); if (a) { Object.assign(a, { odd, valor: val, casa }); if (a.legs.length === 1) a.legs[0].o = odd; lsSet('ea.minhas', JSON.stringify(S.minhas)); } } }
+    else { let legs = [];
+      if (d.mpsave === 'bilhete') legs = slipLegs().map((o, i) => pernaDe(o.x, o.m, MONT.pernas[i]));
+      else { const q = d.mpsave.split('|'), x = jogo(q[1]), m = x && merc(x, q[2]); if (x && m) legs = [pernaDe(x, m, odd)]; }
+      if (legs.length) { S.minhas.push({ id: 'm' + Date.now(), em: new Date().toISOString(), casa, odd, valor: val, legs }); lsSet('ea.minhas', JSON.stringify(S.minhas)); S.jacc.minhas = true; } }
+    S.mForm = null; }
   else if (d.hist) S.histDia = d.hist;
   else if (d.jdia || d.jcat) { if (b.closest('.cof')) S.jdup = true; if (d.jdia) S.jdia = d.jdia; if (d.jcat) S.jcat = d.jcat; S.jmax = 40; S.jfil = 'todas'; }
   else if (d.jfil) { S.jfil = d.jfil; S.jmax = 40; }
@@ -1730,6 +1786,12 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('toggle', (e) => { const t = e.target; if (!t.dataset || !t.dataset.acc) return; const era = !!S.jacc[t.dataset.acc]; S.jacc[t.dataset.acc] = t.open; if (t.open && !era) render(); }, true);
 document.addEventListener('input', (e) => { if (e.target.dataset.gbusca) { S.gbusca = e.target.value; render(); const q = $('.gbusca'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } return; } if (e.target.dataset.jq) { S.jq = e.target.value; S.jmax = 40; const C = D.conferencia || [], dia = C.find((c) => c.dia === S.jdia) || C.filter((c) => c.dia !== D.dia).slice(-1)[0] || C[C.length - 1], q = $('#jlist'); if (q && dia) q.innerHTML = jLista(dia, JCAT.some((c) => c[0] === S.jcat) ? S.jcat : 'seg'); return; } const g = e.target.dataset.g; if (g) { S[g] = e.target.value; lsSet('ea.' + g, S[g]); return; } if (!e.target.dataset.odd) return; S.oddCasa = e.target.value; document.querySelectorAll('[data-verd]').forEach((q) => { q.innerHTML = veredito(); }); });
+document.addEventListener('change', (e) => { if (!e.target.dataset || !e.target.dataset.mpimp || !e.target.files || !e.target.files[0]) return; const fr = new FileReader();
+  fr.onload = () => { try { const j = JSON.parse(fr.result), tem = new Set(S.minhas.map((a) => a.id)); let n = 0;
+    (j.minhas || []).forEach((a) => { if (a && a.id && Array.isArray(a.legs) && !tem.has(a.id)) { S.minhas.push(a); n++; } });
+    Object.keys(j.duplas || {}).forEach((k) => { if (!S.apost[k]) { S.apost[k] = j.duplas[k]; n++; } });
+    lsSet('ea.minhas', JSON.stringify(S.minhas)); lsSet('ea.apost', JSON.stringify(S.apost)); S.jacc.minhas = true; render(); alert(n + ' aposta(s) restaurada(s).'); } catch (x) { alert('Arquivo inválido.'); } };
+  fr.readAsText(e.target.files[0]); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.ficha || S.time || S.gj)) { if (S.ficha) S.ficha = null; else if (S.time) S.time = null; else S.gj = null; render(); } });
 let larg = innerWidth; addEventListener('resize', () => { if (innerWidth === larg) return; larg = innerWidth; clearTimeout(window.__r); window.__r = setTimeout(render, 150); });
 function recebe(j, vivo) {
