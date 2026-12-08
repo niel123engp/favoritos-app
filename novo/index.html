@@ -1382,7 +1382,7 @@ I.campo = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>
 /* ---------- JOGOS DO DIA: ficha completa jogo a jogo, sem precisar abrir o PackBall (R$ 0) ---------- */
 const PREST = { 'Premier League': 10, 'Brasileirão': 10, 'Champions League': 10, 'Libertadores': 10, 'LaLiga': 9, 'Serie A': 9, 'Bundesliga': 9, 'Ligue 1': 8, 'Liga Portugal': 7, 'Eredivisie': 6, 'Liga MX': 6, 'MLS': 6, 'Süper Lig': 6, 'Argentina': 6, 'Championship': 5, 'Brasileirão Série B': 4 };
 const prest = (l) => (PREST[l] != null ? PREST[l] : 3);
-const todasLigas = () => (D.ligas || []).concat(D.avulsos || []);
+const todasLigas = () => (D.ligas || []).concat(D.avulsos || [], D.ligasFicha || []);   // ligasFicha: campeonatos só para a ficha do time de fora
 const achaTime = (liga, nome, chave) => {
   if (chave) for (const L of todasLigas()) { if (chave.indexOf(L.id + '|') !== 0) continue; const t = (L.times || []).find((q) => L.id + '|' + q.n === chave); if (t) return { L, t }; }
   for (const L of todasLigas()) { if (L.dg && liga && L.dg !== liga) continue; const t = (L.times || []).find((q) => mMesmo(q.n, nome)); if (t) return { L, t }; } return null;
