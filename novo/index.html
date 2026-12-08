@@ -334,6 +334,7 @@ details.acc>summary .e{font-size:20px;line-height:1}details.acc>summary small{di
 details.acc>summary::after{content:"▸";margin-left:auto;color:var(--muted);font-size:14px}details.acc[open]>summary::after{content:"▾"}
 details.acc>.in{padding:0 12px 14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}details.acc>.in>*{min-width:0}
 details.acc.soft{background:none;border-style:dashed}details.acc.soft>summary{font-size:13px;color:var(--soft);padding:10px 14px}
+.ircasa{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:center;text-decoration:none;border:1px solid color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 12%,transparent);color:var(--fg);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px}.ircasa small{font-weight:400;font-size:11px;color:var(--muted)}.ircasa:hover{background:color-mix(in srgb,var(--good) 20%,transparent)}
 .prop.cp{align-items:start;padding:11px 12px}.prop.cp .pick{font-size:18px;margin-top:4px}.prop.cp .fala{margin-top:4px;font-size:12px}.prop.cp .chips{margin-top:6px}
 .prop.cp .lin{font-size:12px;color:var(--muted);margin-top:5px}.prop.cp .lin b{color:var(--fg);font-family:var(--display);font-size:14px}
 .prop.cp .rank{font-size:15px;width:44px;color:var(--fg);padding-top:3px}
@@ -500,6 +501,15 @@ const TOPM2 = ['v', 'dc', 'fm', 'o15', 'o25', 'u25', 'u35', 'btts', 'nbtts', 'x2
 const isoMais = (iso, n) => { const p = String(iso || '').split('-'); if (p.length < 3) return ''; const d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return d.toISOString().slice(0, 10); };
 const pisoNovo = (dia) => { const m = D && D.motor; return !!(m && m.pisoDesde && isoMais(D.iso, dia === 'proximo' ? 1 : 0) >= m.pisoDesde); };
 const pisoDe = (dia) => (pisoNovo(dia) ? D.motor.piso : (D && D.motor && D.motor.pisoAntes) || 1.2);
+// SÓ O QUE A CASA PAGA (08/12): com o robô novo (D.motor.casa), proposta só em mercado com odd real conhecida. Mesma conta do robô (g2ValeNum_).
+const casaOn = (dia) => !!(D && D.motor && D.motor.casa && pisoNovo(dia));
+const refO = (m) => m.odd || m.mercado || null;
+const folgaC = () => (D.motor.folga != null ? D.motor.folga : -3);
+const valeC = (k, m) => { const so = (D.motor.so || {})[k], r = refO(m); if (!so) return true; if (!r || !m.p || !so.includes(m.id)) return false; const sb = (m.p * r - 1) * 100; if (k !== 'doido' && sb < folgaC()) return false; if (k === 'seg' && (r < D.motor.piso - 1e-9 || m.p < .7)) return false; return true; };
+const pagaC = (m) => { const r = refO(m); return r && m.p * r >= 1 ? 100 : 0; };
+// endereço das casas (os mesmos que o leitor de cotações já abre). Só abre o site: não entra na conta nem aposta. Casa sem endereço conhecido fica sem botão.
+const CASAS = { '1xbit': 'https://1xbit1.com/', parimatch: 'https://parimatch-hub.bet/', shuffle: 'https://shuffle.com/pt/sports/soccer?section=upcoming', stake: 'https://stake.com/pt/sports/soccer', thrill: 'https://thrill.com/', bet25: 'https://bet25.com/' };
+const linkCasa = (m) => { if (m.link && /^https:\/\//.test(m.link)) return m.link; return m.odd && m.casaAposta ? CASAS[String(m.casaAposta).toLowerCase().replace(/[^a-z0-9]/g, '')] || null : null; };
 const cortadas = (dia) => (pisoNovo(dia) ? Math.max(0, topCert(dia, 999, true).length - topCert(dia).length) : 0);
 const APOIO = { pb: ['pb', 'PackBall concorda'], esc: ['esc', 'Escalação cheia'], queda: ['queda', 'Odd caindo'], fase: ['fase', 'Fase melhor'], desf: ['desf', 'Rival desfalcado'], gols: ['gols', 'Times de muitos gols'], poucos: ['gols', 'Times de poucos gols'], pbContra: ['pb', 'PackBall duvida do favorito'], desfFav: ['desf', 'Favorito desfalcado'] };
 const LENTES = [['seg', '🛡️', 'Com segurança', 'chance acima de 70%'], ['risco', '⚖️', 'Vale o risco', 'paga perto do dobro'], ['doido', '🤪', 'Tu é doido, mas faz sentido', 'paga muito e pode acontecer'], ['preco', '💰', 'Preço a favor', 'odd real acima do justo']];
@@ -605,20 +615,20 @@ const nota = (m) => Math.round(m.p * 100) + (m.apoio ? m.apoio.length : 0) * .4 
 // regra do gol: aposta contra o jeito do campeonato (m.cl, marcada pelo robô) vai para o fim da fila do jogo. Nunca tira entrada.
 const filaGol = (ops) => ops.filter((m) => !m.cl).concat(ops.filter((m) => m.cl));
 function topCert(dia, n = 999, antigo = false) {
-  const teto = 1 / (antigo ? 1.2 : pisoDe(dia)) + 1e-9, cand = [], ids = !antigo && pisoNovo(dia) ? TOPM2 : TOPM;
-  abertos(dia).forEach((x) => { const ops = filaGol(x.g.mercados.filter((m) => ids.includes(m.id) && m.p != null && m.p <= teto && m.p >= .7).sort((a, b) => nota(b) - nota(a))); if (ops.length) cand.push({ x, ops }); });
-  cand.sort((a, b) => nota(b.ops[0]) - nota(a.ops[0]));
+  const teto = 1 / (antigo ? 1.2 : pisoDe(dia)) + 1e-9, cand = [], ids = !antigo && pisoNovo(dia) ? TOPM2 : TOPM, cs = !antigo && casaOn(dia), nt = (m) => nota(m) + (cs ? pagaC(m) : 0);
+  abertos(dia).forEach((x) => { const ops = filaGol(x.g.mercados.filter((m) => m.p != null && (cs ? valeC('seg', m) : ids.includes(m.id) && m.p <= teto && m.p >= .7)).sort((a, b) => nt(b) - nt(a))); if (ops.length) cand.push({ x, ops }); });
+  cand.sort((a, b) => nt(b.ops[0]) - nt(a.ops[0]));
   const out = [], conta = {}, cota = Math.max(7, Math.ceil(Math.min(n, cand.length) * .35));
   for (const c of cand) { if (out.length >= n) break; for (const m of c.ops) { if ((conta[m.id] || 0) >= cota) continue; conta[m.id] = (conta[m.id] || 0) + 1; out.push({ x: c.x, m }); break; } }
-  return out.sort((a, b) => nota(b.m) - nota(a.m));
+  return out.sort((a, b) => nt(b.m) - nt(a.m));
 }
 function topPreco(dia, n = 999) {
   return abertos(dia).map((x) => ({ x, m: x.g.mercados[0] })).filter((o) => o.m.odd && o.m.sobra != null && o.m.sobra >= 0).sort((a, b) => b.m.sobra - a.m.sobra).slice(0, n);
 }
 const saldo = (m) => (m.pq ? m.pq.length : 0) - (m.ct ? m.ct.length : 0);
-function porJogo(dia, ids, lo, hi, rank, filtro) {
-  const out = [];
-  abertos(dia).forEach((x) => { const ops = filaGol(x.g.mercados.filter((m) => ids.includes(m.id) && m.p != null && m.p >= lo && m.p <= hi && filtro(m)).sort((a, b) => rank(b) - rank(a))); if (ops.length) out.push({ x, m: ops[0] }); });
+function porJogo(dia, ids, lo, hi, rank0, filtro, k) {
+  const out = [], cs = casaOn(dia), rank = (m) => rank0(m) + (cs ? pagaC(m) : 0);
+  abertos(dia).forEach((x) => { const ops = filaGol(x.g.mercados.filter((m) => m.p != null && m.p >= lo && m.p <= hi && (cs ? valeC(k, m) : ids.includes(m.id) && filtro(m))).sort((a, b) => rank(b) - rank(a))); if (ops.length) out.push({ x, m: ops[0] }); });
   out.sort((a, b) => rank(b.m) - rank(a.m));
   // variedade: reveza os tipos de proposta, para a lista não virar 20 vezes a mesma aposta
   const fila = {}, tipos = []; out.forEach((o) => { if (!fila[o.m.id]) { fila[o.m.id] = []; tipos.push(o.m.id); } fila[o.m.id].push(o); });
@@ -628,8 +638,8 @@ function porJogo(dia, ids, lo, hi, rank, filtro) {
 const rk = (m) => saldo(m) + (m.sobra != null && m.sobra >= 0 ? 1 : 0) + m.p;
 const LISTA = {
   seg: (d) => topCert(d),
-  risco: (d) => porJogo(d, RISCO, .37, .667, rk, (m) => saldo(m) >= 1),
-  doido: (d) => porJogo(d, OUSADAS, .08, .36, rk, (m) => (m.pq || []).length >= 2 && saldo(m) >= 1),
+  risco: (d) => porJogo(d, RISCO, .37, .667, rk, (m) => saldo(m) >= 1, 'risco'),
+  doido: (d) => porJogo(d, OUSADAS, .08, .36, rk, (m) => (m.pq || []).length >= 2 && saldo(m) >= 1, 'doido'),
   preco: (d) => topPreco(d)
 };
 const lista = () => LISTA[S.lente](S.dia);
@@ -681,8 +691,9 @@ function motJogo(x) {
 
 /* ---------- TOP 20 ---------- */
 function propRow(o, i) {
-  const { x, m } = o, on = noSlip(x.id, m.id), alto = m.p < .5, mo = motJogo(x), hora = S.ord === 'hora';
-  const preco = m.odd ? `<span class="chip ${m.sobra >= 0 ? 'g' : 'b'}">${ic('preco')}${h(m.casaAposta || 'DG')} paga ${f2(m.odd)} · ${sg(m.sobra)}</span>` : m.mercado ? `<span class="chip ${m.sobra >= 0 ? 'g' : ''}">${ic('preco')}mercado perto de ${f2(m.mercado)}${m.sobra != null ? ' · ' + sg(m.sobra) : ''}</span>` : '';
+  const { x, m } = o, on = noSlip(x.id, m.id), alto = m.p < .5, mo = motJogo(x), hora = S.ord === 'hora', cs = casaOn(S.dia) && S.lente !== 'preco' && refO(m), lk = cs ? linkCasa(m) : null;
+  const sbC = cs ? (m.p * cs - 1) * 100 : 0;
+  const preco = cs ? `<span class="chip ${sbC >= 0 ? 'g' : ''}">${ic('preco')}${sbC >= 0 ? 'paga acima do justo' : 'paga perto do justo'} · justo ${f2(m.justa)}</span>` : m.odd ? `<span class="chip ${m.sobra >= 0 ? 'g' : 'b'}">${ic('preco')}${h(m.casaAposta || 'DG')} paga ${f2(m.odd)} · ${sg(m.sobra)}</span>` : m.mercado ? `<span class="chip ${m.sobra >= 0 ? 'g' : ''}">${ic('preco')}mercado perto de ${f2(m.mercado)}${m.sobra != null ? ' · ' + sg(m.sobra) : ''}</span>` : '';
   const np = (m.pq || []).length, ct = (m.ct || []).length;
   const tags = mo.chips || tagsDoJogo(x, 1).map((t) => `<span class="tag ${t.tom}" title="${h(t.d)}">${t.e}<b>${h(t.n)}</b><span>· ${h(t.time)}</span></span>`).join('');
   return `<div class="prop cp ${on ? 'on' : ''}"><div class="rank num">${hora ? h(x.hora) : String(i + 1).padStart(2, '0')}</div>
@@ -690,12 +701,12 @@ function propRow(o, i) {
     <div class="meta"><span class="t">${h(x.hora)}</span><span>${h(x.liga)}</span></div>
     <div class="teams">${crest(x.casa)}<span>${h(x.casa)}</span><span style="color:var(--dim)">×</span>${crest(x.fora)}<span>${h(x.fora)}</span></div>
     <div class="pick">${h(m.txt)}</div>
-    <div class="lin">${alto ? `R$ 100 viram <b>R$ ${Math.round(m.justa * 100)}</b> · acontece ${cada(m.p)}` : `só vale a partir de <b>${f2(m.justa)}</b> · deu certo em ${Math.round(m.p * x.g.gemeos)} de ${x.g.gemeos} jogos gêmeos`}</div>
+    <div class="lin">${cs ? (m.odd ? `<b>${h(m.casaAposta || 'DG')}</b> paga <b>${f2(m.odd)}</b>` : `mercado paga perto de <b>${f2(cs)}</b>`) + ` · R$ 100 viram <b>R$ ${Math.round(cs * 100)}</b> · ${alto ? 'acontece ' + cada(m.p) : 'deu certo em ' + Math.round(m.p * x.g.gemeos) + ' de ' + x.g.gemeos + ' jogos gêmeos'}` : alto ? `R$ 100 viram <b>R$ ${Math.round(m.justa * 100)}</b> · acontece ${cada(m.p)}` : `só vale a partir de <b>${f2(m.justa)}</b> · deu certo em ${Math.round(m.p * x.g.gemeos)} de ${x.g.gemeos} jogos gêmeos`}</div>
     <div class="fala"><span>${h(mo.nota ? mo.nota[1] : fala(x, m))}</span></div>
     <div class="chips">${preco}${tags}${np || ct ? `<span class="chip">${np ? '👍 ' + np : ''}${np && ct ? ' · ' : ''}${ct ? '👎 ' + ct : ''} · ver motivos</span>` : ''}</div>
   </button>
   <div class="right">${ring(m.p)}
-  <button class="add" data-add="${h(x.id)}" data-m="${m.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar do bilhete' : 'Pôr no bilhete'}">${ic(on ? 'ok' : 'mais')}</button></div></div>`;
+  <button class="add" data-add="${h(x.id)}" data-m="${m.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar do bilhete' : 'Pôr no bilhete'}">${ic(on ? 'ok' : 'mais')}</button></div>${lk ? `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir a ${h(m.casaAposta)} ↗<small>procure ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>` : ''}</div>`;
 }
 /* PLACAR DA ABA: o que esta mesma aba fez ontem e está fazendo hoje (números do Juiz), com a fala do narrador. Honesto: mostra o prometido ao lado. */
 const PLACARF = {
@@ -737,7 +748,7 @@ function vTop() {
   <div class="lens2" role="group" aria-label="Perfil">${LENTES.map((l) => `<button class="l-${l[0]}" data-lente="${l[0]}" aria-pressed="${S.lente === l[0]}" title="${h(l[3])}"><span aria-hidden="true">${l[1]}</span>${curto[l[0]]}<small>${LISTA[l[0]](S.dia).length}</small></button>`).join('')}</div>
   <div class="ctl" style="justify-content:space-between"><div class="seg" role="group" aria-label="Ordem">${[['hora', '🕒 Por horário'], ['rank', '🎯 Mais certas primeiro']].map((o) => `<button data-ord="${o[0]}" aria-pressed="${S.ord === o[0]}">${o[1]}</button>`).join('')}</div></div>
   ${placarAba()}
-  ${S.lente === 'seg' && pisoNovo(S.dia) ? `<div class="tesoura" role="note"><span aria-hidden="true">✂️</span><div><b>Odd mixuruca não entra mais.</b> Aqui só aparece proposta com odd mínima de <b>${f2(pisoDe(S.dia))}</b> para cima${cortadas(S.dia) ? `: ${cortadas(S.dia)} jogo${cortadas(S.dia) > 1 ? 's' : ''} de ${S.dia === 'hoje' ? 'hoje' : 'amanhã'} saíram desta aba por isso` : ''}. Abaixo disso a casa quase nunca abre o mercado e, quando abre, fica com um terço do seu ganho.</div></div>` : ''}
+  ${casaOn(S.dia) && S.lente !== 'preco' ? `<div class="tesoura" role="note"><span aria-hidden="true">🏦</span><div><b>Só entra o que a casa paga.</b> ${S.lente === 'seg' ? `Aqui só aparece proposta com odd de verdade de <b>${f2(pisoDe(S.dia))}</b> para cima` : 'Aqui só aparece proposta com odd de verdade conhecida'}: vitória, dupla chance, empate anula${S.lente === 'seg' ? '' : ', empate e zebra'}. A odd mostrada é a que a casa paga, não a nossa conta. <b>Gols saíram das propostas</b> até a gente ler a odd de gols das casas (continuam na ficha do jogo, só para consulta). E atenção: jogo “Simulation”, “FIFA” ou “virtual” na casa não é o jogo de verdade.</div></div>` : S.lente === 'seg' && pisoNovo(S.dia) ? `<div class="tesoura" role="note"><span aria-hidden="true">✂️</span><div><b>Odd mixuruca não entra mais.</b> Aqui só aparece proposta com odd mínima de <b>${f2(pisoDe(S.dia))}</b> para cima${cortadas(S.dia) ? `: ${cortadas(S.dia)} jogo${cortadas(S.dia) > 1 ? 's' : ''} de ${S.dia === 'hoje' ? 'hoje' : 'amanhã'} saíram desta aba por isso` : ''}. Abaixo disso a casa quase nunca abre o mercado e, quando abre, fica com um terço do seu ganho.</div></div>` : ''}
   <details class="acc soft" data-acc="top"${S.jacc.top ? ' open' : ''}><summary><span>ℹ️ Como ler esta lista · chance média ${pc(media)}</span></summary><div class="in">
     <p class="note">${lead}</p><div class="kpis">${kp.map((k) => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
     <div class="days">${H.map((d) => `<span class="dayc">dia ${h(d.dia)} <b>${d.acertos}/${d.n}</b>${d.aberto ? ' · ' + d.aberto + ' em jogo' : ''}</span>`).join('')}</div>
@@ -786,7 +797,8 @@ const gNum = (v, lo, hi, pad) => { const n = parseFloat(String(v).replace(',', '
 const gPedido = () => ({ q: Math.round(gNum(S.gq, 1, 20, 5)), odd: gNum(S.godd, 1.1, 500, 1.6), pm: gNum(S.gpm, 5, 92, 70) / 100 });
 function gerarBilhetes(q, T, pm, usados, jogosUsados) {
   const PMAX = pisoNovo(S.dia) ? 1 / pisoDe(S.dia) + 1e-9 : .93, minLo = -Math.log(PMAX), pool = [];   // o gerador também respeita o piso de odd
-  abertos(S.dia).forEach((x) => x.g.mercados.forEach((m) => { if (GERM.includes(m.id) && m.p != null && m.p >= pm && m.p <= PMAX) pool.push({ x, m, k: x.id + '|' + m.id, lo: -Math.log(m.p), q: saldo(m) + (m.sobra != null && m.sobra >= 0 ? 1 : 0) + m.p }); }));
+  const csG = casaOn(S.dia), soG = csG ? [].concat(...Object.values(D.motor.so || {})) : [];
+  abertos(S.dia).forEach((x) => x.g.mercados.forEach((m) => { if (m.p != null && m.p >= pm && (csG ? soG.includes(m.id) && refO(m) && (m.p * refO(m) - 1) * 100 >= folgaC() && m.p <= .93 : GERM.includes(m.id) && m.p <= PMAX)) pool.push({ x, m, k: x.id + '|' + m.id, lo: -Math.log(m.p), q: saldo(m) + (m.sobra != null && m.sobra >= 0 ? 1 : 0) + m.p }); }));
   const lo = Math.log(T * .96), hi = Math.log(T * 1.1), maxLo = pool.reduce((a, c) => Math.max(a, c.lo), 0), out = [];
   let nA = Math.max(2, Math.ceil(lo / (maxLo || 1))), nB = Math.min(8, Math.floor(hi / minLo)); if (nB < nA) { nA = Math.max(1, Math.ceil(lo / (maxLo || 1))); nB = Math.max(nA, nB); }
   const rnd = (n) => Math.floor(Math.random() * n);
@@ -829,7 +841,7 @@ function vGerador() {
       + (n < G.pedidos ? `<div class="res">${n ? `Só deu para montar <b>${n} de ${G.pedidos}</b>` : '<b>Não deu para montar nenhum</b>'} sem repetir aposta com essa odd e essa chance. Baixe a chance mínima, mude a odd ou troque o dia.</div>` : '')
       + G.ticks.map((t, i) => { const L = t.legs.map((l) => ({ x: jogo(l.id), m: merc(jogo(l.id), l.m), mid: l.m })).filter((o) => o.x && o.m);
         return `<div class="bt"><div class="hd"><b>Bilhete ${i + 1}</b><span>${f2(t.justa)} <small>odd mínima · ${pc(t.p)}</small></span></div>
-        <ul>${L.map((o) => `<li><div><b>${h(o.m.txt)}</b><small>${h(o.x.hora)} · ${h(o.x.casa)} × ${h(o.x.fora)} · mínima ${f2(o.m.justa)}</small></div><span class="p">${pc(o.m.p)}</span></li>`).join('')}</ul>
+        <ul>${L.map((o) => `<li><div><b>${h(o.m.txt)}</b><small>${h(o.x.hora)} · ${h(o.x.casa)} × ${h(o.x.fora)} · ${casaOn(S.dia) && refO(o.m) ? (o.m.odd ? h(o.m.casaAposta || 'DG') + ' paga ' : 'mercado perto de ') + f2(refO(o.m)) : 'mínima ' + f2(o.m.justa)}</small></div><span class="p">${pc(o.m.p)}</span></li>`).join('')}</ul>
         <button class="use" data-guse="${i}">Abrir este bilhete</button></div>`; }).join('')
       + (n ? `<div class="two"><button data-gen="novo">🎲 Sortear de novo</button><button data-gen="mais">＋ Mais ${P.q} sem repetir</button></div>` : '');
   }
@@ -1094,14 +1106,14 @@ function vDuplas() {
   const segJ = (attr, sel, L, rot) => `<div class="row" style="gap:8px;margin-top:8px;align-items:center"><small style="color:var(--muted);min-width:64px">${rot}</small><div class="scroll" style="min-width:0;flex:1"><div class="seg" role="group" aria-label="${rot}">${L.map((c) => `<button ${attr}="${c[0]}" aria-pressed="${c[0] === sel}">${c.length > 2 ? '<span aria-hidden="true">' + c[1] + '</span>' + c[2] : c[1]}</button>`).join('')}</div></div></div>`;
   const chips = P.map((x) => { const t = jDia(x), n = x.dia === D.dia ? 'Hoje' : t.sem + ' ' + t.dm; return `<button data-pdia="${h(x.dia)}" aria-pressed="${x.dia === dia.dia}">${n} <small style="opacity:.7">${x.jogos} jogos</small></button>`; }).join('');
   const ini = (i) => hojeP && hMin(i.hora) <= nowM;
-  const perna = (i) => `<span class="l">${ini(i) ? '🔒' : '🎟️'} <span class="num">${h(i.hora)}</span> ${h(i.txt)} <small style="display:inline">· ${h(i.jogo)}${i.liga ? ' · ' + h(i.liga) : ''}</small></span>`;
+  const perna = (i) => `<span class="l">${ini(i) ? '🔒' : '🎟️'} <span class="num">${h(i.hora)}</span> ${h(i.txt)} <small style="display:inline">· ${h(i.jogo)}${i.liga ? ' · ' + h(i.liga) : ''}${i.odd ? ' · ' + (i.cb ? h(i.cb) + ' paga ' : 'mercado perto de ') + f2(i.odd) : ''}</small></span>`;
   const livre = (x) => !(ini(x.a) || ini(x.b)), L = r.P.filter(livre), J = r.P.filter((x) => !livre(x)), num = new Map(r.P.map((x, k) => [x, k + 1]));
   const kA = (x) => dia.data + '|' + x.a.jogo + '|' + x.a.m + '|' + x.b.jogo + '|' + x.b.m;
   const lin = (x) => { const k = kA(x), ap = S.apost[k], ab = S.apForm === k;
     const bt = ap ? `<div class="rs" style="color:var(--green,#4ade80)">✅ R$ ${mil(ap.valor)}<small>odd ${f2(ap.odd)}${ap.casa ? ' · ' + h(ap.casa) : ''}</small><small><button class="chip" data-apdel="${h(k)}" style="margin-top:4px">Desfazer</button></small></div>`
       : livre(x) ? `<div class="rs">R$ 100<small>dá para apostar</small><button class="chip" data-apo="${h(k)}" style="margin-top:4px">Apostei</button></div>` : `<div class="rs">🔒<small>já começou</small></div>`;
     const fm = ab && !ap ? `<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:end;padding-top:6px"><label style="font-size:12px;color:var(--muted)">Odd que peguei<br><input id="ap-odd" inputmode="decimal" placeholder="ex.: ${f2(x.odd)}" value="${f2(x.odd)}" style="width:90px"></label><label style="font-size:12px;color:var(--muted)">Casa<br><input id="ap-casa" placeholder="ex.: Parimatch" style="width:130px"></label><label style="font-size:12px;color:var(--muted)">Valor R$<br><input id="ap-val" inputmode="decimal" value="100" style="width:80px"></label><button class="chip" data-apsave="${h(k)}">Salvar</button><button class="chip" data-apcancel="1">Cancelar</button></div>` : '';
-    return `<div class="dup"><div><small>Dupla ${num.get(x)} · odd mínima ${f2(x.odd)} · chance das duas juntas ${pc(x.p)}</small>${perna(x.a)}${perna(x.b)}</div>${bt}${fm}</div>`; };
+    return `<div class="dup"><div><small>Dupla ${num.get(x)} · odd mínima ${f2(x.odd)}${x.a.odd && x.b.odd ? ` · <b style="color:var(--fg)">casas pagam perto de ${f2(x.a.odd * x.b.odd)}</b>` : ''} · chance das duas juntas ${pc(x.p)}</small>${perna(x.a)}${perna(x.b)}</div>${bt}${fm}</div>`; };
   const meus = Object.keys(S.apost).filter((k) => k.slice(0, 10) === dia.data), mTot = meus.reduce((t, k) => t + (+S.apost[k].valor || 0), 0);
   return `<section class="hero"><div class="eyebrow">Duplas</div><h1>Duplas dos <em>próximos dias</em></h1><p class="lead">Só jogos que ainda não aconteceram. Mesmos botões do Cofrinho: a combinação é fixa, então a mesma escolha dá sempre as mesmas duplas naquele dia.</p></section>
   <div class="box"><h3>🎟️ Escolha o dia e monte</h3>
