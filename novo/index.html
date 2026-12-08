@@ -869,11 +869,35 @@ function vGerador() {
         <button class="use" data-guse="${i}">Abrir este bilhete</button></div>`; }).join('')
       + (n ? `<div class="two"><button data-gen="novo">🎲 Sortear de novo</button><button data-gen="mais">＋ Mais ${P.q} sem repetir</button></div>` : '');
   }
-  return `<div class="gen"><h3>🎰 Gerador de bilhetes</h3><p class="sub" style="margin-top:4px">Diga quantos bilhetes, a odd de cada um e a chance mínima de cada aposta. Ele sorteia entre as mais assertivas de ${S.dia === 'hoje' ? 'hoje' : 'amanhã'} e nunca repete aposta.</p>
-  <div class="gf"><label>Quantos<input data-g="gq" inputmode="numeric" value="${h(S.gq)}" autocomplete="off"></label><label>Odd de cada<input data-g="godd" inputmode="decimal" value="${h(S.godd)}" autocomplete="off"></label><label>Chance mín. %<input data-g="gpm" inputmode="numeric" value="${h(S.gpm)}" autocomplete="off"></label></div>
-  <button class="go" data-gen="novo">Gerar bilhetes</button>${res}</div>
+  return `${vMontador()}
   <div class="gen"><h3>👯 Duplas de hoje, por horário</h3><p class="sub" style="margin-top:4px">Um toque e o app casa todas as propostas de hoje de duas em duas, na ordem do horário, sem repetir aposta. Lá você troca a aba de cada perna e a ordem.</p>
   <button class="go" data-jatalho="seg">🛡️ Montar duplas de todas as Com segurança</button><button class="more" data-jatalho="mix" style="margin-top:8px;width:100%;background:transparent;color:var(--paperink);border:1.5px solid var(--paperink);border-radius:12px;padding:11px 10px;font:700 14px/1.2 var(--display)">🛡️ + ⚖️ Uma Com segurança com uma Vale o risco</button></div>`;
+}
+/* ---------- MONTADOR DO BILHETE (08/12, pedido do Adriano: no lugar do gerador) ----------
+   A pessoa põe no bilhete o que quiser (o + de qualquer proposta): 1 aposta é simples, 2 é dupla, 3 ou mais é múltipla.
+   Aqui aparece, na hora, a casa que paga mais pelo bilhete INTEIRO (a múltipla tem de ser feita numa casa só), com a odd de cada aposta nela
+   e o botão para abrir cada jogo nessa casa. Se nenhuma casa tem todas as apostas, mostra a que tem mais e o que falta. */
+function oddsPorCasa(m) { const co = Object.assign({}, m.co || {}); if (m.odd && m.casaAposta && !Object.keys(co).some((c) => c.toLowerCase() === String(m.casaAposta).toLowerCase())) co[m.casaAposta] = m.odd; return co; }
+function vMontador() {
+  const L = slipLegs(), n = L.length, tit = '<h3>🏦 Onde fazer o seu bilhete</h3>';
+  if (!n) return `<div class="gen">${tit}<p class="sub" style="margin-top:4px">Toque no <b>+</b> das apostas que você quiser, de qualquer aba e de qualquer jogo: 1 é aposta simples, 2 é dupla, 3 ou mais é múltipla. Aqui aparece na hora a casa que paga mais pelo bilhete inteiro, a odd de cada aposta nela e o botão para abrir cada jogo.</p></div>`;
+  const C = {}; L.forEach((o, i) => { const co = oddsPorCasa(o.m); Object.keys(co).forEach((c) => { const v = +co[c]; if (!(v > 1)) return; const q = C[c] || (C[c] = { n: 0, odd: 1, perna: {} }); q.n++; q.odd *= v; q.perna[i] = v; }); });
+  const R = Object.keys(C).map((c) => ({ c, ...C[c] })).sort((a, b) => b.n - a.n || b.odd - a.odd), p = L.reduce((a, o) => a * o.m.p, 1), justa = 1 / p;
+  const tipo = n === 1 ? 'aposta simples' : n === 2 ? 'dupla' : n === 3 ? 'tripla' : 'múltipla de ' + n;
+  const linha = (o, i, c, v) => { const u = c ? linkNaCasa({ jogo: o.x.casa + ' x ' + o.x.fora }, c) : null;
+    return `<li><div><b>${h(o.m.txt)}</b><small>${h(o.x.hora)} · ${h(o.x.casa)} × ${h(o.x.fora)}${v ? ' · ' + h(c) + ' paga <b>' + f2(v) + '</b>' : ' · <b>esta casa não tem</b>'}</small></div>${u && v ? `<a class="ap1 d" style="padding:6px 10px;align-self:center;color:var(--paperink);border-color:var(--paperink)" href="${h(u)}" target="_blank" rel="noopener noreferrer"><b style="font-size:13px">abrir ↗</b></a>` : `<span class="p">${pc(o.m.p)}</span>`}</li>`; };
+  if (!R.length) return `<div class="gen">${tit}<div class="res">Ainda não tenho a odd das casas para ${n === 1 ? 'esta aposta' : 'estas apostas'}. Ela chega com a próxima leitura das casas (de 2 em 2 horas).</div></div>`;
+  const b = R[0], todas = R.filter((q) => q.n === n);
+  if (b.n === n) {
+    const sb = (b.odd / justa - 1) * 100, outras = todas.slice(1, 4);
+    return `<div class="gen">${tit}<div class="res" style="font-size:15px">Faça a ${tipo} na <b>${h(b.c)}</b>: odd <b>${f2(b.odd)}</b>, R$ 100 viram <b>R$ ${mil(Math.round(b.odd * 100))}</b>. Chance de acertar ${n === 1 ? '' : 'tudo '}<b>${pc(p)}</b> · ${sb > .5 ? 'paga ' + Math.round(sb) + '% acima do justo' : sb >= -.5 ? 'paga o justo' : 'paga ' + Math.round(-sb) + '% abaixo do justo'} (${f2(justa)}).</div>
+    <ul>${L.map((o, i) => linha(o, i, b.c, b.perna[i])).join('')}</ul>
+    ${outras.length ? `<p class="sub" style="margin-top:6px">Outras casas com ${n === 1 ? 'essa aposta' : 'todas'}: ${outras.map((q) => h(q.c) + ' ' + f2(q.odd)).join(' · ')}.</p>` : ''}
+    <p class="sub" style="margin-top:6px">Confira a odd na casa antes de apostar: ela muda.</p></div>`;
+  }
+  const falta = L.map((o, i) => (b.perna[i] ? null : o)).filter(Boolean);
+  return `<div class="gen">${tit}<div class="res">Nenhuma casa tem as ${n} apostas juntas. A que tem mais é a <b>${h(b.c)}</b>: ${b.n} de ${n}, odd <b>${f2(b.odd)}</b> com elas. Falta${falta.length > 1 ? 'm' : ''}: ${falta.map((o) => h(o.m.txt)).join(', ')}. Tire ${falta.length > 1 ? 'essas' : 'essa'} do bilhete ou troque por outra aposta do mesmo jogo.</div>
+  <ul>${L.map((o, i) => linha(o, i, b.c, b.perna[i])).join('')}</ul></div>`;
 }
 function loucura(c) {
   const p = c.p, n = [[.6, '🧘 Pé no chão', 'Bilhete de quem dorme cedo.'], [.35, '🦁 Corajoso', 'Tem risco, tem motivo.'], [.15, '🎢 Ousado', 'Segura no corrimão.'], [.05, '🤪 Tu é doido', 'Mas a conta está na sua frente.'], [0, '🚀 Isso é coisa de maluco', 'Se bater, conta pra todo mundo.']].find((q) => p >= q[0]);
