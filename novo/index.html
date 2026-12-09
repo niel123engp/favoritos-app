@@ -1555,11 +1555,13 @@ I.campo = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>
 const PREST = { 'Premier League': 10, 'Brasileirão': 10, 'Champions League': 10, 'Libertadores': 10, 'LaLiga': 9, 'Serie A': 9, 'Bundesliga': 9, 'Ligue 1': 8, 'Liga Portugal': 7, 'Eredivisie': 6, 'Liga MX': 6, 'MLS': 6, 'Süper Lig': 6, 'Argentina': 6, 'Championship': 5, 'Brasileirão Série B': 4 };
 const prest = (l) => (PREST[l] != null ? PREST[l] : 3);
 const todasLigas = () => (D.ligas || []).concat(D.avulsos || [], D.ligasFicha || []);   // ligasFicha: campeonatos só para a ficha do time de fora
+const APEL = { 'paris sg': 'paris saint-germain', 'sporting lisbon': 'sporting cp', 'club brugge kv': 'club brugge', 'man united': 'manchester united', 'man city': 'manchester city', "nott'm forest": 'nottingham forest', 'wolves': 'wolverhampton wanderers', 'qpr': 'queens park rangers', 'west brom': 'west bromwich albion', 'ath madrid': 'atletico madrid', 'ath bilbao': 'athletic club', 'sociedad': 'real sociedad', 'vallecano': 'rayo vallecano', 'la coruna': 'deportivo', 'santander': 'racing santander', 'espanol': 'espanyol', 'betis': 'real betis', 'celta': 'celta vigo', "m'gladbach": 'borussia monchengladbach', 'ein frankfurt': 'eintracht frankfurt', 'fc koln': 'cologne', 'inter': 'internazionale', 'milan': 'ac milan', 'los angeles fc': 'lafc' };   // nome do campeonato (football-data) → nome da lista da DG
+const mesmoTime = (n, nome) => mMesmo(n, nome) || (APEL[String(n).toLowerCase()] ? mMesmo(APEL[String(n).toLowerCase()], nome) : false);
 const achaTime = (liga, nome, chave) => {
   if (chave) for (const L of todasLigas()) { if (chave.indexOf(L.id + '|') !== 0) continue; const t = (L.times || []).find((q) => L.id + '|' + q.n === chave); if (t) return { L, t }; }
-  for (const L of todasLigas()) { if (L.dg && liga && L.dg !== liga) continue; const t = (L.times || []).find((q) => mMesmo(q.n, nome)); if (t) return { L, t }; } return null;
+  for (const L of todasLigas()) { if (L.dg && liga && L.dg !== liga) continue; const t = (L.times || []).find((q) => mesmoTime(q.n, nome)); if (t) return { L, t }; } return null;
 };
-const fichaDe = (x, lado) => achaTime(x.liga, x[lado], x.g && x.g.fichas && x.g.fichas[lado]);
+const fichaDe = (x, lado) => achaTime(x.liga, x[lado], (x.g && x.g.fichas && x.g.fichas[lado]) || (x.fichas && x.fichas[lado]));
 const mRep = (x) => (x.g && x.g.rep && x.g.rep.fatos && x.g.rep.fatos.length ? x.g.rep : null);
 function pvr(x) {
   const g = x.g, pv = g.mercados[0].p, em = merc(x, 'emp'), pe = em ? em.p : 0, pz = Math.max(0, 1 - pv - pe), pm = g.pm || {};
@@ -1620,7 +1622,7 @@ const ligaLogo = (l) => { const k = String(l || '').toLowerCase().trim(), id = L
   return id ? `<span class="glogo"><img src="https://a.espncdn.com/i/leaguelogos/soccer/500/${id}.png" alt="" loading="lazy" onerror="this.parentNode.textContent='⚽'"></span>` : `<span class="glogo">${LOGO_EMO[k] || '⚽'}</span>`; };
 const gPlacar = (x) => { const m = String(x.placar || '').match(/(\d+)\D+(\d+)/); return m ? [m[1], m[2]] : null; };
 function gDica(x, top) {   // uma linha curta: o que olhar neste jogo
-  const g = x.g; if (!g) return ['', 'Sem leitura do PackBall ainda. O robô tenta de novo em 30 min.'];
+  const g = x.g; if (!g) return ['', (x.pb != null && x.favorito ? `📡 PackBall ${Math.round(x.pb)}% em ${x.favorito} · ` : '') + 'ficha dos times pronta; proposta espera a odd do empate'];
   const o = [], m0 = g.mercados && g.mercados[0];
   if (x.entrada) o.push(x.entrada.tipo === 'firme' ? '✅ favorito firme' : '🛡️ com proteção');
   if (m0) o.push(`🎯 ${m0.txt} ${pc(m0.p)}`);
@@ -1662,12 +1664,12 @@ function vJogos() {
 }
 const gLista = (L, top, fil) => (L.length ? L.map((x) => cardJogo(x, !!top[x.id])).join('') : `<div class="box"><p class="note">Nenhum jogo ${fil === 'top' ? 'entre os principais ' : ''}com esse filtro. ${fil === 'top' ? 'Toque em "Todos" para ver a lista completa.' : ''}</p></div>`);
 function ladoDossie(x, k) {
-  const g = x.g, nome = k === 'casa' ? x.casa : x.fora, L = g[k], T = k === 'casa' ? g.tagsCasa : g.tagsFora, u5 = g.ult5 && g.ult5[k], ra = x.raio && x.raio[k], q = fichaDe(x, k);
-  const mom = T && T.length ? `<div class="mom">${T.map((t) => `<div class="${t.tom}"><span>${t.e}</span><span><b>${h(t.n)}</b><small>${h(t.d)}</small></span></div>`).join('')}</div>` : '<p class="note" style="margin-top:10px">Fase normal: nada fora do comum.</p>';
+  const g = x.g || {}, nome = k === 'casa' ? x.casa : x.fora, L = g[k], T = k === 'casa' ? g.tagsCasa : g.tagsFora, u5 = g.ult5 && g.ult5[k], ra = x.raio && x.raio[k], q = fichaDe(x, k);
+  const t0 = q && q.t, mom = !x.g ? '' : T && T.length ? `<div class="mom">${T.map((t) => `<div class="${t.tom}"><span>${t.e}</span><span><b>${h(t.n)}</b><small>${h(t.d)}</small></span></div>`).join('')}</div>` : '<p class="note" style="margin-top:10px">Fase normal: nada fora do comum.</p>';
   const ult = q && q.t.ult && q.t.ult.length ? `<div class="ultj" style="margin-top:10px">${q.t.ult.slice(-6).map((u) => `<span class="num" style="color:var(--muted)">${h(u.d)}</span><span class="form"><i class="${u.r}">${u.r}</i></span><span>${u.m ? 'em casa' : 'fora'} · ${h(u.adv)}</span><span class="sc">${u.gp} x ${u.gc}</span><small>${u.esc != null ? '🚩 ' + u.esc + ' a ' + u.escC + ' · 🟨 ' + u.am : ''}</small>`).join('')}</div>` : '';
   return `<div class="flat"><div class="row" style="gap:8px">${crest(nome)}<b class="grow" style="font:700 16px/1 var(--display)">${h(nome)}</b>${forma(u5)}</div>
     ${q ? `<div class="fala" style="margin-top:8px"><span>${h(falaTime(q.t))}</span></div>` : ''}${mom}${ult ? '<p class="note" style="margin:10px 0 0">Últimos jogos · ' + h(q.L.nome) + '</p>' : ''}${ult}
-    <p class="note" style="margin-top:10px">${L && L.pos ? `<b>${L.pos}º</b> na ${h(x.liga)} · ${L.pts} pts em ${L.j} jogos · gols ${L.gp} a ${L.gc}` : 'Sem tabela lida'}${ra ? ` · últimos ${ra.n10}: ${ra.v10}V ${ra.e10}E ${ra.d10}D` : ''}${L && L.mando ? ` · ${k === 'casa' ? 'em casa' : 'fora'}: ${L.mando.pts} pts em ${L.mando.j}` : ''}</p>
+    <p class="note" style="margin-top:10px">${L && L.pos ? `<b>${L.pos}º</b> na ${h(x.liga)} · ${L.pts} pts em ${L.j} jogos · gols ${L.gp} a ${L.gc}` : t0 && t0.pos ? `<b>${t0.pos}º</b> na ${h(q.L.nome)} · ${t0.pts} pts em ${t0.j} jogos · gols ${t0.gp} a ${t0.gc}` : 'Sem tabela lida'}${ra ? ` · últimos ${ra.n10}: ${ra.v10}V ${ra.e10}E ${ra.d10}D` : ''}${L && L.mando ? ` · ${k === 'casa' ? 'em casa' : 'fora'}: ${L.mando.pts} pts em ${L.mando.j}` : ''}</p>
     ${L ? `<div class="cmp" style="margin-top:8px"><span>Escalação</span><div class="bar ${L.esc >= 80 ? '' : L.esc >= 65 ? 'w' : 'b'}"><i style="width:${L.esc || 0}%"></i></div><b>${L.esc != null ? L.esc + '%' : '—'}</b></div>` : ''}
     ${q ? `<button class="prox" data-time="${h(q.L.id + '|' + q.t.n)}" style="margin-top:10px"><span><b>Todos os números de ${h(nome)}</b><small>gols, escanteios, faltas, cartões, casa e fora, últimos jogos</small></span>${ic('seta')}</button>` : `<div class="prox" style="margin-top:10px;opacity:.55;cursor:default"><span><b>Todos os números de ${h(nome)}</b><small>Ainda não temos o campeonato dele. Sem ele, não há últimos jogos nem números completos.</small></span></div>`}</div>`;
 }
@@ -1680,9 +1682,21 @@ function numLado(x) {
   ${sa && sb ? lin('Escanteios a favor', sa.escP, sb.escP, '', hf(M.esc)) + lin('Escanteios contra', sa.escC, sb.escC, '', hf(M.esc)) + lin('Amarelos', sa.am, sb.am, '', hf(M.cart)) + lin('Faltas que faz', sa.falP, sb.falP, '', hf(M.fal)) + lin('Chutes', sa.ch, sb.ch, '', null) : ''}</div>
   ${sa && sb ? '<p class="note" style="margin-top:8px">Escanteios, cartões, faltas e chutes: média dos últimos jogos de cada time (todas as competições).</p>' : '<p class="note" style="margin-top:8px">Escanteios, faltas e cartões deste campeonato entram quando o robô ler o PackBall dos dois times.</p>'}</div>`;
 }
+function dossieSemG(x) {   // jogo sem a comparação com jogos parecidos (falta odd 1X2 lida): mostra tudo o que já temos dos dois times
+  const pos = (k) => { const q = fichaDe(x, k); return q && q.t.pos ? q.t.pos + 'º na ' + h(q.L.nome) : k === 'casa' ? 'mandante' : 'visitante'; };
+  const pb = x.pb != null && x.favorito ? `<li><span>📡</span><span>PackBall dá <b>${Math.round(x.pb)}%</b> de vitória a ${h(x.favorito)}${x.odd ? ` · melhor odd da DG ${String(x.odd).replace('.', ',')}${x.casaAposta ? ' na ' + h(x.casaAposta) : ''}` : ''}.</span></li>` : '';
+  return `<div class="scrim" data-gfecha="1"></div><div class="drawer" role="dialog" aria-label="${h(x.casa)} x ${h(x.fora)}">
+  <button class="back" data-gfecha="1">${ic('volta')}Voltar</button>
+  <div class="duel"><div class="tm">${crest(x.casa, 1)}<b>${h(x.casa)}</b><small>${pos('casa')}</small></div><div class="mid"><b>${h(x.hora)}</b><small>${h(x.liga)}</small></div><div class="tm">${crest(x.fora, 1)}<b>${h(x.fora)}</b><small>${pos('fora')}</small></div></div>
+  <div class="box"><div class="eyebrow" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:600">Em 10 segundos</div>
+    <ul class="why" style="margin-top:10px;font-size:14px;gap:8px">${pb}
+    <li><span>⏳</span><span>Ainda falta a odd do empate e do adversário para comparar com os jogos parecidos. Por isso este jogo ainda não tem proposta. Abaixo, tudo o que já temos dos dois times.</span></li></ul></div>
+  <div><h3 style="margin-bottom:8px">Fase e situação de cada time</h3><div class="two">${ladoDossie(x, 'casa')}${ladoDossie(x, 'fora')}</div></div>
+  ${numLado(x)}</div>`;
+}
 function vDossie() {
   const x = jogo(S.gj); if (!x) return '';
-  const g = x.g; if (!g) return `<div class="scrim" data-gfecha="1"></div><div class="drawer" role="dialog"><button class="back" data-gfecha="1">${ic('volta')}Voltar</button><div class="box"><h3>${h(x.casa)} × ${h(x.fora)}</h3><p class="note" style="margin-top:8px">Ainda sem leitura do PackBall. Volte em 30 minutos.</p></div></div>`;
+  const g = x.g; if (!g) return dossieSemG(x);
   const r = pvr(x), f = r.fav, dif = leDif(f.preco, f.real), at = atencao(x), mo = motJogo(x), rp = mRep(x), m0 = g.mercados[0];
   const pq = porque(x, m0, 4), ord = g.mercados.slice().sort((a, b) => b.p - a.p).slice(0, 4);
   const tri = r.lista.map((t, i) => [t.real, i === 1 ? 'var(--amber)' : t === r.fav ? 'var(--good)' : 'var(--bad)', t.nome]);
