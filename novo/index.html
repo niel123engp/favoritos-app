@@ -1245,8 +1245,15 @@ function vDuplas() {
     <div>${L.map(lin).join('') || '<p class="note" style="padding:10px 0">Nenhuma dupla livre neste dia com essas escolhas.</p>'}${J.length ? `<details class="dupd"><summary>${J.length} já começaram</summary><div>${J.map(lin).join('')}</div></details>` : ''}</div>
   </div>`;
 }
+// JUIZ MENSAL (09/12, pedido do Adriano): o Juiz e o Cofrinho das duplas acompanham o mês. Abre no mês atual; os botões de mês mostram
+// os meses passados com os números só daquele mês. Nenhum dia é apagado: só muda o recorte.
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const nomeMes = (m) => { const q = String(m || '').split('-'); return q.length < 2 ? m : MESES[+q[1] - 1].replace(/^./, (c) => c.toUpperCase()) + ' ' + q[0]; };
 function vJuiz() {
-  const C = D.conferencia || [];
+  const CT = D.conferencia || [], meses = [...new Set(CT.map((c) => String(c.data).slice(0, 7)))].sort(), mesAt = String(D.iso || '').slice(0, 7);
+  const mes = meses.includes(S.jmes) ? S.jmes : meses.includes(mesAt) ? mesAt : meses[meses.length - 1];
+  const C = CT.filter((c) => String(c.data).slice(0, 7) === mes);
+  const mesSel = meses.length ? `<div class="lgs" role="group" aria-label="Mês" style="margin:4px 0 10px">${meses.slice().reverse().map((m) => `<button data-jmes="${m}" aria-pressed="${m === mes}">📅 ${nomeMes(m)}${m === mesAt ? ' · mês atual' : ''}</button>`).join('')}</div>` : '';
   const maq = D.publico ? '' : `<details class="box maq"><summary>Sala de máquinas: os robôs, o registro e o dinheiro apostado de verdade</summary><div>${juizMaquinas()}</div></details>`;
   if (!C.length) return `<section class="hero"><div class="eyebrow">Juiz</div><h1>Ainda sem dias para <em>conferir</em></h1><p class="lead">Assim que o primeiro dia fechar, a conferência aparece aqui.</p></section>${maq}`;
   const cat = JCAT.some((c) => c[0] === S.jcat) ? S.jcat : 'seg', cn = JCAT.find((c) => c[0] === cat);
@@ -1274,7 +1281,7 @@ function vJuiz() {
   const dHoje = dSel.d.dia === D.dia, nowM = agoraMin(), livre = (x) => dHoje && x.est == null && hMin(x.a.hora) > nowM && hMin(x.b.hora) > nowM, nLivre = dSel.r.P.filter(livre).length;
   const dLinhas = (dHoje ? dSel.r.P.filter(livre).concat(dSel.r.P.filter((x) => !livre(x))) : dSel.r.P).map((x, k) => `<div class="dup"><div><small>Dupla ${k + 1} · odd mínima ${f2(x.odd)}${x.cs ? ' · na ' + h(x.cs.casa) + ' ' + f2(x.cs.oc) : ''} · chance das duas juntas ${pc(x.p)}</small>${perna(x.a)}${perna(x.b)}</div><div class="rs ${x.est === 1 ? 'ok' : x.est === 0 ? 'no' : ''}">${x.est == null ? (livre(x) ? '🎟️' : '⏳') : rs(x.lucro)}<small>${x.est === 1 ? 'bateu' : x.est === 0 ? (x.quase ? 'furou por uma' : 'furaram as duas') : livre(x) ? 'dá para apostar' : 'já começou'}</small></div></div>`).join('');
   const segJ = (attr, sel, L, rot) => `<div class="row" style="gap:8px;margin-top:8px;align-items:center"><small style="color:var(--muted);min-width:64px">${rot}</small><div class="scroll" style="min-width:0;flex:1"><div class="seg" role="group" aria-label="${rot}">${L.map((c) => `<button ${attr}="${c[0]}" aria-pressed="${c[0] === sel}">${c.length > 2 ? '<span aria-hidden="true">' + c[1] + '</span>' + c[2] : c[1]}</button>`).join('')}</div></div></div>`;
-  const cofrinho = `<div class="box" id="jcof"><h3>🐷 Cofrinho das duplas · você monta</h3>
+  const cofrinho = `<div class="box" id="jcof"><h3>🐷 Cofrinho das duplas de ${nomeMes(mes).toLowerCase()} · você monta</h3>
     <p class="note" style="margin:8px 0 0">Escolha de onde vem cada perna e a ordem. O app casa a 1ª da fila de uma aba com a 1ª da outra, a 2ª com a 2ª e assim até o fim, com <b>R$ 100 em cada dupla</b>. Nunca repete aposta e nunca põe o mesmo jogo duas vezes na dupla. A dupla só paga se as duas baterem.</p>
     ${segJ('data-jd1', p1[0], JCAT, '1ª perna')}${segJ('data-jd2', p2[0], JCAT, '2ª perna')}${segJ('data-jord', jo[0], JORD, 'Ordem')}${segJ('data-jcorte', cj[0], JCORTE, 'Odd')}
     <div class="cofT"><span class="pig" aria-hidden="true">${porco[0]}</span><div><b class="${zero || !dT.n ? '' : dT.lucro > 0 ? 'ok' : 'no'}">${dT.n ? rs(dT.lucro) : '—'}</b><span><b style="display:inline;font:700 14px/1 var(--display);letter-spacing:0">${porco[1]}.</b> ${porco[2]}</span></div></div>
@@ -1320,7 +1327,7 @@ function vJuiz() {
   const diasR = `<div class="lgs" role="group" aria-label="Dia">${C.slice().reverse().map((d) => { const q = jDia(d); return `<button data-jdia="${h(d.dia)}" aria-pressed="${d.dia === dia.dia}">${d.dia === D.dia ? 'Hoje ' + q.dm : q.sem + ' ' + q.dm}</button>`; }).join('')}</div>`;
   const nRed = I.filter((i) => i.ok === 0).length, nAb = I.filter((i) => i.ok == null && !i.dv && i.ad !== 1).length, nFora = I.filter((i) => i.ad === 1).length, nDev = I.filter((i) => i.dv).length;
   const semAc = C.length ? `${mil(tot.g)} green em ${mil(tot.n)} conferidas em ${C.length} dias` : '';
-  return `<div class="ttl"><div><div class="eyebrow">Juiz · green ou red, proposta a proposta</div><h1>${vivo ? 'Hoje, ' + qd.sem + ' ' + qd.dm : qd.sem + ' ' + qd.dm}: <em>${R.g} green</em>, ${R.r} red</h1></div></div>
+  return `${mesSel}<div class="ttl"><div><div class="eyebrow">Juiz de ${nomeMes(mes).toLowerCase()} · green ou red, proposta a proposta</div><h1>${vivo ? 'Hoje, ' + qd.sem + ' ' + qd.dm : qd.sem + ' ' + qd.dm}: <em>${R.g} green</em>, ${R.r} red</h1></div></div>
   ${diasR}
   <div class="jt4">${t4}</div>
   <div class="box" id="jdia">
@@ -1337,7 +1344,7 @@ function vJuiz() {
     <div class="tw"><table><thead><tr><th>Dia</th><th class="r">Regra atual</th><th class="r">Teste 82%</th></tr></thead><tbody>${lin.map((x) => `<tr><td>${x.q.sem} ${x.q.dm}</td><td class="r">${cel(x.a)}</td><td class="r">${cel(x.t)}</td></tr>`).join('')}<tr><td><b>Acumulado</b></td><td class="r"><b>${cel(A)}</b></td><td class="r"><b>${cel(T)}</b></td></tr></tbody></table></div>
     <p class="note" style="margin-top:10px">Em média o teste deixaria ${nd ? (T.n / nd).toFixed(1).replace('.', ',') : '0'} propostas por dia, contra ${nd ? (A.n / nd).toFixed(1).replace('.', ',') : '0'} da regra atual (dias com jogo conferido). Conta só jogo já conferido (acertos/propostas). Amostra pequena: ainda é pista, não prova.</p></div>`; })}
   ${acc('ligas', '🗺️', 'Por campeonato', 'onde acerto, onde erro e a regra do gol', () => jLigas(C))}
-  ${acc('cofre', '🐷', 'Cofrinho das duplas', dT.n ? `${dT.g} de ${dT.n} duplas bateram · ${rs(dT.lucro)}` : 'monte duplas e veja quanto daria', () => cofrinho)}
+  ${acc('cofre', '🐷', 'Cofrinho das duplas · ' + nomeMes(mes).toLowerCase(), dT.n ? `${dT.g} de ${dT.n} duplas bateram · ${rs(dT.lucro)}` : 'monte duplas e veja quanto daria', () => cofrinho)}
   ${acc('tipos', '🏅', 'Tipos de aposta e troféus', 'qual aposta cumpre mais, green mais bonito, red mais doído', () => `<div class="box"><h3>Qual tipo de aposta cumpre mais</h3><p class="note" style="margin:6px 0 12px">${cn[2]}, todos os dias somados.</p><div class="rep">${tipos.map((t) => `<span>${h(t.k === 'pe' ? 'Placar exato' : JNM[t.k] || t.k)}</span><div class="bar ${t.r.n < 10 ? 's' : jZ(t.r) <= -1 ? 'b' : ''}"><i style="width:${Math.round(t.r.deu * 100)}%"></i></div><b class="num">${pc(t.r.deu)}</b><span class="chip">${t.r.g} de ${t.r.n} · prometia ${pc(t.r.disse)}</span>`).join('')}</div><p class="note" style="margin-top:10px">Barra azul: menos de 10 conferidas. Vermelha: ficou devendo.</p></div>
     <div class="box"><h3>Sala de troféus</h3><div class="jsug" style="grid-template-columns:minmax(0,1fr)">${trof('🏆', 'Green mais bonito', gs, (i) => 'O motor dava só ' + pc(i.p) + ' de chance' + (i.odd ? ' e pagava ' + f2(i.odd) : ', odd mínima ' + f2(i.justa)) + '. Coisa de maluco, e deu.')}${trof('💔', 'Red mais doído', rd, (i) => 'Era ' + pc(i.p) + ' de chance. Até o seguro morreu de velho, mas esse morreu antes.')}<div><b>🔥 Maior sequência de green</b><span>${seqM} seguidos na aba Com segurança.</span></div></div></div>`)}
   ${acc('sug', '💡', 'Outros controles que posso ligar', 'sugestões esperando o seu ok', () => `<div class="jsug">${SUG.map((x) => `<div><span class="chip ${x[0]}">${x[1]}</span><b>${x[2]}</b><span>${x[3]}</span></div>`).join('')}</div>`)}
@@ -1791,7 +1798,7 @@ function render() {
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-tema]')) { TEMA = TEMA === 'light' ? 'dark' : 'light'; lsSet('ea.tema', TEMA); temaAplica(); render(); return; }
-  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-apo],[data-apsave],[data-apdel],[data-apcancel],[data-jord],[data-jatalho],[data-irdup],[data-mpabrir],[data-mpsave],[data-mpcancel],[data-mpdel],[data-mpexp],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
+  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-apo],[data-apsave],[data-apdel],[data-apcancel],[data-jord],[data-jatalho],[data-irdup],[data-jmes],[data-mpabrir],[data-mpsave],[data-mpcancel],[data-mpdel],[data-mpexp],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
   const d = b.dataset;
   if (d.gdia) S.gdia = d.gdia;
   else if (d.gfil) { S.gfil = d.gfil; lsSet('ea.gfil2', S.gfil); }
@@ -1804,6 +1811,7 @@ document.addEventListener('click', (e) => {
   else if (d.time) S.time = d.time;
   else if (d.closet) S.time = null;
   else if (d.tab) { S.tab = d.tab; lsSet('ea.tab', S.tab); scrollTo(0, 0); }
+  else if (d.jmes) { S.jmes = d.jmes; S.jdia = null; }
   else if (d.irdup) { const q = d.irdup.split('|'); S.tab = 'dup'; lsSet('ea.tab', 'dup'); S.pdia = q[0]; S.jd1 = S.jd2 = q[1]; S.jord = 'hora'; scrollTo(0, 0); }
   else if (d.dia) { S.dia = d.dia; S.max = 20; }
   else if (d.lente) { S.lente = d.lente; S.max = 20; lsSet('ea.lente', S.lente); }
