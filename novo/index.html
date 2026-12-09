@@ -442,6 +442,18 @@ details.maq>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:4px 
 .pvr{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .dvs{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px 10px;align-items:center}.dvs .num{font-weight:700;font-size:15px}.dvs .num:last-child{text-align:right}.dvs>span.num:nth-child(3n){text-align:right}
 .mid2{display:grid;gap:3px;text-align:center}.mid2 small{color:var(--muted);font-size:11px}.mid2 .dim{color:var(--dim)}.dv{height:8px;border-radius:99px;background:color-mix(in srgb,var(--sky) 55%,var(--bg2));overflow:hidden}.dv i{display:block;height:100%;background:var(--good)}
+/* AO VIVO (09/12, em teste) */
+.avc{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg2);display:grid;gap:8px;margin-top:10px}
+.avc.on{border-color:color-mix(in srgb,var(--good) 60%,transparent)}
+.avh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.avh b{font-size:15px}
+.avm{font-variant-numeric:tabular-nums;color:var(--amber);font-weight:700}
+.avb{display:grid;grid-template-columns:88px 34px 1fr 34px;gap:6px;align-items:center;font-size:12px;color:var(--soft)}
+.avb .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}.avb .bar i{display:block;height:100%;background:var(--sky)}.avb .bar u{display:block;height:100%;background:var(--amber);margin-left:auto}
+.avb .num{text-align:center}
+.avo{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}.avo span{border:1px dashed var(--line2);border-radius:12px;padding:6px 10px}.avo b{font-size:16px}
+.avap{display:flex;gap:6px;align-items:center;font-size:12px}.avap input{width:80px;padding:6px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:inherit}
+.avap button{padding:6px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--raise);color:inherit;cursor:pointer}
+.avj td,.avj th{font-size:12px}
 </style>
 
 <div class="shell">
@@ -1790,7 +1802,8 @@ function vDossie() {
 }
 
 /* ---------- moldura ---------- */
-const TABS = [['jogos', 'Jogos', 'campo'], ['top', 'Propostas', 'top'], ['bilhete', 'Bilhete', 'bilhete'], ['dup', 'Duplas', 'juiz'], ['novid', 'Novidades', 'ponto'], ['juiz', 'Juiz', 'juiz'], ['ligas', 'Ligas', 'ligas'], ['mais', 'Mais', 'pontos']];
+const AOV = (() => { if (/aovivo/i.test(location.hash + location.search)) lsSet('ea.aovivo', '1'); return lsGet('ea.aovivo') === '1'; })();
+const TABS = [['jogos', 'Jogos', 'campo'], ['top', 'Propostas', 'top'], ...(AOV ? [['vivo', 'Ao vivo', 'pb']] : []), ['bilhete', 'Bilhete', 'bilhete'], ['dup', 'Duplas', 'juiz'], ['novid', 'Novidades', 'ponto'], ['juiz', 'Juiz', 'juiz'], ['ligas', 'Ligas', 'ligas'], ['mais', 'Mais', 'pontos']];
 I.pontos = '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
 const MAIS = [['prova', '📈', 'A prova', 'o motor acerta a chance que mostra?'], ['motiv', '🔥', 'Motivação', 'o que cada time ainda disputa'], ['escola', '🎓', 'Escolinha', 'o robô que aprende'], ['fluxo', '🔧', 'Como funciona', 'os robôs e o caminho dos dados']];
 function vMais() {
@@ -1823,11 +1836,58 @@ function vMotiv() {
     <div><span class="chip a">sugestão</span><b>4. Tabela de mais campeonatos</b><span>Hoje são 8. Argentina, Chile, Colômbia, Portugal, Holanda e os outros da DG entram pela mesma fonte, a R$ 0.</span></div>
     <div><span class="chip a">sugestão</span><b>5. Time poupado e "sem nada em disputa" das notícias</b><span>O robô de notícias do Report das 11h já acha isso. Dá para trazer o aviso dele para a proposta, sem custo novo.</span></div></div></div>`;
 }
+/* ---------- AO VIVO (em teste, só no link com #aovivo) ---------- */
+let AVD = null, AVERRO = null, AVLIDO = 0, AVAP = (() => { try { return JSON.parse(lsGet('ea.avap') || '{}'); } catch (e) { return {}; } })();
+function avCarregar() {
+  if (!API || !AOV) return;
+  fetch(API + '?aovivo=1', { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (!j || !j.ok) throw new Error((j && j.erro) || 'o robô ainda não recebeu leitura ao vivo'); AVD = j; AVERRO = null; AVLIDO = Date.now(); })
+    .catch((e) => { AVERRO = String(e && e.message || e); }).then(() => { if (S.tab === 'vivo' && !(document.activeElement && document.activeElement.tagName === 'INPUT')) render(); });
+}
+if (AOV) { setTimeout(avCarregar, 1500); setInterval(() => { if (S.tab === 'vivo' && !document.hidden) avCarregar(); }, 60000); }
+const AVT = { gol: ['⚽', 'GOL'], vit: ['🏁', 'VITÓRIA'] };
+const avBarra = (nome, v, f2v) => { const a = +v[0] || 0, b = +v[1] || 0, t = a + b || 1; return `<div class="avb"><span>${nome}</span><span class="num">${f2v ? f1(a) : a}</span><div class="bar"><i style="width:${Math.round(a / t * 100)}%"></i><u style="width:${Math.round(b / t * 100)}%"></u></div><span class="num">${f2v ? f1(b) : b}</span></div>`; };
+const avStats = (st) => avBarra("Pressão 10'", st.pr) + avBarra('Ataq. perig.', st.ap) + avBarra('Chutes', st.ch) + avBarra("ExG 10'", st.xg, 1) + avBarra('Escanteios', st.esc);
+const avRes = (s) => s.ok == null ? (s.semPlacar ? '<span class="chip">sem placar</span>' : '<span class="chip">⏳ aguardando</span>') : s.ok ? '<span class="chip g">✅ green</span>' : '<span class="chip" style="color:var(--bad)">❌ red</span>';
+function vVivo() {
+  const A = AVD, parado = A && Date.now() - A.em > (A.paradoMin || 12) * 60000;
+  const topo = `<div class="ttl"><div><div class="eyebrow">Ao vivo · <b style="color:var(--amber)">EM TESTE</b> · só neste aparelho</div><h1>Entradas <em>ao vivo</em> sugeridas</h1></div></div>
+  <div class="tesoura" role="note"><span aria-hidden="true">📡</span><div><b>Papo reto:</b> a casa vê a mesma pressão que a gente, e mais rápido. A odd ao vivo já embute quase tudo. Por isso cada sinal traz a <b>odd mínima</b>: só vale se a casa pagar isso ou mais. Na maioria das vezes não vai pagar, e o certo é não entrar. Estamos <b>medindo</b>: o Juiz lá embaixo diz se isso funciona. Só jogos da lista da DG.</div></div>`;
+  if (!A) return topo + `<div class="box"><p class="note">${AVERRO ? 'Ainda sem leitura ao vivo: ' + h(AVERRO) + '. A leitura vem do Chrome do PC (aba do PackBall “Ao vivo”), a cada 5 minutos.' : 'Lendo...'}</p></div>`;
+  const pulso = `<p class="note">${parado ? '<b style="color:var(--bad)">⏸️ Leitura parada</b> desde ' : '🟢 Leitura de '}${h(A.emTxt)} · ${A.lidos} jogos ao vivo no Radar · ${A.vivos.length} da lista da DG. Atualiza a cada 5 min.</p>`;
+  const vivoK = {}; A.vivos.forEach((v) => { vivoK[v.data + '|' + v.id] = v; });
+  // sinal ainda valendo: o jogo segue ao vivo, o placar é o mesmo do sinal e ainda está dentro da janela
+  const ativos = A.sinais.filter((s) => { const v = vivoK[s.data + '|' + s.k.split('|')[1]]; return v && v.placar === s.placar && v.sinais.includes(s.tipo); });
+  const card = (s) => { const v = vivoK[s.data + '|' + s.k.split('|')[1]], ap = AVAP[s.k], t = AVT[s.tipo];
+    return `<div class="avc on"><div class="avh"><b>${t[0]} ${t[1]}: ${h(s.txt)}</b><span class="avm">${h(v ? v.min : s.min)}${v && v.min !== 'HT' ? "'" : ''} · ${h(v ? v.placar : s.placar)}</span></div>
+    <div class="note" style="margin:0">${h(s.jogo)} · ${h(s.liga)} · início ${h(s.hora)} · sinal às ${h(String(s.emTxt).slice(-5))} (${h(s.min)}${s.min !== 'HT' ? "'" : ''}, ${h(s.placar)})</div>
+    ${v ? avStats(v.st) : ''}
+    <div class="avo"><span>Chance pela conta<br><b>${pc(s.p)}</b></span><span>Vale até<br><b>${f2(s.justa)}</b></span><span style="border-color:var(--good)">Só entra se pagar ≥<br><b style="color:var(--good)">${f2(s.minima)}</b></span><span>Apoio de antes<br><b>${s.apoio}/3</b></span></div>
+    ${s.apoioTxt && s.apoioTxt.length ? `<div class="chips">${s.apoioTxt.map((x) => `<span class="chip g">✓ ${h(x)}</span>`).join(' ')}</div>` : '<div class="note" style="margin:0">Nada do que sabíamos antes do jogo apoia este sinal.</div>'}
+    <div class="avap">${ap ? `<span class="chip g">Apostei @ ${f2(ap.odd)}</span><button data-avdel="${h(s.k)}">desfazer</button>` : `<span>Apostei a</span><input inputmode="decimal" placeholder="odd" id="avo-${h(s.k).replace(/[^a-z0-9]/gi, '')}"><button data-avap="${h(s.k)}">Salvar</button>`}</div></div>`; };
+  const agora = ativos.length ? ativos.map(card).join('') : `<p class="note" style="margin-top:8px">Nenhuma entrada acesa agora. Quando um jogo da lista da DG bater as regras, ela aparece aqui.</p>`;
+  const jogos = A.vivos.length ? `<div class="tw"><table class="avj"><thead><tr><th>Início</th><th>Jogo</th><th class="r">Min</th><th class="r">Placar</th><th class="r">Pressão 10'</th><th class="r">Chutes</th><th></th></tr></thead><tbody>${A.vivos.map((v) => `<tr><td class="num">${h(v.hora)}</td><td>${h(v.casa)} × ${h(v.fora)}<br><small class="note">${h(v.liga)}</small></td><td class="r num">${h(v.min)}</td><td class="r num">${h(v.placar)}</td><td class="r num">${v.st.pr.join('-')}</td><td class="r num">${v.st.ch.join('-')}</td><td>${v.sinais.map((k) => AVT[k][0]).join(' ')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Nenhum jogo da lista da DG rolando agora.</p>';
+  const J = A.juiz, lin = (nome, r) => r && (r.n || r.abertos) ? `<tr><td>${h(nome)}</td><td class="r num">${r.n}</td><td class="r num">${r.n ? pc(r.prometido) : '—'}</td><td class="r num"><b>${r.n ? pc(r.real) : '—'}</b></td><td class="r num">${r.abertos}</td></tr>` : '';
+  const tab = `<div class="tw"><table class="avj"><thead><tr><th>Sinal</th><th class="r">Conferidos</th><th class="r">Prometido</th><th class="r">Deu</th><th class="r">Aguardando</th></tr></thead><tbody>
+    ${lin('Todos', J.geral)}${lin('⚽ Gol', J.tipo.gol)}${lin('🏁 Vitória', J.tipo.vit)}${[3, 2, 1, 0].map((k) => lin('Apoio de antes ' + k + '/3', J.apoio[k])).join('')}${['1º tempo', '45–59', '60+'].map((k) => lin('Sinal no ' + k, J.minuto[k])).join('')}</tbody></table></div>`;
+  const meus = A.sinais.filter((s) => AVAP[s.k]); const fe = meus.filter((s) => s.ok != null), lucro = fe.reduce((a, s) => a + (s.ok ? (AVAP[s.k].odd - 1) * 100 : -100), 0);
+  const lista = A.sinais.slice().reverse().slice(0, 60).map((s) => `<tr><td class="num">${h(s.data.slice(8))}/${h(s.data.slice(5, 7))} ${h(s.hora)}</td><td>${AVT[s.tipo][0]} ${h(s.txt)}<br><small class="note">${h(s.jogo)} · ${h(s.min)}${s.min !== 'HT' ? "'" : ''} ${h(s.placar)} · apoio ${s.apoio}/3</small></td><td class="r num">${pc(s.p)}<br><small class="note">≥ ${f2(s.minima)}</small></td><td class="r num">${h(s.final || '')}</td><td>${avRes(s)}${AVAP[s.k] ? '<br><small class="note">apostei @ ' + f2(AVAP[s.k].odd) + '</small>' : ''}</td></tr>`).join('');
+  return topo + pulso + `<div class="box"><h3>⚡ Entradas acesas agora</h3>${agora}</div>
+  <div class="box" style="margin-top:12px"><h3>📺 Jogos da lista rolando agora</h3>${jogos}</div>
+  <div class="box" style="margin-top:12px"><h3>⚖️ Juiz do ao vivo</h3><p class="note" style="margin:6px 0 10px">Cada sinal conferido pelo placar final. <b>Prometido</b> é a chance que a conta deu; <b>Deu</b> é o que aconteceu. Se “Deu” ficar acima do prometido com muitos sinais, a leitura ao vivo acrescenta algo. Se o apoio 3/3 acertar mais que o 0/3, o cruzamento com o que já sabíamos funciona. Decidir com uns 300 sinais.</p>${tab}
+  ${meus.length ? `<p class="note" style="margin-top:10px">Suas entradas: <b>${meus.length}</b> · conferidas ${fe.length} · ${fe.filter((s) => s.ok).length} green · resultado <b style="color:var(--${lucro >= 0 ? 'good' : 'bad'})">R$ ${mil(Math.round(lucro))}</b> (R$ 100 cada)</p>` : ''}
+  ${lista ? `<div class="tw" style="margin-top:10px"><table class="avj"><thead><tr><th>Quando</th><th>Sinal</th><th class="r">Chance</th><th class="r">Final</th><th>Juiz</th></tr></thead><tbody>${lista}</tbody></table></div>` : ''}</div>
+  <p class="note">Regras em teste: GOL entre ${A.regras.gol[0]}' e ${A.regras.gol[1]}' com pressão 10' de ${A.regras.pressao}+, ExG 10' somado ${f1(A.regras.xg10)}+, ${A.regras.chutes}+ chutes a mais e placar ainda devendo. VITÓRIA entre ${A.regras.vit[0]}' e ${A.regras.vit[1]}', favorito de antes (odd ${f2(A.regras.odd[0])} a ${f2(A.regras.odd[1])}) empatando ou perdendo por 1 e mandando no jogo. A chance vem da força de antes do jogo e do tempo que falta; a pressão só acende o sinal. Odd mínima = 5% acima da justa.</p>`;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-avap],[data-avdel]'); if (!b) return;
+  if (b.dataset.avap) { const k = b.dataset.avap, inp = document.getElementById('avo-' + k.replace(/[^a-z0-9]/gi, '')), odd = parseFloat(String(inp && inp.value || '').replace(',', '.')); if (!(odd >= 1.01)) { if (inp) inp.style.outline = '2px solid #f87171'; return; } AVAP[k] = { odd, em: new Date().toISOString() }; }
+  else delete AVAP[b.dataset.avdel];
+  lsSet('ea.avap', JSON.stringify(AVAP)); render(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-tab="vivo"]'); if (b && AOV && Date.now() - AVLIDO > 30000) avCarregar(); });
 function render() {
   if (ERRO) { $('#view').innerHTML = `<div class="box"><p class="note">Não consegui ler os dados: ${h(ERRO)}</p></div>`; return; }
   if (!D) return;
   const wide = matchMedia('(min-width:1080px)').matches; let tab = S.tab; if (wide && tab === 'bilhete') tab = 'top';
-  const V = { top: vTop, jogos: vJogos, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), dup: vDuplas, juiz: vJuiz, mais: vMais }; MOTC = null;
+  const V = { vivo: vVivo, top: vTop, jogos: vJogos, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), dup: vDuplas, juiz: vJuiz, mais: vMais }; MOTC = null;
   $('#view').innerHTML = (parado() ? `<div class="demo" role="alert"><b>⏸️ Robô parado.</b> Os dados são de ${h(D.geradoEm || '')} e deveriam se renovar a cada 30 minutos. <b>Não use para apostar</b> até voltar.</div>`
     : D.publico && VIVO ? `<div class="demo" role="note"><b>🔄 Atualiza sozinho a cada 30 minutos</b> (última vez: ${h(D.geradoEm || '')}). Nada aqui garante lucro.</div>`
     : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)() + `<p class="aviso" role="note"><b>+18 · Jogue com responsabilidade.</b> Apostar envolve risco de perda e nada aqui garante lucro: são probabilidades calculadas com jogos passados. Só aposte o que pode perder. Precisa de ajuda? Ligue 188 (CVV, 24 h).</p>`;
