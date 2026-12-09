@@ -725,7 +725,7 @@ function propRow(o, i) {
     <div class="fala"><span>${h(mo.nota ? mo.nota[1] : fala(x, m))}</span></div>
     <div class="chips">${preco}${tags}${np || ct ? `<span class="chip">${np ? '👍 ' + np : ''}${np && ct ? ' · ' : ''}${ct ? '👎 ' + ct : ''} · ver motivos</span>` : ''}</div>
   </button>
-  <div class="right">${ring(m.p)}<button class="chip" data-mpabrir="p|${h(x.id)}|${m.id}" style="font-size:11px;padding:3px 8px">${S.minhas.some((a) => a.legs.length === 1 && a.legs[0].jogo === x.casa + ' x ' + x.fora && a.legs[0].m === m.id) ? '✅ anotada' : 'Apostei'}</button>
+  <div class="right">${ring(m.p)}${S.minhas.some((a) => a.legs.length === 1 && a.legs[0].jogo === x.casa + ' x ' + x.fora && a.legs[0].m === m.id) ? `<span title="Já está em Minhas apostas" style="font:700 11px/1.2 var(--display);color:#fff;background:#15803d;border-radius:999px;padding:4px 9px;white-space:nowrap">✅ Salva</span>` : `<button data-mpabrir="p|${h(x.id)}|${m.id}" title="Já apostou? Salve para acompanhar o resultado" style="font:700 11px/1.2 var(--display);color:inherit;background:transparent;border:1.5px solid currentColor;border-radius:999px;padding:4px 9px;cursor:pointer;white-space:nowrap">💾 Salvar aposta</button>`}
   <button class="add" data-add="${h(x.id)}" data-m="${m.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar do bilhete' : 'Pôr no bilhete'}">${ic(on ? 'ok' : 'mais')}</button></div>${S.mForm === 'p|' + x.id + '|' + m.id ? formApostei(S.mForm, m.odd || refO(m), m.casaAposta) : ''}${cs ? apostaDupla(x, m, lk, !!(m.link || lkJ)) : ''}${lk && !cs ? (m.link ? `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir no jogo ↗<small>${h(m.casaAposta)} · ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>` : `<a class="ircasa" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir a ${h(m.casaAposta)} ↗<small>procure ${h(x.casa)} × ${h(x.fora)} · confira se a odd ainda é ${f2(m.odd)}</small></a>`) : ''}</div>`;
 }
 /* SIMPLES x DUPLA (08/12, pedido do Adriano): dois botões lado a lado. Simples = a casa que paga mais por esta aposta sozinha.
@@ -805,7 +805,7 @@ function veredito() {
 function vSlip(sufixo) {
   const n = slipLegs().length;
   return `<div class="slip"><h2>Bilhete</h2><div class="sub">${n ? (n === 1 ? 'Aposta simples' : n === 2 ? 'Dupla' : n === 3 ? 'Tripla' : 'Múltipla de ' + n) : 'Monte o seu bilhete'}</div>
-  ${vMontador()}${n ? (S.mForm === 'bilhete' ? formApostei('bilhete', MONT.odd, MONT.casa) : `<button class="go" data-mpabrir="bilhete" style="margin-top:10px;width:100%">✅ Apostei neste bilhete</button>`) + '<button class="clear" data-limpar="1">Limpar bilhete</button>' : ''}${vMinhas()}</div>`;
+  ${avisoSalvo()}${vMontador()}${n ? (S.mForm === 'bilhete' ? `<div style="margin-top:12px;padding:12px;border-radius:12px;border:2px solid #15803d;color:var(--paperink)"><b>Confira e salve a aposta que você fez</b>${formApostei('bilhete', MONT.odd, MONT.casa)}</div>` : `<button data-mpabrir="bilhete" style="${BTN_SALVAR};margin-top:12px">💾 Salvar aposta feita<small style="display:block;font:400 12px/1.3 var(--body,inherit);opacity:.9;margin-top:3px">Já apostou este bilhete na casa? Salve aqui para acompanhar o green ou red em Minhas apostas.</small></button>`) + '<button class="clear" data-limpar="1">Limpar bilhete</button>' : ''}${vMinhas()}</div>`;
 }
 function pronta(tipo) {
   const out = []; let odd = 1; const poe = (o) => { if (!o || out.some((l) => l.id === o.x.id)) return false; out.push({ id: o.x.id, m: o.m.id }); odd *= 1 / o.m.p; return true; };
@@ -924,8 +924,11 @@ function minhasTodas() {
     let odd = a.odd; es.forEach((x, i) => { if (x.e === 'dv' && a.legs[i].o) odd = odd / a.legs[i].o; });
     const lucro = r === 'g' ? a.valor * (odd - 1) : r === 'r' ? -a.valor : 0; return { ...a, es, r, lucro }; }).sort((x, y) => String(y.em).localeCompare(String(x.em)));
 }
+const BTN_SALVAR = 'display:block;width:100%;text-align:center;background:#15803d;color:#fff;border:0;border-radius:14px;padding:14px 12px;font:800 16px/1.2 var(--display);cursor:pointer;box-shadow:0 3px 0 #0f5a2b';
+// retorno de "salvo": aparece por alguns segundos em cima do bilhete
+const avisoSalvo = () => (S.mSalvo && Date.now() - S.mSalvo < 6000 ? `<div role="status" style="margin:8px 0;padding:10px 12px;border-radius:12px;background:#15803d;color:#fff;font:700 14px/1.3 var(--display)">✅ Aposta salva em Minhas apostas. O green ou red aparece sozinho quando o jogo acabar.</div>` : '');
 function formApostei(k, odd, casa, valor) {
-  return `<div class="apf" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;padding-top:6px;grid-column:1/-1"><label style="font-size:12px">Odd que peguei<br><input id="mp-odd" inputmode="decimal" value="${odd ? f2(odd) : ''}" style="width:80px"></label><label style="font-size:12px">Casa<br><input id="mp-casa" value="${h(casa || '')}" style="width:120px"></label><label style="font-size:12px">Valor R$<br><input id="mp-val" inputmode="decimal" value="${valor || 100}" style="width:70px"></label><button data-mpsave="${h(k)}" style="color:#fff;background:#15803d;border:0;border-radius:10px;padding:8px 14px;font:700 13px/1 var(--display);cursor:pointer">Salvar</button><button data-mpcancel="1" style="color:inherit;background:transparent;border:1.5px solid currentColor;border-radius:10px;padding:7px 12px;font:700 13px/1 var(--display);cursor:pointer">Cancelar</button></div>`;
+  return `<div class="apf" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;padding-top:6px;grid-column:1/-1"><label style="font-size:12px">Odd que peguei<br><input id="mp-odd" inputmode="decimal" value="${odd ? f2(odd) : ''}" style="width:80px"></label><label style="font-size:12px">Casa<br><input id="mp-casa" value="${h(casa || '')}" style="width:120px"></label><label style="font-size:12px">Valor R$<br><input id="mp-val" inputmode="decimal" value="${valor || 100}" style="width:70px"></label><button data-mpsave="${h(k)}" style="color:#fff;background:#15803d;border:0;border-radius:10px;padding:9px 16px;font:800 14px/1 var(--display);cursor:pointer">💾 Salvar aposta</button><button data-mpcancel="1" style="color:inherit;background:transparent;border:1.5px solid currentColor;border-radius:10px;padding:7px 12px;font:700 13px/1 var(--display);cursor:pointer">Cancelar</button></div>`;
 }
 // cada aposta num cartão separado: tipo e situação em destaque, odd e valor bem visíveis, cada perna numa linha com a aposta escrita por extenso
 function vMinhas() {
@@ -947,7 +950,7 @@ function vMinhas() {
   const copia = `<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button style="${btn}" data-mpexp="1">⬇️ Baixar cópia</button><label style="${btn}">⬆️ Restaurar cópia<input type="file" accept=".json,application/json" data-mpimp="1" style="display:none"></label></div>`;
   return `<div style="margin-top:18px;padding-top:14px;border-top:2px solid var(--paperink);${ink}"><h3 style="margin:0">📒 Minhas apostas <span style="font-weight:400;font-size:13px">· ${L.length} · ${g} ✅ ${rr} ❌ ${ab} ⏳</span></h3>
   ${fech.length ? `<div class="tot" style="margin-top:8px"><div><b>${(lu >= 0 ? '+' : '−') + 'R$ ' + mil(Math.round(Math.abs(lu)))}</b><span>saldo de ${fech.length} fechada(s)</span></div><div><b>${ap ? (lu >= 0 ? '+' : '−') + Math.round(Math.abs(lu) / ap * 100) + '%' : '—'}</b><span>ROI sobre R$ ${mil(Math.round(ap))}</span></div><div><b>${Math.round(g / fech.length * 100)}%</b><span>acerto (${g} de ${fech.length})</span></div></div>` : ''}
-  ${L.length ? L.map(cartao).join('') : '<p class="sub">Toque em "Apostei" numa proposta ou no bilhete e ela aparece aqui, com green ou red quando o jogo acabar.</p>'}
+  ${L.length ? L.map(cartao).join('') : '<p class="sub">Toque em "💾 Salvar aposta" numa proposta ou no bilhete e ela aparece aqui, com green ou red quando o jogo acabar.</p>'}
   <p class="sub" style="margin-top:6px">Fica salvo neste aparelho. O resultado aparece sozinho quando o Juiz confere o placar. Baixe uma cópia de vez em quando para não perder se trocar de aparelho ou limpar o navegador.</p>${copia}</div>`;
 }
 function loucura(c) {
@@ -1826,7 +1829,7 @@ document.addEventListener('click', (e) => {
     else { let legs = [];
       if (d.mpsave === 'bilhete') legs = slipLegs().map((o, i) => pernaDe(o.x, o.m, MONT.pernas[i]));
       else { const q = d.mpsave.split('|'), x = jogo(q[1]), m = x && merc(x, q[2]); if (x && m) legs = [pernaDe(x, m, odd)]; }
-      if (legs.length) { S.minhas.push({ id: 'm' + Date.now(), em: new Date().toISOString(), casa, odd, valor: val, legs }); lsSet('ea.minhas', JSON.stringify(S.minhas)); S.jacc.minhas = true; } }
+      if (legs.length) { S.minhas.push({ id: 'm' + Date.now(), em: new Date().toISOString(), casa, odd, valor: val, legs }); lsSet('ea.minhas', JSON.stringify(S.minhas)); S.jacc.minhas = true; S.mSalvo = Date.now(); setTimeout(render, 6100); } }
     S.mForm = null; }
   else if (d.hist) S.histDia = d.hist;
   else if (d.jdia || d.jcat) { if (b.closest('.cof')) S.jdup = true; if (d.jdia) S.jdia = d.jdia; if (d.jcat) S.jcat = d.jcat; S.jmax = 40; S.jfil = 'todas'; }
