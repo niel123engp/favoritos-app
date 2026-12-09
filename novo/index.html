@@ -434,7 +434,7 @@ details.maq>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:4px 
 .grw{display:grid;grid-template-columns:46px 1fr 18px;gap:8px;align-items:start;width:100%;text-align:left;padding:7px 10px;border-top:1px solid var(--line);background:none;color:var(--fg);font:inherit;cursor:pointer}.grw:hover{background:var(--bg2)}.grw.ini{opacity:.6}.grw.top{box-shadow:inset 3px 0 0 var(--amber)}
 .grh{display:grid;gap:2px;font-size:12px;color:var(--muted);padding-top:2px}.grh time{font-weight:700;color:var(--fg)}.grh em{font-style:normal;color:var(--bad);font-weight:700}
 .grt{display:grid;gap:3px;min-width:0}.grt>span{display:flex;align-items:center;gap:7px;min-width:0;font-size:14px}.grt>span b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grt>span svg{width:18px;height:18px;flex:none}.grt i{font-style:normal;font-weight:700}
-.grd{font-size:12px;color:var(--muted);line-height:1.35;margin-top:1px}.grd.a{color:var(--amber)}.grs{font-size:13px;text-align:center;padding-top:2px}
+.gpap{flex:none;font-size:14px;line-height:1}.glegenda{font-size:12px;margin:0 0 8px}.grt>span b{flex:0 1 auto}.grt>span i{margin-left:auto}.grd{font-size:12px;color:var(--muted);line-height:1.35;margin-top:1px}.grd.a{color:var(--amber)}.grs{font-size:13px;text-align:center;padding-top:2px}
 .ggrp{border:1px solid var(--line2);border-radius:14px;overflow:hidden;margin-bottom:10px;background:var(--surface)}.ggrp>header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2)}.ggrp>header b{font-size:13px}.ggrp>header .note{margin-left:auto;font-size:12px}
 .glogo{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:6px;background:#fff;font-size:14px;overflow:hidden}.glogo img{width:18px;height:18px;object-fit:contain}
 .ghead h1{font:700 18px/1.25 var(--display);margin:2px 0 8px}.gbar{display:flex;gap:8px;flex-wrap:wrap}.gbar .lens2{margin:0;flex:none}.gbar .lens2 button{padding:7px 12px;font-size:13px}.ghead+.gbar+.gbusca{margin:8px 0 10px;padding:9px 12px}
@@ -1637,12 +1637,23 @@ function gDica(x, top) {   // uma linha curta: o que olhar neste jogo
   if (g.mediaGols >= 3.2) o.push(`⚽ ${f1(g.mediaGols)} gols/jogo`); else if (g.mediaGols != null && g.mediaGols <= 2) o.push(`😴 ${f1(g.mediaGols)} gols/jogo`);
   return [top ? 'a' : '', o.slice(0, 3).join(' · ')];
 }
+function papelTimes(x) {   // 👑 favorito claro (preço ≥ 55%) · 💪 leve vantagem (8+ pontos à frente) · 🦓 zebra de verdade (azarão ≤ 25% e sinal de surpresa)
+  const g = x.g, o = { casa: '', fora: '' }; if (!g) return o;
+  const r = pvr(x), pf = r.fav.preco != null ? r.fav.preco : r.fav.real, pz = r.zeb.preco != null ? r.zeb.preco : r.zeb.real; if (pf == null || pz == null) return o;
+  const kF = g.casaFav ? 'casa' : 'fora', kZ = g.casaFav ? 'fora' : 'casa';
+  if (pf >= .55) o[kF] = ['👑', 'Favorito claro'];
+  else if (pf - pz >= .08) o[kF] = ['💪', 'Leve vantagem'];
+  const surpresa = (g.sinais && g.sinais.zebAlta) || (r.zeb.preco != null && r.zeb.real - r.zeb.preco >= .04) || (g.queda != null && g.queda >= 4);
+  if (pf >= .55 && pz <= .25 && surpresa) o[kZ] = ['🦓', 'Zebra à espreita'];
+  return o;
+}
+const papelIc = (q) => (q ? `<span class="gpap" title="${h(q[1])}" aria-label="${h(q[1])}">${q[0]}</span>` : '');
 function gRow(x, top) {
-  const ini = x.comecou || x.res, pl = gPlacar(x), dk = gDica(x, top);
+  const ini = x.comecou || x.res, pl = gPlacar(x), dk = gDica(x, top), pp = papelTimes(x);
   const st = x.res ? 'Fim' : x.comecou ? '<em>Ao vivo</em>' : '';
   return `<button class="grw${ini ? ' ini' : ''}${top ? ' top' : ''}" data-gabrir="${h(x.id)}" aria-label="Abrir ${h(x.casa)} contra ${h(x.fora)}">
   <span class="grh"><time class="num">${h(x.hora)}</time>${st ? `<small>${st}</small>` : ''}</span>
-  <span class="grt"><span>${crest(x.casa)}<b>${h(x.casa)}</b>${pl ? `<i class="num">${pl[0]}</i>` : ''}</span><span>${crest(x.fora)}<b>${h(x.fora)}</b>${pl ? `<i class="num">${pl[1]}</i>` : ''}</span>${dk[1] ? `<small class="grd ${dk[0]}">${h(dk[1])}</small>` : ''}</span>
+  <span class="grt"><span>${crest(x.casa)}<b>${h(x.casa)}</b>${papelIc(pp.casa)}${pl ? `<i class="num">${pl[0]}</i>` : ''}</span><span>${crest(x.fora)}<b>${h(x.fora)}</b>${papelIc(pp.fora)}${pl ? `<i class="num">${pl[1]}</i>` : ''}</span>${dk[1] ? `<small class="grd ${dk[0]}">${h(dk[1])}</small>` : ''}</span>
   <span class="grs">${top ? '⭐' : ''}</span></button>`;
 }
 function gGrupos(L, top) {
@@ -1662,8 +1673,9 @@ function vJogos() {
   <div class="gbar"><div class="lens2" role="group" aria-label="Dia"><button data-gdia="hoje" aria-pressed="${dia === 'hoje'}">${h(dataDia('hoje'))}</button><button data-gdia="proximo" aria-pressed="${dia === 'proximo'}">${h(dataDia('amanha'))}</button></div>
   <div class="lens2" role="group" aria-label="Quais jogos"><button data-gfil="todos" aria-pressed="${fil === 'todos'}">Todos</button><button data-gfil="top" aria-pressed="${fil === 'top'}">⭐ Destaques</button></div></div>
   <input class="gbusca" data-gbusca="1" type="search" placeholder="Buscar time ou campeonato" value="${h(S.gbusca || '')}" aria-label="Buscar jogo">
+  <p class="note glegenda">👑 favorito claro · 💪 leve vantagem · 🦓 zebra à espreita · sem desenho = jogo equilibrado</p>
   <div id="glist">${gGrupos(L, top)}</div>
-  <p class="note" style="margin-top:12px">Toque no jogo para abrir a ficha completa. ⭐ = jogos com mais coisa em jogo (campeonato forte, tabela, disputa, notícia ou preço fora do normal). 🎯 = a aposta mais provável do jogo e a chance dela. Só organiza a tela: não muda nenhuma proposta. Dados de ${h(D.geradoEm || '')}.</p>`;
+  <p class="note" style="margin-top:12px">Toque no jogo para abrir a ficha completa. ⭐ = jogos com mais coisa em jogo (campeonato forte, tabela, disputa, notícia ou preço fora do normal). 🎯 = a aposta mais provável do jogo e a chance dela. 👑 = o preço dá 55% ou mais a esse time. 💪 = ele está 8 pontos ou mais à frente do adversário, mas abaixo de 55%. 🦓 = azarão com 25% ou menos, contra um favorito claro, que tem sinal de surpresa: vem em fase melhor, vence mais nos jogos parecidos do que o preço diz, ou a odd do favorito subiu. Só organiza a tela: não muda nenhuma proposta. Dados de ${h(D.geradoEm || '')}.</p>`;
 }
 const gLista = (L, top, fil) => (L.length ? L.map((x) => cardJogo(x, !!top[x.id])).join('') : `<div class="box"><p class="note">Nenhum jogo ${fil === 'top' ? 'entre os principais ' : ''}com esse filtro. ${fil === 'top' ? 'Toque em "Todos" para ver a lista completa.' : ''}</p></div>`);
 function ladoDossie(x, k) {
