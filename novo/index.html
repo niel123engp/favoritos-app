@@ -436,7 +436,7 @@ details.maq>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:4px 
 .grt{display:grid;gap:3px;min-width:0}.grt>span{display:flex;align-items:center;gap:7px;min-width:0;font-size:14px}.grt>span b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grt>span svg{width:18px;height:18px;flex:none}.grt i{font-style:normal;font-weight:700}
 .gpap{flex:none;font-size:14px;line-height:1}.glegenda{font-size:12px;margin:0 0 8px}.grt>span b{flex:0 1 auto}.grt>span i{margin-left:auto}.grd{font-size:12px;color:var(--muted);line-height:1.35;margin-top:1px}.grd.a{color:var(--amber)}.grs{font-size:13px;text-align:center;padding-top:2px}
 .ggrp{border:1px solid var(--line2);border-radius:14px;overflow:hidden;margin-bottom:10px;background:var(--surface)}.ggrp>header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2)}.ggrp>header b{font-size:13px}.ggrp>header .note{margin-left:auto;font-size:12px}
-.glogo{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:6px;background:#fff;font-size:14px;overflow:hidden}.glogo img{width:18px;height:18px;object-fit:contain}
+.glogo{width:26px;height:26px;flex:none;display:grid;place-items:center}.glogo img{width:18px;height:18px;object-fit:contain}
 .ghead h1{font:700 18px/1.25 var(--display);margin:2px 0 8px}.gbar{display:flex;gap:8px;flex-wrap:wrap}.gbar .lens2{margin:0;flex:none}.gbar .lens2 button{padding:7px 12px;font-size:13px}.ghead+.gbar+.gbusca{margin:8px 0 10px;padding:9px 12px}
 .gbusca{width:100%;margin:6px 0 12px;padding:11px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--bg2);color:var(--fg);font:inherit}
 .pvr{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
@@ -1619,10 +1619,33 @@ function cardJogo(x, top) {
   <div class="chips">${mo.chips}${rp ? '<span class="chip a">📰 tem notícia</span>' : ''}${at ? `<span class="chip b">⚠️ ${at} ponto(s) de atenção</span>` : ''}${x.entrada ? `<span class="chip g">${x.entrada.tipo === 'firme' ? '✅ favorito firme' : '🛡️ com proteção'}</span>` : ''}</div></article>`;
 }
 /* ---------- LISTA COMPACTA (estilo SofaScore): campeonato primeiro, horário dentro; toque abre a ficha do jogo ---------- */
-const LOGO_ID = { 'liga mx': 22, 'a-league': 1308, 'rússia': 106, 'süper lig': 18, '2. bundesliga': 97, 'allsvenskan': 16, 'allsvenskan (playoff)': 16, 'championship': 24, 'premier league': 23, 'league one': 25, 'league two': 26, 'laliga 2': 107, 'laliga': 15, 'ligue 2': 96, 'serie a': 12, 'serie b': 99, 'bundesliga': 10, 'premiership': 45, 'primera división chile': 86, 'pro league': 6, 'eredivisie': 11, 'eerste divisie': 105, 'bund. áustria': 5, 'ligue 1': 9, 'super league': 98, 'liga profesional (argentina)': 1, 'argentina': 1, 'mls': 19, 'brasileirão': 85, 'liga 1 (peru)': 1813, 'copa sul-americana': 1208, 'primera a (colômbia)': 1543, 'colômbia': 1543, 'liga de expansión mx': 2306, 'brasileirão série b': 2299, 'brasil série b': 2299, 'paraguai': 1892, 'uruguai': 1592, 'champions league': 2, 'saudi pro league': 2488, 'conference league': 20296, 'europa league': 2310, 'copa da frança': 182, 'liga portugal': 14, 'libertadores': 58, 'copa do rei': 80, 'copa da holanda': 2196, 'copa da alemanha': 2061, 'copa da itália': 2192, 'fa cup': 40, 'copa da liga inglesa': 41, 'league cup': 41 };
-const LOGO_EMO = { 'eliteserien': '🇳🇴', 'eliteserien (playoff)': '🇳🇴', 'superliga': '🇩🇰', 'championship (escócia)': '🏴', 'copa da escócia': '🏴', 'amistosos': '🤝', 'república tcheca': '🇨🇿', 'tchéquia': '🇨🇿' };
-const ligaLogo = (l) => { const k = String(l || '').toLowerCase().trim(), id = LOGO_ID[k];
-  return id ? `<span class="glogo"><img src="https://a.espncdn.com/i/leaguelogos/soccer/500/${id}.png" alt="" loading="lazy" onerror="this.parentNode.textContent='⚽'"></span>` : `<span class="glogo">${LOGO_EMO[k] || '⚽'}</span>`; };
+/* Escudo próprio de cada campeonato (desenho do app, não é a logo oficial): cores do país + um mascote que lembra a liga + divisão */
+const LIGA_ART = {
+  'champions league': [['#0b1e5b', '#1e3a8a'], '🏆', '★'], 'europa league': [['#f97316', '#c2410c'], '🏆', ''], 'conference league': [['#16a34a', '#14532d'], '🏆', ''],
+  'premier league': [['#3d195b', '#e90052'], '🦁', ''], 'championship': [['#1e3a8a', '#dc2626'], '🦁', '2'], 'league one': [['#1e3a8a', '#dc2626'], '🦁', '3'], 'league two': [['#1e3a8a', '#dc2626'], '🦁', '4'],
+  'fa cup': [['#ffffff', '#dc2626'], '🫖', ''], 'copa da liga inglesa': [['#ffffff', '#1e3a8a'], '🫖', ''], 'league cup': [['#ffffff', '#1e3a8a'], '🫖', ''],
+  'laliga': [['#c60b1e', '#ffc400'], '🐂', ''], 'laliga 2': [['#c60b1e', '#ffc400'], '🐂', '2'], 'copa do rei': [['#c60b1e', '#ffc400'], '👑', ''],
+  'serie a': [['#009246', '#ce2b37'], '🍕', ''], 'serie b': [['#009246', '#ce2b37'], '🍕', '2'], 'copa da itália': [['#009246', '#ce2b37'], '🍝', ''],
+  'bundesliga': [['#111111', '#dd0000'], '🥨', ''], '2. bundesliga': [['#111111', '#dd0000'], '🥨', '2'], 'copa da alemanha': [['#111111', '#ffce00'], '🍺', ''],
+  'ligue 1': [['#002395', '#ed2939'], '🐓', ''], 'ligue 2': [['#002395', '#ed2939'], '🐓', '2'], 'copa da frança': [['#002395', '#ed2939'], '🥖', ''],
+  'eredivisie': [['#ff6b00', '#21468b'], '🌷', ''], 'eerste divisie': [['#ff6b00', '#21468b'], '🌷', '2'], 'copa da holanda': [['#ff6b00', '#21468b'], '🧀', ''],
+  'liga portugal': [['#006600', '#ff0000'], '🐓', ''], 'pro league': [['#111111', '#fdda24'], '🍟', ''], 'süper lig': [['#e30a17', '#ffffff'], '🧿', ''],
+  'super league': [['#0d5eaf', '#ffffff'], '🏛️', ''], 'bund. áustria': [['#ed2939', '#ffffff'], '🏔️', ''], 'rússia': [['#0039a6', '#d52b1e'], '🪆', ''],
+  'premiership': [['#0065bf', '#ffffff'], '🐑', ''], 'championship (escócia)': [['#0065bf', '#ffffff'], '🐑', '2'], 'copa da escócia': [['#0065bf', '#ffffff'], '🎻', ''],
+  'eliteserien': [['#ba0c2f', '#00205b'], '⛵', ''], 'eliteserien (playoff)': [['#ba0c2f', '#00205b'], '⛵', ''], 'superliga': [['#c8102e', '#ffffff'], '🧱', ''],
+  'allsvenskan': [['#006aa7', '#fecc00'], '🫎', ''], 'allsvenskan (playoff)': [['#006aa7', '#fecc00'], '🫎', ''],
+  'república tcheca': [['#11457e', '#d7141a'], '🍺', ''], 'tchéquia': [['#11457e', '#d7141a'], '🍺', ''],
+  'brasileirão': [['#009c3b', '#ffdf00'], '🦜', ''], 'brasileirão série b': [['#009c3b', '#ffdf00'], '🦜', 'B'], 'brasil série b': [['#009c3b', '#ffdf00'], '🦜', 'B'],
+  'libertadores': [['#111111', '#d4a017'], '🔥', ''], 'copa sul-americana': [['#1e3a8a', '#16a34a'], '🌎', ''],
+  'argentina': [['#75aadb', '#ffffff'], '🧉', ''], 'liga profesional (argentina)': [['#75aadb', '#ffffff'], '🧉', ''], 'uruguai': [['#0038a8', '#ffffff'], '☀️', ''], 'paraguai': [['#d52b1e', '#0038a8'], '🧉', ''],
+  'primera división chile': [['#d52b1e', '#0039a6'], '🌶️', ''], 'primera a (colômbia)': [['#fcd116', '#003893'], '☕', ''], 'colômbia': [['#fcd116', '#003893'], '☕', ''], 'liga 1 (peru)': [['#d91023', '#ffffff'], '🦙', ''],
+  'liga mx': [['#006847', '#ce1126'], '🌮', ''], 'liga de expansión mx': [['#006847', '#ce1126'], '🌮', '2'], 'mls': [['#0a3161', '#b31942'], '🦅', ''],
+  'saudi pro league': [['#006c35', '#ffffff'], '🐪', ''], 'a-league': [['#00843d', '#ffcd00'], '🦘', ''], 'amistosos': [['#64748b', '#94a3b8'], '🤝', '']
+};
+const ligaLogo = (l) => { const k = String(l || '').toLowerCase().trim(), a = LIGA_ART[k] || [['#475569', '#64748b'], '⚽', ''], id = 'lg' + hue(k);
+  return `<span class="glogo" title="${h(l)}"><svg viewBox="0 0 40 40" width="26" height="26" aria-hidden="true"><defs><clipPath id="${id}"><path d="M20 2 36 8v12c0 9-7 15-16 18C11 35 4 29 4 20V8z"/></clipPath></defs>
+  <g clip-path="url(#${id})"><rect width="40" height="40" fill="${a[0][0]}"/><path d="M40 0v40H22z" fill="${a[0][1]}"/></g><path d="M20 2 36 8v12c0 9-7 15-16 18C11 35 4 29 4 20V8z" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>
+  <text x="20" y="25" text-anchor="middle" font-size="17">${a[1]}</text>${a[2] ? `<circle cx="32" cy="31" r="7" fill="#fff" stroke="#111" stroke-width="1"/><text x="32" y="34.5" text-anchor="middle" font-size="9" font-weight="800" fill="#111">${a[2]}</text>` : ''}</svg></span>`; };
 const gPlacar = (x) => { const m = String(x.placar || '').match(/(\d+)\D+(\d+)/); return m ? [m[1], m[2]] : null; };
 function gDica(x, top) {   // uma linha curta: o que olhar neste jogo
   const g = x.g; if (!g) return ['', (x.pb != null && x.favorito ? `📡 PackBall ${Math.round(x.pb)}% em ${x.favorito} · ` : '') + 'ficha dos times pronta; proposta espera a odd do empate'];
