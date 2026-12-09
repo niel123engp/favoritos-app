@@ -430,6 +430,13 @@ details.maq>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:4px 
 .jg{display:grid;gap:4px;margin-bottom:10px;padding:12px 14px}.jg.ini{opacity:.65}.jgh{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}.jgh time{font-weight:700;color:var(--amber)}
 .jgb{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:4px 0}.jgt{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font:700 17px/1.2 var(--display)}.jgt i{font-style:normal;color:var(--muted)}.jgb .ic{flex:none;color:var(--muted)}
 .pvm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:4px}.pvm b{color:var(--fg)}
+.grow{display:grid;grid-template-columns:46px 1fr 18px;gap:8px;align-items:start;width:100%;text-align:left;padding:7px 10px;border-top:1px solid var(--line);background:none;color:var(--fg);font:inherit;cursor:pointer}.grow:hover{background:var(--bg2)}.grow.ini{opacity:.6}.grow.top{box-shadow:inset 3px 0 0 var(--amber)}
+.grh{display:grid;gap:2px;font-size:12px;color:var(--muted);padding-top:2px}.grh time{font-weight:700;color:var(--fg)}.grh em{font-style:normal;color:var(--bad);font-weight:700}
+.grt{display:grid;gap:3px;min-width:0}.grt>span{display:flex;align-items:center;gap:7px;min-width:0;font-size:14px}.grt>span b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grt>span svg{width:18px;height:18px;flex:none}.grt i{font-style:normal;font-weight:700}
+.grd{font-size:12px;color:var(--muted);line-height:1.35;margin-top:1px}.grd.a{color:var(--amber)}.grs{font-size:13px;text-align:center;padding-top:2px}
+.ggrp{border:1px solid var(--line2);border-radius:14px;overflow:hidden;margin-bottom:10px;background:var(--surface)}.ggrp>header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2)}.ggrp>header b{font-size:13px}.ggrp>header .note{margin-left:auto;font-size:12px}
+.glogo{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:6px;background:#fff;font-size:14px;overflow:hidden}.glogo img{width:18px;height:18px;object-fit:contain}
+.ghead h1{font:700 18px/1.25 var(--display);margin:2px 0 8px}.gbar{display:flex;gap:8px;flex-wrap:wrap}.gbar .lens2{margin:0;flex:none}.gbar .lens2 button{padding:7px 12px;font-size:13px}.ghead+.gbar+.gbusca{margin:8px 0 10px;padding:9px 12px}
 .gbusca{width:100%;margin:6px 0 12px;padding:11px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--bg2);color:var(--fg);font:inherit}
 .pvr{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .dvs{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px 10px;align-items:center}.dvs .num{font-weight:700;font-size:15px}.dvs .num:last-child{text-align:right}.dvs>span.num:nth-child(3n){text-align:right}
@@ -614,7 +621,7 @@ const cada = (p) => { if (p >= .5) return 'mais da metade das vezes'; const n = 
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
 let D = null, ERRO = null, IDX = {};
-const S = { gdia: 'hoje', gfil: lsGet('ea.gfil') === 'todos' ? 'todos' : 'top', gj: null, gbusca: '', liga: lsGet('ea.liga') || 'I1', lver: 'tabela', time: null, tab: lsGet('ea.tab') || 'top', dia: null, lente: ['seg', 'risco', 'doido', 'preco'].includes(lsGet('ea.lente')) ? lsGet('ea.lente') : 'seg', max: 20, slip: [], ficha: null, fm: null, oddCasa: '', histDia: null, gq: lsGet('ea.gq') || '5', godd: lsGet('ea.godd') || '1,60', gpm: lsGet('ea.gpm') || '70', gen: null, ord: lsGet('ea.ord') === 'rank' ? 'rank' : 'hora', mais: ['prova', 'escola', 'fluxo'].includes(lsGet('ea.mais')) ? lsGet('ea.mais') : 'prova', jacc: {}, jq: '' };
+const S = { gdia: 'hoje', gfil: lsGet('ea.gfil2') === 'top' ? 'top' : 'todos', gj: null, gbusca: '', liga: lsGet('ea.liga') || 'I1', lver: 'tabela', time: null, tab: 'jogos', dia: null, lente: ['seg', 'risco', 'doido', 'preco'].includes(lsGet('ea.lente')) ? lsGet('ea.lente') : 'seg', max: 20, slip: [], ficha: null, fm: null, oddCasa: '', histDia: null, gq: lsGet('ea.gq') || '5', godd: lsGet('ea.godd') || '1,60', gpm: lsGet('ea.gpm') || '70', gen: null, ord: lsGet('ea.ord') === 'rank' ? 'rank' : 'hora', mais: ['prova', 'escola', 'fluxo'].includes(lsGet('ea.mais')) ? lsGet('ea.mais') : 'prova', jacc: {}, jq: '' };
 if (['prova', 'escola', 'fluxo'].includes(S.tab)) { S.mais = S.tab; S.tab = 'mais'; }
 try { const s = JSON.parse(lsGet('ea.slip') || '[]'); if (Array.isArray(s)) S.slip = s; } catch (e) {}
 S.minhas = []; try { const a = JSON.parse(lsGet('ea.minhas') || '[]'); if (Array.isArray(a)) S.minhas = a; } catch (e) {}
@@ -1595,19 +1602,52 @@ function cardJogo(x, top) {
   ${f.preco != null ? `<div class="pvm"><span>Pelo preço, <b>${h(f.nome)}</b> vence <b>${pc(f.preco)}</b>. Nos ${r.n} jogos parecidos venceu <b>${pc(f.real)}</b>.</span>${dif[0] || dif[1] ? `<span class="chip ${dif[0]}">${dif[2] > 0 ? '+' : '–'}${Math.abs(Math.round(dif[2]))} pts · ${h(dif[1])}</span>` : ''}</div>` : ''}
   <div class="chips">${mo.chips}${rp ? '<span class="chip a">📰 tem notícia</span>' : ''}${at ? `<span class="chip b">⚠️ ${at} ponto(s) de atenção</span>` : ''}${x.entrada ? `<span class="chip g">${x.entrada.tipo === 'firme' ? '✅ favorito firme' : '🛡️ com proteção'}</span>` : ''}</div></article>`;
 }
+/* ---------- LISTA COMPACTA (estilo SofaScore): campeonato primeiro, horário dentro; toque abre a ficha do jogo ---------- */
+const LOGO_ID = { 'liga mx': 22, 'a-league': 1308, 'rússia': 106, 'süper lig': 18, '2. bundesliga': 97, 'allsvenskan': 16, 'allsvenskan (playoff)': 16, 'championship': 24, 'premier league': 23, 'league one': 25, 'league two': 26, 'laliga 2': 107, 'laliga': 15, 'ligue 2': 96, 'serie a': 12, 'serie b': 99, 'bundesliga': 10, 'premiership': 45, 'primera división chile': 86, 'pro league': 6, 'eredivisie': 11, 'eerste divisie': 105, 'bund. áustria': 5, 'ligue 1': 9, 'super league': 98, 'liga profesional (argentina)': 1, 'argentina': 1, 'mls': 19, 'brasileirão': 85, 'liga 1 (peru)': 1813, 'copa sul-americana': 1208, 'primera a (colômbia)': 1543, 'colômbia': 1543, 'liga de expansión mx': 2306, 'brasileirão série b': 2299, 'brasil série b': 2299, 'paraguai': 1892, 'uruguai': 1592, 'champions league': 2, 'saudi pro league': 2488, 'conference league': 20296, 'europa league': 2310, 'copa da frança': 182, 'liga portugal': 14, 'libertadores': 58, 'copa do rei': 80, 'copa da holanda': 2196, 'copa da alemanha': 2061, 'copa da itália': 2192, 'fa cup': 40, 'copa da liga inglesa': 41, 'league cup': 41 };
+const LOGO_EMO = { 'eliteserien': '🇳🇴', 'eliteserien (playoff)': '🇳🇴', 'superliga': '🇩🇰', 'championship (escócia)': '🏴', 'copa da escócia': '🏴', 'amistosos': '🤝', 'república tcheca': '🇨🇿', 'tchéquia': '🇨🇿' };
+const ligaLogo = (l) => { const k = String(l || '').toLowerCase().trim(), id = LOGO_ID[k];
+  return id ? `<span class="glogo"><img src="https://a.espncdn.com/i/leaguelogos/soccer/500/${id}.png" alt="" loading="lazy" onerror="this.parentNode.textContent='⚽'"></span>` : `<span class="glogo">${LOGO_EMO[k] || '⚽'}</span>`; };
+const gPlacar = (x) => { const m = String(x.placar || '').match(/(\d+)\D+(\d+)/); return m ? [m[1], m[2]] : null; };
+function gDica(x, top) {   // uma linha curta: o que olhar neste jogo
+  const g = x.g; if (!g) return ['', 'Sem leitura do PackBall ainda. O robô tenta de novo em 30 min.'];
+  const o = [], m0 = g.mercados && g.mercados[0];
+  if (x.entrada) o.push(x.entrada.tipo === 'firme' ? '✅ favorito firme' : '🛡️ com proteção');
+  if (m0) o.push(`🎯 ${m0.txt} ${pc(m0.p)}`);
+  const r = pvr(x), d = leDif(r.fav.preco, r.fav.real); if (d[0] && Math.abs(d[2]) >= 4) o.push(`${d[2] > 0 ? '📈' : '📉'} ${d[2] > 0 ? '+' : '–'}${Math.abs(Math.round(d[2]))} pts vs preço`);
+  if (g.queda != null && Math.abs(g.queda) >= 4) o.push(g.queda < 0 ? `💸 odd caiu ${f1(-g.queda)}%` : `💨 odd subiu ${f1(g.queda)}%`);
+  const mo = motJogo(x); if (mo.nota) o.push(mo.nota[0] + ' ' + (mo.nota[0] === '🧱' ? 'briga contra a queda' : 'um precisa, outro não'));
+  if (mRep(x)) o.push('📰 notícia');
+  const at = atencao(x).filter((q) => q[2] === 'b').length; if (at) o.push(`⚠️ ${at} atenção`);
+  if (g.mediaGols >= 3.2) o.push(`⚽ ${f1(g.mediaGols)} gols/jogo`); else if (g.mediaGols != null && g.mediaGols <= 2) o.push(`😴 ${f1(g.mediaGols)} gols/jogo`);
+  return [top ? 'a' : '', o.slice(0, 3).join(' · ')];
+}
+function gRow(x, top) {
+  const ini = x.comecou || x.res, pl = gPlacar(x), dk = gDica(x, top);
+  const st = x.res ? 'Fim' : x.comecou ? '<em>Ao vivo</em>' : '';
+  return `<button class="grow${ini ? ' ini' : ''}${top ? ' top' : ''}" data-gabrir="${h(x.id)}" aria-label="Abrir ${h(x.casa)} contra ${h(x.fora)}">
+  <span class="grh"><time class="num">${h(x.hora)}</time>${st ? `<small>${st}</small>` : ''}</span>
+  <span class="grt"><span>${crest(x.casa)}<b>${h(x.casa)}</b>${pl ? `<i class="num">${pl[0]}</i>` : ''}</span><span>${crest(x.fora)}<b>${h(x.fora)}</b>${pl ? `<i class="num">${pl[1]}</i>` : ''}</span>${dk[1] ? `<small class="grd ${dk[0]}">${h(dk[1])}</small>` : ''}</span>
+  <span class="grs">${top ? '⭐' : ''}</span></button>`;
+}
+function gGrupos(L, top) {
+  if (!L.length) return '<div class="box"><p class="note">Nenhum jogo com esse filtro.</p></div>';
+  const G = {}; L.forEach((x) => { (G[x.liga || 'Outros'] = G[x.liga || 'Outros'] || []).push(x); });
+  const ord = Object.keys(G).sort((a, b) => hMin(G[a][0].hora) - hMin(G[b][0].hora) || prest(b) - prest(a) || a.localeCompare(b));
+  return ord.map((l) => { const J = G[l], nt = J.filter((x) => top[x.id]).length;
+    return `<section class="ggrp"><header>${ligaLogo(l)}<b>${h(l)}</b><span class="note">${J.length} jogo${J.length > 1 ? 's' : ''}${nt ? ` · ⭐ ${nt}` : ''}</span></header>${J.map((x) => gRow(x, !!top[x.id])).join('')}</section>`; }).join('');
+}
 function vJogos() {
   const dia = S.gdia === 'proximo' ? 'proximo' : 'hoje', Lg = (D[dia] || []).slice().sort((a, b) => hMin(a.hora) - hMin(b.hora)), q = (S.gbusca || '').toLowerCase().trim();
   const sc = Lg.map((x) => ({ x, s: interesse(x) })).sort((a, b) => b.s - a.s), nTop = Math.min(12, Math.max(5, Math.round(Lg.length * .2)));
   const top = {}; sc.filter((o) => o.x.g && !o.x.comecou && !o.x.res).slice(0, nTop).forEach((o) => { top[o.x.id] = 1; });
-  const fil = S.gfil === 'todos' ? 'todos' : 'top';
+  const fil = S.gfil === 'top' ? 'top' : 'todos', nT = Object.keys(top).length;
   const L = Lg.filter((x) => (fil === 'todos' || top[x.id]) && (!q || (x.casa + ' ' + x.fora + ' ' + x.liga).toLowerCase().includes(q)));
-  const tem = Lg.length;
-  return `<section class="hero"><div class="heroL"><div><div class="eyebrow">Aba Jogos · lista de todos os jogos do dia</div><h1>Todo o jogo, <em>numa ficha só</em></h1><p class="lead">Toque num jogo e veja a fase dos dois times, o que as notícias dizem, os pontos de atenção e o que o preço diz contra o que de fato acontece em jogos parecidos. Tudo em ordem de horário.</p></div>${mascote('festa', 96)}</div></section>
-  <div class="lens2" role="group" aria-label="Dia"><button data-gdia="hoje" aria-pressed="${dia === 'hoje'}">${h(dataDia('hoje'))}</button><button data-gdia="proximo" aria-pressed="${dia === 'proximo'}">${h(dataDia('amanha'))}</button></div>
-  <div class="lens2" role="group" aria-label="Quais jogos"><button data-gfil="top" aria-pressed="${fil === 'top'}">⭐ Os principais (${Object.keys(top).length})</button><button data-gfil="todos" aria-pressed="${fil === 'todos'}">Todos os ${tem} jogos</button></div>
+  return `<div class="ghead"><div><div class="eyebrow">Jogos da lista da DG</div><h1>${h(dataDia(dia === 'hoje' ? 'hoje' : 'amanha'))}: ${Lg.length} jogos · ⭐ ${nT} destaques</h1></div></div>
+  <div class="gbar"><div class="lens2" role="group" aria-label="Dia"><button data-gdia="hoje" aria-pressed="${dia === 'hoje'}">${h(dataDia('hoje'))}</button><button data-gdia="proximo" aria-pressed="${dia === 'proximo'}">${h(dataDia('amanha'))}</button></div>
+  <div class="lens2" role="group" aria-label="Quais jogos"><button data-gfil="todos" aria-pressed="${fil === 'todos'}">Todos</button><button data-gfil="top" aria-pressed="${fil === 'top'}">⭐ Destaques</button></div></div>
   <input class="gbusca" data-gbusca="1" type="search" placeholder="Buscar time ou campeonato" value="${h(S.gbusca || '')}" aria-label="Buscar jogo">
-  <div id="glist">${gLista(L, top, fil)}</div>
-  <p class="note" style="margin-top:12px">⭐ = jogos com mais coisa em jogo: campeonato forte, times bem na tabela, algo em disputa, notícia ou preço fora do normal. É só um jeito de organizar a tela: não muda nenhuma proposta. Atualizado com os dados de ${h(D.geradoEm || '')}.</p>`;
+  <div id="glist">${gGrupos(L, top)}</div>
+  <p class="note" style="margin-top:12px">Toque no jogo para abrir a ficha completa. ⭐ = jogos com mais coisa em jogo (campeonato forte, tabela, disputa, notícia ou preço fora do normal). 🎯 = a aposta mais provável do jogo e a chance dela. Só organiza a tela: não muda nenhuma proposta. Dados de ${h(D.geradoEm || '')}.</p>`;
 }
 const gLista = (L, top, fil) => (L.length ? L.map((x) => cardJogo(x, !!top[x.id])).join('') : `<div class="box"><p class="note">Nenhum jogo ${fil === 'top' ? 'entre os principais ' : ''}com esse filtro. ${fil === 'top' ? 'Toque em "Todos" para ver a lista completa.' : ''}</p></div>`);
 function ladoDossie(x, k) {
@@ -1673,7 +1713,7 @@ function vDossie() {
 }
 
 /* ---------- moldura ---------- */
-const TABS = [['top', 'Propostas', 'top'], ['jogos', 'Jogos', 'campo'], ['bilhete', 'Bilhete', 'bilhete'], ['dup', 'Duplas', 'juiz'], ['novid', 'Novidades', 'ponto'], ['juiz', 'Juiz', 'juiz'], ['ligas', 'Ligas', 'ligas'], ['mais', 'Mais', 'pontos']];
+const TABS = [['jogos', 'Jogos', 'campo'], ['top', 'Propostas', 'top'], ['bilhete', 'Bilhete', 'bilhete'], ['dup', 'Duplas', 'juiz'], ['novid', 'Novidades', 'ponto'], ['juiz', 'Juiz', 'juiz'], ['ligas', 'Ligas', 'ligas'], ['mais', 'Mais', 'pontos']];
 I.pontos = '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
 const MAIS = [['prova', '📈', 'A prova', 'o motor acerta a chance que mostra?'], ['motiv', '🔥', 'Motivação', 'o que cada time ainda disputa'], ['escola', '🎓', 'Escolinha', 'o robô que aprende'], ['fluxo', '🔧', 'Como funciona', 'os robôs e o caminho dos dados']];
 function vMais() {
@@ -1726,7 +1766,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-apo],[data-apsave],[data-apdel],[data-apcancel],[data-jord],[data-jatalho],[data-irdup],[data-mpabrir],[data-mpsave],[data-mpcancel],[data-mpdel],[data-mpexp],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
   const d = b.dataset;
   if (d.gdia) S.gdia = d.gdia;
-  else if (d.gfil) { S.gfil = d.gfil; lsSet('ea.gfil', S.gfil); }
+  else if (d.gfil) { S.gfil = d.gfil; lsSet('ea.gfil2', S.gfil); }
   else if (d.gabrir) S.gj = d.gabrir;
   else if (d.gfecha) S.gj = null;
   else if (d.liga) { S.liga = d.liga; lsSet('ea.liga', S.liga); }
