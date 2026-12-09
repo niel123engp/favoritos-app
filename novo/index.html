@@ -434,7 +434,7 @@ details.maq>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:4px 
 .grw{display:grid;grid-template-columns:46px 1fr 18px;gap:8px;align-items:start;width:100%;text-align:left;padding:7px 10px;border-top:1px solid var(--line);background:none;color:var(--fg);font:inherit;cursor:pointer}.grw:hover{background:var(--bg2)}.grw.ini{opacity:.6}.grw.top{box-shadow:inset 3px 0 0 var(--amber)}
 .grh{display:grid;gap:2px;font-size:12px;color:var(--muted);padding-top:2px}.grh time{font-weight:700;color:var(--fg)}.grh em{font-style:normal;color:var(--bad);font-weight:700}
 .grt{display:grid;gap:3px;min-width:0}.grt>span{display:flex;align-items:center;gap:7px;min-width:0;font-size:14px}.grt>span b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grt>span svg{width:18px;height:18px;flex:none}.grt i{font-style:normal;font-weight:700}
-.gpap{flex:none;font-size:14px;line-height:1}.glegenda{font-size:12px;margin:0 0 8px}.grt>span b{flex:0 1 auto}.grt>span i{margin-left:auto}.grd{font-size:12px;color:var(--muted);line-height:1.35;margin-top:1px}.grd.a{color:var(--amber)}.grs{font-size:13px;text-align:center;padding-top:2px}
+.gpap{flex:none;font-size:14px;line-height:1}.glegenda{font-size:12px;margin:0 0 8px}.grt>span b{flex:0 1 auto}.grt>span i{margin-left:auto}.lgj{margin:10px 0}.lgjd{padding:6px 10px;font-size:12px;font-weight:700;color:var(--muted);border-top:1px solid var(--line)}.side .lgj{margin:0 0 14px}.grd{font-size:12px;color:var(--muted);line-height:1.35;margin-top:1px}.grd.a{color:var(--amber)}.grs{font-size:13px;text-align:center;padding-top:2px}
 .ggrp{border:1px solid var(--line2);border-radius:14px;overflow:hidden;margin-bottom:10px;background:var(--surface)}.ggrp>header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2)}.ggrp>header b{font-size:13px}.ggrp>header .note{margin-left:auto;font-size:12px}
 .glogo{width:26px;height:26px;flex:none;display:grid;place-items:center}.glogo img{width:18px;height:18px;object-fit:contain}
 .ghead h1{font:700 18px/1.25 var(--display);margin:2px 0 8px}.gbar{display:flex;gap:8px;flex-wrap:wrap}.gbar .lens2{margin:0;flex:none}.gbar .lens2 button{padding:7px 12px;font-size:13px}.ghead+.gbar+.gbusca{margin:8px 0 10px;padding:9px 12px}
@@ -1024,9 +1024,16 @@ const ligaAtual = () => (D.ligas || []).find((l) => l.id === S.liga) || (D.ligas
 const timeAtual = () => { for (const L of (D.ligas || []).concat(D.avulsos || [])) { const t = L.times.find((q) => L.id + '|' + q.n === S.time); if (t) return { L, t }; } return null; };
 const v1 = (n) => (n == null ? '—' : f1(n));
 const pj = (a, j) => (j ? a / j : 0);
+function ligaJogos(L) {   // jogos da lista da DG deste campeonato, hoje e amanhã, no mesmo formato da aba Jogos
+  if (!L || !L.dg) return '';
+  const dias = [['hoje', 'hoje'], ['proximo', 'amanha']].map(([k, r]) => [r, (D[k] || []).filter((x) => x.liga === L.dg).sort((a, b) => hMin(a.hora) - hMin(b.hora))]);
+  const tem = dias.some((d) => d[1].length);
+  return `<section class="ggrp lgj"><header>${ligaLogo(L.dg)}<b>Jogos · ${h(L.nome)}</b><span class="note">toque para abrir</span></header>
+  ${tem ? dias.filter((d) => d[1].length).map(([r, J]) => `<div class="lgjd">${h(dataDia(r))}</div>${J.map((x) => gRow(x, false)).join('')}`).join('') : `<p class="note" style="padding:10px">Nenhum jogo deste campeonato na lista da DG hoje nem amanhã.</p>`}</section>`;
+}
 function vLigas() {
   const L = ligaAtual(); if (!L) return `<div class="box"><p class="note">Campeonatos ainda não carregados.</p></div>`;
-  const chips = `<div class="lgs" role="group" aria-label="Campeonato">${D.ligas.map((l) => `<button data-liga="${l.id}" aria-pressed="${l.id === L.id}"><span aria-hidden="true">${l.e}</span>${h(l.nome)}</button>`).join('')}</div>`;
+  const chips = `<div class="lgs" role="group" aria-label="Campeonato">${D.ligas.map((l) => `<button data-liga="${l.id}" aria-pressed="${l.id === L.id}"><span aria-hidden="true">${l.e}</span>${h(l.nome)}</button>`).join('')}</div>` + (matchMedia('(min-width:1080px)').matches ? '' : ligaJogos(L));
   if (L.semFonte) return `<section class="hero"><div class="heroL"><div><div class="eyebrow">Campeonatos</div><h1>${h(L.nome)}: <em>ainda não</em></h1><p class="lead">${h(L.semFonte)}</p></div>${mascote('sono', 110)}</div></section>${chips}`;
   const M = L.media, n = L.times.length, tm = (t) => `<button class="tn" data-time="${h(L.id + '|' + t.n)}">${crest(t.n)}${h(t.n)}${t.tags[0] ? `<span aria-hidden="true">${t.tags.slice(0, 2).map((x) => x.e).join('')}</span>` : ''}</button>`;
   const zona = (t) => (t.pos <= 4 ? 'z1' : L.id !== 'USA' && t.pos > n - 3 ? 'z3' : '');
@@ -1817,7 +1824,7 @@ function render() {
   $('#view').innerHTML = (parado() ? `<div class="demo" role="alert"><b>⏸️ Robô parado.</b> Os dados são de ${h(D.geradoEm || '')} e deveriam se renovar a cada 30 minutos. <b>Não use para apostar</b> até voltar.</div>`
     : D.publico && VIVO ? `<div class="demo" role="note"><b>🔄 Atualiza sozinho a cada 30 minutos</b> (última vez: ${h(D.geradoEm || '')}). Nada aqui garante lucro.</div>`
     : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)() + `<p class="aviso" role="note"><b>+18 · Jogue com responsabilidade.</b> Apostar envolve risco de perda e nada aqui garante lucro: são probabilidades calculadas com jogos passados. Só aposte o que pode perder. Precisa de ajuda? Ligue 188 (CVV, 24 h).</p>`;
-  $('#side').innerHTML = wide ? vSlip('D') : '';
+  $('#side').innerHTML = wide ? (tab === 'ligas' ? ligaJogos(ligaAtual()) : '') + vSlip('D') : '';
   $('#nav').innerHTML = TABS.map((t) => `<button data-tab="${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}${t[0] === 'bilhete' && S.slip.length ? `<span class="badge">${S.slip.length}</span>` : ''}</button>`).join('');
   $('#tema').innerHTML = TEMA === 'light' ? '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.500z"/></svg><span>Escuro</span>' : '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></svg><span>Claro</span>'; $('#tema').setAttribute('aria-label', TEMA === 'light' ? 'Mudar para tema escuro' : 'Mudar para tema claro');
   $('#pulse').innerHTML = `<i></i>${VIVO ? (parado() ? 'parado desde ' : 'atualizado ') + h(D.geradoEm || '') : 'retrato de ' + h(D.geradoEm || '')}`; $('#pulse').className = 'pulse' + (VIVO && !parado() ? '' : ' w');
