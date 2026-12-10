@@ -443,6 +443,18 @@ details.maq>summary{cursor:pointer;font:700 14px/1.2 var(--display);padding:4px 
 .dvs{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px 10px;align-items:center}.dvs .num{font-weight:700;font-size:15px}.dvs .num:last-child{text-align:right}.dvs>span.num:nth-child(3n){text-align:right}
 .mid2{display:grid;gap:3px;text-align:center}.mid2 small{color:var(--muted);font-size:11px}.mid2 .dim{color:var(--dim)}.dv{height:8px;border-radius:99px;background:color-mix(in srgb,var(--sky) 55%,var(--bg2));overflow:hidden}.dv i{display:block;height:100%;background:var(--good)}
 /* AO VIVO (09/12, em teste) */
+.so{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg2);display:grid;gap:9px;margin-top:10px}
+.so.vale{border-color:color-mix(in srgb,var(--good) 60%,transparent);background:color-mix(in srgb,var(--good) 8%,var(--bg2))}
+.so.avaliar{border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
+.so .soh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.so .soh b{font-size:15px}.so .soh span{font-size:12px;color:var(--muted)}
+.so .sop{font:700 19px/1.15 var(--display)}.so .sop small{display:block;font:500 12px/1.3 var(--body);color:var(--muted);margin-top:2px}
+.sobar{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.sobar>div{border:1px dashed var(--line2);border-radius:12px;padding:7px 6px;font-size:12px;color:var(--soft)}.sobar>div b{display:block;font:700 22px/1.1 var(--display);color:var(--fg)}
+.sobar>div.paga{border-style:solid;border-color:var(--good)}.sobar>div.paga b{color:var(--good)}.sobar>i{font-style:normal;font-size:18px}
+.so .sov{font-size:14px;line-height:1.45;color:var(--soft)}.so .sov b{color:var(--fg)}.so .sov .mais{color:var(--good);font-weight:700}
+.so .teto{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--amber) 12%,transparent);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);font-size:13px;color:var(--soft)}.so .teto b{color:var(--fg)}
+.so a.ir{display:block;text-align:center;text-decoration:none;font-weight:700;border-radius:12px;padding:10px;background:var(--good);color:var(--ink)}
+.sopeg{display:flex;gap:8px;align-items:flex-start;padding:9px 2px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}.sopeg:first-of-type{border-top:0}.sopeg b{color:var(--fg)}.sopeg>span{font-size:17px;line-height:1.1}
 .avc{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg2);display:grid;gap:8px;margin-top:10px}
 .avc.on{border-color:color-mix(in srgb,var(--good) 60%,transparent)}
 .avh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.avh b{font-size:15px}
@@ -487,6 +499,7 @@ let TEMA = lsGet('ea.tema') === 'light' ? 'light' : 'dark';
 const temaAplica = () => { document.documentElement.dataset.theme = TEMA; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = TEMA === 'light' ? '#f2efe1' : '#06120c'; };
 temaAplica();
 const I = {
+  raio: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   top: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', bilhete: '<path d="M4 5h16v4a2 2 0 000 4v6H4v-6a2 2 0 000-4z"/><path d="M14 5v14" stroke-dasharray="2 3"/>',
   prova: '<path d="M4 4v16h16"/><path d="M7 16l4-5 3 2 5-7"/>', juiz: '<path d="M12 3v18M6 21h12M5 7h14M5 7l-3 7a3.5 3.5 0 006 0zM19 7l-3 7a3.5 3.5 0 006 0z"/>',
   fluxo: '<circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 7l4 9M17 7l-4 9M7.2 6h9.6"/>',
@@ -1849,7 +1862,7 @@ function vDossie() {
 
 /* ---------- moldura ---------- */
 const AOV = (() => { if (/aovivo/i.test(location.hash + location.search)) lsSet('ea.aovivo', '1'); return lsGet('ea.aovivo') === '1'; })();
-const TABS = [['top', 'Acerto', 'top'], ['jogos', 'Jogos', 'campo'], ...(AOV ? [['vivo', 'Ao vivo', 'pb']] : []), ['bilhete', 'Bilhete', 'bilhete'], ['dup', 'Duplas', 'juiz'], ['novid', 'Novidades', 'ponto'], ['juiz', 'Juiz', 'juiz'], ['ligas', 'Ligas', 'ligas'], ['mais', 'Mais', 'pontos']];
+const TABS = [['top', 'Acerto', 'top'], ['jogos', 'Jogos', 'campo'], ['super', 'Super', 'raio'], ...(AOV ? [['vivo', 'Ao vivo', 'pb']] : []), ['bilhete', 'Bilhete', 'bilhete'], ['dup', 'Duplas', 'juiz'], ['novid', 'Novidades', 'ponto'], ['juiz', 'Juiz', 'juiz'], ['ligas', 'Ligas', 'ligas'], ['mais', 'Mais', 'pontos']];
 I.pontos = '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
 const MAIS = [['prova', '📈', 'A prova', 'o motor acerta a chance que mostra?'], ['motiv', '🔥', 'Motivação', 'o que cada time ainda disputa'], ['escola', '🎓', 'Escolinha', 'o robô que aprende'], ['fluxo', '🔧', 'Como funciona', 'os robôs e o caminho dos dados']];
 function vMais() {
@@ -1881,6 +1894,47 @@ function vMotiv() {
     <div><span class="chip a">sugestão</span><b>3. Regra do jogo de seis pontos</b><span>Igual à regra do gol: no jogo em que os dois fogem da queda, a aposta de "mais gols" vai para o fim da fila e entra a de "menos gols" quando existir. Nunca tira entrada.</span></div>
     <div><span class="chip a">sugestão</span><b>4. Tabela de mais campeonatos</b><span>Hoje são 8. Argentina, Chile, Colômbia, Portugal, Holanda e os outros da DG entram pela mesma fonte, a R$ 0.</span></div>
     <div><span class="chip a">sugestão</span><b>5. Time poupado e "sem nada em disputa" das notícias</b><span>O robô de notícias do Report das 11h já acha isso. Dá para trazer o aviso dele para a proposta, sem custo novo.</span></div></div></div>`;
+}
+/* ---------- SUPER ODDS (o robô lê as ofertas da casa e faz a conta; aqui só mostra) ---------- */
+const soLista = () => { const A = D && D.superodds; return A && Array.isArray(A.ofertas) ? A.ofertas.filter((o) => o && o.ms > Date.now() && (!o.encerraMs || o.encerraMs > Date.now())).sort((a, b) => a.ms - b.ms) : []; };
+const soVale = () => soLista().filter((o) => o.ver === 'vale');
+const soRs = (n) => 'R$ ' + (Math.abs(n - Math.round(n)) < 0.005 ? String(Math.round(n)) : n.toFixed(2).replace('.', ','));
+const soLanche = (g) => g < 1 ? 'não paga nem o chiclete 🍬' : g < 3 ? 'dá um chiclete e sobra troco 🍬' : g < 8 ? 'dá um pão de queijo 🧀' : g < 20 ? 'dá um pastel com caldo de cana 🥟' : g < 60 ? 'dá uma pizza 🍕' : 'dá um churrasco 🍖';
+const soHora = (ms) => { const d = new Date(ms - 3 * 3600e3), z = (n) => String(n).padStart(2, '0'); return z(d.getUTCHours()) + ':' + z(d.getUTCMinutes()); };
+const soDia = (o) => { const d = String(o.data || '').slice(0, 5), hj = new Date(Date.now() - 3 * 3600e3), z = (n) => String(n).padStart(2, '0'); return d === z(hj.getUTCDate()) + '/' + z(hj.getUTCMonth() + 1) ? 'hoje' : d; };
+function soCard(o) {
+  const ok = o.ver === 'vale', v = o.valor || 0, a100 = 100 * v, teto = o.max, g = teto ? teto * v : null, lk = o.link ? abreLink(o.link) : '';
+  return `<article class="so ${ok ? 'vale' : 'avaliar'}">
+    <div class="soh"><b>${h(o.casa)} × ${h(o.fora)}</b><span>${h(soDia(o))} · ${h(o.hora)} · ${h(o.site)} · ${h(o.tipo)}</span></div>
+    <div class="sop">${ok ? '🎁' : '🤔'} ${h(o.mercado)}: ${h(o.opcao)}<small>${ok ? 'Presente de verdade: a casa está pagando mais do que a conta manda.' : 'Parece presente, mas só deu para conferir com as odds da própria casa. Olhe com calma.'}</small></div>
+    <div class="sobar"><div>Preço justo<b>${f2(o.justa)}</b>${o.forte ? 'pela conta das casas' : 'pela conta da própria casa'}</div><i aria-hidden="true">👉</i><div class="paga">A casa paga<b>${f2(o.odd)}</b>${o.normal ? 'antes era ' + f2(o.normal) : 'super odd'}</div></div>
+    <div class="sov"><span class="mais">Vantagem: +${f1(v * 100)}%.</span> Trocando em miúdos: a cada <b>R$ 100</b> apostados em ofertas assim, a conta devolve <b>${soRs(100 + a100)}</b> em média. São <b>${soRs(a100)}</b> de troco a mais, por conta da casa.<br>
+    Chance de dar certo: <b>${pc(o.p)}</b>. ${o.p < 0.45 ? 'Ou seja: perde mais vezes do que ganha. Vantagem não é garantia.' : o.p < 0.6 ? 'Ou seja: perde quase metade das vezes. Vantagem não é garantia.' : 'Mesmo assim pode perder. Vantagem não é garantia.'}</div>
+    ${teto ? `<div class="teto"><span aria-hidden="true">🧢</span><div><b>O site só aceita até ${soRs(teto)}</b> nessa oferta (1 aposta por pessoa, só antes do jogo). Se der certo, ${soRs(teto)} viram <b>${soRs(teto * o.odd)}</b>. Vantagem no teto: uns <b>${soRs(g)}</b>, ${soLanche(g)}.</div></div>` : `<div class="teto"><span aria-hidden="true">🧢</span><div>O site não informou o valor máximo dessa oferta. Confira na hora.</div></div>`}
+    ${o.melhorOdd && o.melhorOdd < o.odd ? `<div class="note" style="margin:0">Sem a oferta, o melhor que achamos nas casas da lista foi ${f2(o.melhorOdd)} (${h(o.melhorCasa)}).</div>` : ''}
+    ${lk ? `<a class="ir" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir o jogo na ${h(o.site)} ↗</a>` : ''}
+    <div class="note" style="margin:0">${o.encerraMs ? 'Oferta encerra às ' + soHora(o.encerraMs) + '. ' : ''}Conferido pelo robô às ${o.lidoMs ? soHora(o.lidoMs) : '—'}. A odd pode mudar: veja o número no site antes de entrar.</div>
+  </article>`;
+}
+function soPeg(o) {
+  const sem = o.ver === 'sem', falta = o.justa && o.odd ? (o.justa / o.odd - 1) * 100 : null;
+  return `<div class="sopeg"><span aria-hidden="true">${sem ? '🤷' : '🪤'}</span><div><b>${h(o.casa)} × ${h(o.fora)}</b> · ${h(o.hora)} · ${h(o.mercado)}: ${h(o.opcao)}<br>
+    ${sem ? `Paga ${f2(o.odd)}, mas não achamos esse mercado nas outras casas para conferir. Sem conta, sem palpite.`
+      : `Paga <b>${f2(o.odd)}</b>, e o justo seria <b>${f2(o.justa)}</b>. Turbinada de enfeite${falta != null && falta >= 0.05 ? ': ainda falta ' + f1(falta) + '% para valer' : ''}.${o.melhorOdd && o.melhorOdd >= o.odd ? ` A <b>${h(o.melhorCasa)}</b> já paga ${f2(o.melhorOdd)} sem promoção nenhuma.` : ''}`}</div></div>`;
+}
+function vSuper() {
+  const A = D && D.superodds, topo = `<div class="ttl"><div><div class="eyebrow">Super odds · conta feita pelo robô</div><h1>Presente ou <em>pegadinha</em>?</h1></div></div>
+  <div class="tesoura" role="note"><span aria-hidden="true">🚀</span><div><b>A casa “turbinou” a odd. A gente fez a conta.</b> Comparamos a super odd com o <b>preço justo</b> (a chance real do jogo, tirada das odds das casas da lista, sem a margem delas). Pagou acima do justo? É presente 🎁. Pagou abaixo? É pegadinha 🪤. Só jogos da lista da DG.</div></div>`;
+  if (!A || !Array.isArray(A.ofertas)) return topo + `<div class="box"><p class="note">O robô ainda não mandou as super odds para o app. Assim que mandar, elas aparecem aqui sozinhas.</p></div>`;
+  const L = soLista(), vale = L.filter((o) => o.ver === 'vale'), av = L.filter((o) => o.ver === 'avaliar'), resto = L.filter((o) => o.ver === 'nao' || o.ver === 'sem');
+  const velho = A.lidoMs && Date.now() - A.lidoMs > 90 * 60000;
+  const pulso = `<p class="note">${A.lidoMs ? (velho ? '<b style="color:var(--bad)">⏸️ Leitura das ofertas parada</b> desde as ' : '🟢 Ofertas lidas às ') + soHora(A.lidoMs) : 'Sem leitura de ofertas no momento'} · ${L.length} oferta(s) em jogos da lista. O robô olha de novo a cada 30 minutos.${velho ? ' <b>Confira tudo no site antes de entrar.</b>' : ''}</p>`;
+  if (!L.length) return topo + pulso + `<div class="box"><p class="note">Nenhuma super odd valendo agora em jogo da lista. Quando a casa soltar uma, o robô faz a conta e mostra aqui.</p></div>`;
+  return topo + pulso
+    + `<section class="box" style="margin-top:12px"><h2>🎁 Presentes (${vale.length})</h2>${vale.length ? `<p class="note">Aqui a casa paga mais do que o justo. É onde a vantagem é nossa.</p>` + vale.map(soCard).join('') : `<p class="note">Nenhum presente agora. Hoje a casa só embrulhou caixa vazia. Melhor não entrar em nada do que entrar em pegadinha.</p>`}</section>`
+    + (av.length ? `<section class="box" style="margin-top:12px"><h2>🤔 Para olhar com calma (${av.length})</h2><p class="note">A conta deu vantagem, mas só com as odds da própria casa. É uma referência mais fraca.</p>${av.map(soCard).join('')}</section>` : '')
+    + (resto.length ? `<section class="box" style="margin-top:12px"><h2>🪤 Pegadinhas (${resto.length})</h2><p class="note">Têm cara de promoção, mas pagam menos do que o justo. Aqui a vantagem é da casa.</p>${resto.map(soPeg).join('')}</section>` : '')
+    + `<p class="note" style="margin-top:12px"><b>Como ler:</b> preço justo é a odd que empata a conta no longo prazo. Vantagem é quanto a casa paga acima disso. Vantagem não é acerto garantido: é só a conta do nosso lado. O robô só lê a página pública da casa. Ele nunca entra na conta nem aposta.</p>`;
 }
 /* ---------- AO VIVO (em teste, só no link com #aovivo) ---------- */
 let AVD = null, AVERRO = null, AVLIDO = 0, AVAP = (() => { try { return JSON.parse(lsGet('ea.avap') || '{}'); } catch (e) { return {}; } })();
@@ -1936,12 +1990,12 @@ function render() {
   if (ERRO) { $('#view').innerHTML = `<div class="box"><p class="note">Não consegui ler os dados: ${h(ERRO)}</p></div>`; return; }
   if (!D) return;
   const wide = matchMedia('(min-width:1080px)').matches; let tab = S.tab; if (wide && tab === 'bilhete') tab = 'top';
-  const V = { vivo: vVivo, top: vTop, jogos: vJogos, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), dup: vDuplas, juiz: vJuiz, mais: vMais }; MOTC = null;
+  const V = { vivo: vVivo, super: vSuper, top: vTop, jogos: vJogos, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), dup: vDuplas, juiz: vJuiz, mais: vMais }; MOTC = null;
   $('#view').innerHTML = (parado() ? `<div class="demo" role="alert"><b>⏸️ Robô parado.</b> Os dados são de ${h(D.geradoEm || '')} e deveriam se renovar a cada 30 minutos. <b>Não use para apostar</b> até voltar.</div>`
     : D.publico && VIVO ? `<div class="demo" role="note"><b>🔄 Atualiza sozinho a cada 30 minutos</b> (última vez: ${h(D.geradoEm || '')}). Nada aqui garante lucro.</div>`
     : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)() + `<p class="aviso" role="note"><b>+18 · Jogue com responsabilidade.</b> Apostar envolve risco de perda e nada aqui garante lucro: são probabilidades calculadas com jogos passados. Só aposte o que pode perder. Precisa de ajuda? Ligue 188 (CVV, 24 h).</p>`;
   $('#side').innerHTML = wide ? (tab === 'ligas' ? ligaJogos(ligaAtual()) : '') + vSlip('D') : '';
-  $('#nav').innerHTML = TABS.map((t) => `<button data-tab="${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}${t[0] === 'bilhete' && S.slip.length ? `<span class="badge">${S.slip.length}</span>` : ''}</button>`).join('');
+  $('#nav').innerHTML = TABS.map((t) => `<button data-tab="${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}${t[0] === 'bilhete' && S.slip.length ? `<span class="badge">${S.slip.length}</span>` : t[0] === 'super' && soVale().length ? `<span class="badge">${soVale().length}</span>` : ''}</button>`).join('');
   $('#tema').innerHTML = TEMA === 'light' ? '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.500z"/></svg><span>Escuro</span>' : '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></svg><span>Claro</span>'; $('#tema').setAttribute('aria-label', TEMA === 'light' ? 'Mudar para tema escuro' : 'Mudar para tema claro');
   $('#pulse').innerHTML = `<i></i>${VIVO ? (parado() ? 'parado desde ' : 'atualizado ') + h(D.geradoEm || '') : 'retrato de ' + h(D.geradoEm || '')}`; $('#pulse').className = 'pulse' + (VIVO && !parado() ? '' : ' w');
   $('#over').innerHTML = S.ficha ? vFicha() : S.time ? vTime() : S.gj ? vDossie() : '';
