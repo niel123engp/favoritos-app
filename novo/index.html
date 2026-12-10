@@ -6,7 +6,17 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#06120c">
 <title>Entradas Assertivas</title>
-<style>html,body{margin:0;background:#06120c}[hidden]{display:none!important}</style>
+<style>html,body{margin:0;background:#06120c}[hidden]{display:none!important}
+/* TELA HOJE (10/12): 5 mais certas do dia + 1 dupla, sem botão para escolher */
+.hjc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--raise),var(--surface));margin-bottom:9px}
+.hjc.off{opacity:.62}.hjc.d{border-color:var(--amber)}.hjh{font:700 15px/1 var(--display);color:var(--soft);min-width:42px}
+.hjg{display:flex;flex-direction:column;gap:2px;min-width:0;background:none;border:0;padding:0;text-align:left;color:var(--fg);font:inherit;cursor:pointer}.hjg small{color:var(--muted);font-size:11px}.hjg b{font:700 16px/1.25 var(--display)}.hjg span{color:var(--soft);font-size:13px}
+.hja{grid-column:2/-1;justify-self:start;text-decoration:none;background:var(--amber);color:var(--ink);font:700 13px/1 var(--display);border-radius:99px;padding:9px 13px}.hja.off{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.hjp{font:800 22px/1 var(--display);color:var(--good);text-align:center}.hjp small{display:block;font:600 10px/1.5 var(--body);color:var(--muted)}
+.hjn{color:var(--soft);font-size:12.5px;margin:6px 2px 0}.hjt{font:700 15px/1.2 var(--display);color:var(--amber);margin:18px 0 8px}
+.hjpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 14px;background:var(--bg2)}.hjpl b{font:800 20px/1.1 var(--display);display:block}.hjpl span{color:var(--soft);font-size:12px}
+.hjm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 16px}.hjm button{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:var(--bg2);color:var(--fg);font:700 14px/1.2 var(--display);cursor:pointer}.hjm button small{font:500 12px/1.3 var(--body);color:var(--soft)}
+</style>
 <script>window.E2_API="https://script.google.com/macros/s/AKfycbyZCiciCl_NpLK81kucifOglSNrm_b8vjAbTWi4US9Ji6OUlrlQp-TYgwUfuw7dDew6mA/exec"</script>
 </head>
 <body>
@@ -649,7 +659,7 @@ const cada = (p) => { if (p >= .5) return 'mais da metade das vezes'; const n = 
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
 let D = null, ERRO = null, IDX = {};
-const S = { gdia: 'hoje', gfil: lsGet('ea.gfil2') === 'top' ? 'top' : 'todos', gj: null, gbusca: '', liga: lsGet('ea.liga') || 'I1', lver: 'tabela', time: null, tab: 'top', dia: null, lente: ['altoA', 'altoB', 'altoC', 'seg', 'risco', 'doido', 'preco'].includes(lsGet('ea.lente2')) ? lsGet('ea.lente2') : 'altoB', max: 20, slip: [], ficha: null, fm: null, oddCasa: '', histDia: null, gq: lsGet('ea.gq') || '5', godd: lsGet('ea.godd') || '1,60', gpm: lsGet('ea.gpm') || '70', gen: null, ord: lsGet('ea.ord') === 'rank' ? 'rank' : 'hora', mais: ['prova', 'escola', 'fluxo'].includes(lsGet('ea.mais')) ? lsGet('ea.mais') : 'prova', jacc: {}, jq: '' };
+const S = { gdia: 'hoje', gfil: lsGet('ea.gfil2') === 'top' ? 'top' : 'todos', gj: null, gbusca: '', liga: lsGet('ea.liga') || 'I1', lver: 'tabela', time: null, tab: 'hoje', dia: null, lente: ['altoA', 'altoB', 'altoC', 'seg', 'risco', 'doido', 'preco'].includes(lsGet('ea.lente2')) ? lsGet('ea.lente2') : 'altoB', max: 20, slip: [], ficha: null, fm: null, oddCasa: '', histDia: null, gq: lsGet('ea.gq') || '5', godd: lsGet('ea.godd') || '1,60', gpm: lsGet('ea.gpm') || '70', gen: null, ord: lsGet('ea.ord') === 'rank' ? 'rank' : 'hora', mais: ['prova', 'escola', 'fluxo'].includes(lsGet('ea.mais')) ? lsGet('ea.mais') : 'prova', jacc: {}, jq: '' };
 if (['prova', 'escola', 'fluxo'].includes(S.tab)) { S.mais = S.tab; S.tab = 'mais'; }
 try { const s = JSON.parse(lsGet('ea.slip') || '[]'); if (Array.isArray(s)) S.slip = s; } catch (e) {}
 S.minhas = []; try { const a = JSON.parse(lsGet('ea.minhas') || '[]'); if (Array.isArray(a)) S.minhas = a; } catch (e) {}
@@ -827,7 +837,7 @@ function placarAba() {
   const barra = ult.map((d) => { const c = conta(d), t = c.n ? c.a / c.n : 0, alt = Math.max(8, Math.round(t * 44)), cls = c.n && t >= c.p - .02 ? 'g' : c.n && t < c.p - .08 ? 'b' : ''; return `<span class="pb ${cls}" title="${dm(d)}: ${c.a} de ${c.n} (prometido ${pc(c.p)})"><i style="height:${alt}px"></i><small>${String(d.data).slice(8, 10)}</small></span>`; }).join('');
   return `<section class="placar" aria-label="Placar desta aba"><div class="pl1">${mascote(tom === 'bom' ? 'festa' : tom === 'ruim' ? 'burro' : tom === 'doido' ? 'zebra' : 'professor', 54)}<div><div class="eyebrow">Placar desta aba · números do Juiz</div><p class="plf">${h(fr)}</p></div></div>
     <div class="pl2">${o.n ? `<div class="plk"><b>${o.a}<small> de ${o.n}</small></b><span>ontem (${dm(ontD)}) · ${pc(o.a / o.n)} de acerto, prometido ${pc(o.p)}</span></div>` : ''}${hj.n ? `<div class="plk"><b>${hj.a}<small> de ${hj.n}</small></b><span>hoje até agora · ${pc(hj.a / hj.n)}</span></div>` : ''}${tot.n ? `<div class="plk"><b>${pc(tot.a / tot.n)}</b><span>nos últimos ${ult.length} dias (${tot.a} de ${tot.n}) · prometido ${pc(tot.p / tot.n)}</span></div>` : ''}</div>
-    ${ult.length >= 3 ? `<div class="plb" aria-hidden="true">${barra}</div>` : ''}<button class="pljz" data-tab="juiz">Ver tudo no Juiz →</button></section>`;
+    ${ult.length >= 3 ? `<div class="plb" aria-hidden="true">${barra}</div>` : ''}<button class="pljz" data-tab="juiz">Ver tudo em Resultados →</button></section>`;
 }
 function vTop() {
   const Lr = lista(), Lt = S.ord === 'hora' ? Lr.slice().sort((a, b) => hMin(a.x.hora) - hMin(b.x.hora)) : Lr.slice().sort((a, b) => b.m.p - a.m.p), L = Lt.slice(0, S.max), R = D.regua, T = R.top20, O = R.ousadas, H = D.historico || [], St = D.sentido;
@@ -1137,7 +1147,7 @@ function vLigas() {
     <p class="note" style="margin:8px 0">${exp}</p>
     <div class="tw"><table class="tbt"><thead><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${T.map((t) => `<tr class="${ver === 'tabela' ? zona(t) : ''}">${lin(t)}</tr>`).join('')}</tbody></table></div>
     ${pb ? `<p class="note" style="margin-top:10px">${notaPb}</p>` : L.stats ? '' : '<p class="note" style="margin-top:10px">A fonte gratuita deste campeonato só traz o placar. Escanteios, faltas e cartões entram quando ligarmos a leitura do PackBall.</p>'}</div>
-  <p class="note"><b>Papo reto:</b> isto é o retrato da temporada, com poucos jogos por time. Serve para entender a fase e escolher onde olhar. A chance de cada aposta está na aba Acerto: nas prateleiras do Acerto Alto é a que a casa dá; nas outras, a dos jogos gêmeos.</p>`;
+  <p class="note"><b>Papo reto:</b> isto é o retrato da temporada, com poucos jogos por time. Serve para entender a fase e escolher onde olhar. A chance de cada aposta está em Mais › Todas as entradas: nas prateleiras do Acerto Alto é a que a casa dá; nas outras, a dos jogos gêmeos.</p>`;
 }
 function vTime() {
   const q = timeAtual(); if (!q) return '';
@@ -1865,12 +1875,76 @@ function vDossie() {
 
 /* ---------- moldura ---------- */
 const AOV = (() => { if (/aovivo/i.test(location.hash + location.search)) lsSet('ea.aovivo', '1'); return lsGet('ea.aovivo') === '1'; })();
-const TABS = [['top', 'Acerto', 'top'], ['jogos', 'Jogos', 'campo'], ['super', 'Super', 'raio'], ...(AOV ? [['vivo', 'Ao vivo', 'pb']] : []), ['bilhete', 'Bilhete', 'bilhete'], ['dup', 'Duplas', 'juiz'], ['novid', 'Novidades', 'ponto'], ['juiz', 'Juiz', 'juiz'], ['ligas', 'Ligas', 'ligas'], ['mais', 'Mais', 'pontos']];
+const NAVB = [['hoje', 'Hoje', 'top'], ['jogos', 'Jogos', 'campo'], ['juiz', 'Resultados', 'juiz'], ['mais', 'Mais', 'pontos']];   // barra de baixo (10/12): simples; as outras telas ficam em Mais
 I.pontos = '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
 const MAIS = [['prova', '📈', 'A prova', 'o motor acerta a chance que mostra?'], ['motiv', '🔥', 'Motivação', 'o que cada time ainda disputa'], ['escola', '🎓', 'Escolinha', 'o robô que aprende'], ['fluxo', '🔧', 'Como funciona', 'os robôs e o caminho dos dados']];
+
+/* ---------- TELA HOJE (10/12/2026, escolha do Breno: "5 mais certas do dia + 1 dupla") ----------
+   Simples de propósito: sem perfil, sem prateleira, sem botão. As 5 entradas de maior chance do dia pela conta do Acerto Alto
+   (chance da casa, odd real, casa que paga mais), uma por jogo, com odd de HOJE_ODD para cima, em ordem de horário.
+   A lista conta também o jogo que já começou (fica marcado), para não mudar ao longo do dia. A dupla junta as duas pernas na mesma casa. */
+const HOJE_N = 5, HOJE_ODD = 1.10, HOJE_DUP = 1.20;
+// dia do jogo (aaaa-mm-dd) e minuto do apito, na mesma conta de altoMin/altoAgora (hora de Brasília)
+const hojeIso = (dia) => isoMais(D.iso, dia === 'proximo' ? 1 : 0);
+const hojeApito = (x, dia) => { const q = /^(\d{4})-(\d{2})-(\d{2})$/.exec(hojeIso(dia)), hm = hMin(x.hora); return q && hm !== 9999 ? Date.UTC(+q[1], +q[2] - 1, +q[3]) / 60000 + hm : null; };
+// já começou: o robô disse, já tem resultado, ou o relógio passou da hora do jogo (o robô só atualiza de 30 em 30 min). 00:00 = hora desconhecida, como no resto do app.
+const hojeFoi = (x, dia) => { if (x.comecou || x.res) return true; const t = hojeApito(x, dia); return t != null && x.hora !== '00:00' && t <= altoAgora(); };
+function hojeCands(dia) {
+  const G = altoCfg(), lo = Math.min(...G.cats.map((c) => c[1])), cobra = !!(D && D.motor && D.motor.alto), ag = altoAgora(), v = {}, out = [];
+  (D[dia] || []).filter((x) => x.g && !v[x.g.fid] && (v[x.g.fid] = 1)).forEach((x) => {
+    // idade da odd: contada até agora ou, em jogo que já começou, até o apito (assim o jogo que não servia antes não aparece depois que começa)
+    const foi = hojeFoi(x, dia), ap = hojeApito(x, dia), ref = !cobra ? null : foi && ap != null ? Math.min(ag, ap) : ag;
+    const pc = altoChance(x.g.mercados), ops = x.g.mercados.filter((m) => m.odd >= HOJE_ODD && altoVale(m, pc[m.id], lo, 1.01, ref)).sort((a, b) => pc[b.id] - pc[a.id] || b.odd - a.odd);
+    if (ops.length) { const m = ops[0]; out.push({ x, foi, m: { ...m, pm: m.p, p: pc[m.id] } }); }
+  });
+  return out.sort((a, b) => b.m.p - a.m.p || hMin(a.x.hora) - hMin(b.x.hora));
+}
+const hojePicks = (dia) => hojeCands(dia).slice(0, HOJE_N).sort((a, b) => hMin(a.x.hora) - hMin(b.x.hora) || b.m.p - a.m.p);
+// dupla do dia: dois jogos diferentes que ainda não começaram, as duas pernas na MESMA casa (a que paga mais pela dupla), a de maior chance com odd de HOJE_DUP para cima
+function hojeDupla(dia) {
+  const L = hojeCands(dia).filter((o) => !o.foi && o.m.co).slice(0, 12); let best = null;
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; let c = null;
+    Object.keys(a.m.co).forEach((k) => { const oa = +a.m.co[k], ob = +b.m.co[k]; if (!(oa > 1) || !(ob > 1) || CASA_FORA.test(k)) return; if (!c || oa * ob > c.o) c = { casa: k, o: oa * ob, oa, ob }; });
+    if (!c || c.o < HOJE_DUP) continue; const p = a.m.p * b.m.p; if (!best || p > best.p) best = { a, b, p, ...c }; }
+  if (best && hMin(best.a.x.hora) > hMin(best.b.x.hora)) { const t = best.a; best.a = best.b; best.b = t; const q = best.oa; best.oa = best.ob; best.ob = q; }
+  return best;
+}
+const hojeJogo = (x) => h(x.casa) + ' × ' + h(x.fora);
+function hojeCard(o) {
+  const { x, m } = o, lk = m.link && /^https:\/\//.test(m.link) ? abreLink(m.link) : linkNaCasa({ jogo: x.casa + ' x ' + x.fora }, m.casaAposta) || linkCasa(m);
+  return `<div class="hjc ${o.foi ? 'off' : ''}"><div class="hjh num">${h(x.hora)}</div>
+    <button class="hjg" data-ficha="${h(x.id)}" data-m="${m.id}" aria-label="Abrir ${hojeJogo(x)}"><small>${h(x.liga)}</small><b>${h(m.txt)}</b><span>${hojeJogo(x)}</span></button>
+    <div class="hjp num">${pc(m.p)}<small>chance</small></div>
+    ${o.foi ? `<span class="hja off">Já começou · pagava ${f2(m.odd)} na ${h(m.casaAposta)}</span>` : lk ? `<a class="hja" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir na ${h(m.casaAposta)} · paga ${f2(m.odd)} ↗</a>` : `<span class="hja off">${h(m.casaAposta)} paga ${f2(m.odd)}</span>`}</div>`;
+}
+function hojePlacar() {
+  const C = (D.conferencia || []).filter((d) => d.data < D.iso), conta = (L) => { const I = L.flatMap((d) => ['altoA', 'altoB', 'altoC'].flatMap((k) => (d.cats && d.cats[k]) || [])).filter((i) => (i.ok === 1 || i.ok === 0) && !i.ad && !i.dv), wo = I.filter((i) => i.odd); return { n: I.length, a: I.filter((i) => i.ok === 1).length, no: wo.length, l: wo.reduce((s, i) => s + (i.ok ? (i.odd - 1) * 100 : -100), 0) }; };
+  const com = C.filter((d) => conta([d]).n > 0), ont = com[com.length - 1], o = ont ? conta([ont]) : null, t = conta(com.slice(-7)); if (!o) return '';
+  return `<p class="hjn" style="margin:0 2px 6px">Resultado de <b>todas</b> as entradas de acerto alto (não só as 5 do dia):</p><div class="hjpl" aria-label="Resultado de todas as entradas de acerto alto"><div><b>${o.a} de ${o.n}</b><span>no último dia fechado (${h(String(ont.data).slice(8, 10) + '/' + String(ont.data).slice(5, 7))})</span></div><div><b>${pc(t.a / t.n)}</b><span>de acerto ${com.slice(-7).length > 1 ? 'nos últimos ' + com.slice(-7).length + ' dias' : 'até agora'} (${t.a} de ${t.n})</span></div>${t.no ? `<div><b>R$ ${t.l >= 0 ? '+' : '−'}${mil(Math.abs(Math.round(t.l)))}</b><span>com R$ 100 em cada uma, na odd da casa</span></div>` : ''}</div>`;
+}
+function vHoje() {
+  const P = hojePicks('hoje'), abH = hojeCands('hoje').filter((o) => !o.foi), acabou = !abH.length;
+  const extra = P.some((o) => !o.foi) ? [] : abH.filter((o) => !P.includes(o)).slice(0, HOJE_N).sort((a, b) => hMin(a.x.hora) - hMin(b.x.hora) || b.m.p - a.m.p);   // as 5 do dia já começaram: as melhores que ainda estão abertas
+  const PA = acabou ? hojePicks('proximo') : [], du = hojeDupla(acabou ? 'proximo' : 'hoje'), media = (L) => (L.length ? L.reduce((a, o) => a + o.m.p, 0) / L.length : 0);
+  const bloco = (L, d) => `${L.map(hojeCard).join('')}<p class="hjn">Chance média destas entradas: <b>${pc(media(L))}</b>. Acertam muito e pagam pouco: um erro come vários acertos. ${L.length >= 4 ? 'O normal é errar 0 ou 1.' : ''} A chance é a que a casa dá (na ficha do jogo aparece também a conta do motor). Confira a odd na casa antes de apostar.</p>`;
+  const dup = du ? `<h2 class="hjt">Dupla ${acabou ? 'de amanhã' : 'do dia'} (opcional)</h2><div class="hjc d"><div class="hjh num">${h(du.a.x.hora)}</div>
+      <div class="hjg" style="cursor:default"><b>${h(du.a.m.txt)}</b><span>${h(du.a.x.hora)} · ${hojeJogo(du.a.x)} · ${f2(du.oa)}</span><b style="margin-top:6px">+ ${h(du.b.m.txt)}</b><span>${h(du.b.x.hora)} · ${hojeJogo(du.b.x)} · ${f2(du.ob)}</span></div>
+      <div class="hjp num">${pc(du.p)}<small>chance</small></div>
+      ${(() => { const u = linkNaCasa({ jogo: du.a.x.casa + ' x ' + du.a.x.fora }, du.casa); return u ? `<a class="hja" href="${h(u)}" target="_blank" rel="noopener noreferrer">Abrir na ${h(du.casa)} · dupla paga ${f2(du.o)} ↗</a>` : `<span class="hja off">${h(du.casa)} · dupla paga ${f2(du.o)}</span>`; })()}</div>
+    <p class="hjn">Dupla paga mais e acerta menos, porque precisa das duas. Esta bate ${cada(du.p) === 'mais da metade das vezes' ? 'perto de ' + Math.round(du.p * 10) + ' em cada 10 vezes' : cada(du.p)}. As duas apostas ficam na mesma casa.</p>` : '';
+  return `<div class="ttl"><div><div class="eyebrow">${h(dataDia('hoje'))}</div><h1>${P.length ? `As <em>${P.length}</em> ${P.length === 1 ? 'entrada' : 'entradas'} de hoje` : 'Hoje'}</h1></div></div>
+  <p class="note" style="margin:4px 0 12px">As mais prováveis do dia, em ordem de horário. É só abrir e apostar.</p>
+  ${hojePlacar()}
+  ${P.length ? bloco(P, 'hoje') : '<div class="box"><p class="note">Hoje não há entrada de acerto alto com odd de verdade. Sem dado bom, o certo é não entrar.</p></div>'}
+  ${extra.length ? `<h2 class="hjt">Ainda dá para apostar hoje</h2>${bloco(extra, 'hoje')}` : ''}
+  ${acabou && PA.length ? `<h2 class="hjt">Amanhã · ${h(dataDia('proximo'))}</h2>${bloco(PA, 'proximo')}` : ''}
+  ${dup}
+  <button class="pljz" data-iralto="1" style="margin-top:14px">Ver mais entradas de acerto alto →</button>`;
+}
 function vMais() {
   const k = MAIS.some((m) => m[0] === S.mais) ? S.mais : 'prova', V = { prova: vProva, motiv: vMotiv, escola: vEscola, fluxo: vFluxo };
-  return `<div class="lens2" role="group" aria-label="Mais">${MAIS.map((m) => `<button data-maisv="${m[0]}" aria-pressed="${m[0] === k}" title="${h(m[3])}"><span aria-hidden="true">${m[1]}</span>${m[2]}${m[0] === 'motiv' ? '<span class="novo">NOVO</span>' : ''}</button>`).join('')}</div>${V[k]()}`;
+  const guard = [['top', '🎯', 'Todas as entradas', 'acerto alto e os outros perfis'], ['super', '⚡', 'Super odds' + (soVale().length ? ' · ' + soVale().length : ''), 'presente ou pegadinha'], ...(AOV ? [['vivo', '📡', 'Ao vivo', 'em teste']] : []), ...(matchMedia('(min-width:1080px)').matches ? [] : [['bilhete', '🎟️', 'Bilhete' + (S.slip.length ? ' · ' + S.slip.length : ''), 'montar múltipla']]), ['dup', '👥', 'Duplas', 'duplas por perfil'], ['novid', '📰', 'Novidades', 'o que mudou'], ['ligas', '🏆', 'Ligas', 'campeonatos e times']];
+  return `<div class="hjm" role="group" aria-label="Outras telas">${guard.map((g) => `<button data-tab="${g[0]}"><span><span aria-hidden="true">${g[1]}</span> ${h(g[2])}</span><small>${h(g[3])}</small></button>`).join('')}</div><div class="lens2" role="group" aria-label="Mais">${MAIS.map((m) => `<button data-maisv="${m[0]}" aria-pressed="${m[0] === k}" title="${h(m[3])}"><span aria-hidden="true">${m[1]}</span>${m[2]}${m[0] === 'motiv' ? '<span class="novo">NOVO</span>' : ''}</button>`).join('')}</div>${V[k]()}`;
 }
 /* ---------- MOTIVAÇÃO: a prova e os jogos de hoje ---------- */
 const MOTP = [
@@ -1996,12 +2070,13 @@ function render() {
   if (ERRO) { $('#view').innerHTML = `<div class="box"><p class="note">Não consegui ler os dados: ${h(ERRO)}</p></div>`; return; }
   if (!D) return;
   const wide = matchMedia('(min-width:1080px)').matches; let tab = S.tab; if (wide && tab === 'bilhete') tab = 'top';
-  const V = { vivo: vVivo, super: vSuper, top: vTop, jogos: vJogos, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), dup: vDuplas, juiz: vJuiz, mais: vMais }; MOTC = null;
+  const V = { hoje: vHoje, vivo: vVivo, super: vSuper, top: vTop, jogos: vJogos, novid: vNovidades, ligas: vLigas, bilhete: () => vSlip('M'), dup: vDuplas, juiz: vJuiz, mais: vMais }; MOTC = null;
   $('#view').innerHTML = (parado() ? `<div class="demo" role="alert"><b>⏸️ Robô parado.</b> Os dados são de ${h(D.geradoEm || '')} e deveriam se renovar a cada 30 minutos. <b>Não use para apostar</b> até voltar.</div>`
     : D.publico && VIVO ? `<div class="demo" role="note"><b>🔄 Atualiza sozinho a cada 30 minutos</b> (última vez: ${h(D.geradoEm || '')}). Nada aqui garante lucro.</div>`
-    : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vTop)() + `<p class="aviso" role="note"><b>+18 · Jogue com responsabilidade.</b> Apostar envolve risco de perda e nada aqui garante lucro: são probabilidades calculadas com jogos passados. Só aposte o que pode perder. Precisa de ajuda? Ligue 188 (CVV, 24 h).</p>`;
+    : D.publico ? `<div class="demo" role="note"><b>📸 Demonstração.</b> Isto é um retrato de ${h(D.geradoEm || '')}. Os números ainda não se atualizam sozinhos e <b>não servem para apostar hoje</b>. Nada aqui é promessa de lucro.</div>` : '') + (V[tab] || vHoje)() + `<p class="aviso" role="note"><b>+18 · Jogue com responsabilidade.</b> Apostar envolve risco de perda e nada aqui garante lucro: são probabilidades calculadas com jogos passados. Só aposte o que pode perder. Precisa de ajuda? Ligue 188 (CVV, 24 h).</p>`;
   $('#side').innerHTML = wide ? (tab === 'ligas' ? ligaJogos(ligaAtual()) : '') + vSlip('D') : '';
-  $('#nav').innerHTML = TABS.map((t) => `<button data-tab="${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}${t[0] === 'bilhete' && S.slip.length ? `<span class="badge">${S.slip.length}</span>` : t[0] === 'super' && soVale().length ? `<span class="badge">${soVale().length}</span>` : ''}</button>`).join('');
+  const navAt = NAVB.some((t) => t[0] === tab) ? tab : 'mais', navN = wide ? 0 : S.slip.length;   // tela guardada em Mais acende o botão Mais
+  $('#nav').innerHTML = NAVB.map((t) => `<button data-tab="${t[0]}" ${t[0] === navAt ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}${t[0] === 'mais' && navN ? `<span class="badge">${navN}</span>` : ''}</button>`).join('');
   $('#tema').innerHTML = TEMA === 'light' ? '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.500z"/></svg><span>Escuro</span>' : '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></svg><span>Claro</span>'; $('#tema').setAttribute('aria-label', TEMA === 'light' ? 'Mudar para tema escuro' : 'Mudar para tema claro');
   $('#pulse').innerHTML = `<i></i>${VIVO ? (parado() ? 'parado desde ' : 'atualizado ') + h(D.geradoEm || '') : 'retrato de ' + h(D.geradoEm || '')}`; $('#pulse').className = 'pulse' + (VIVO && !parado() ? '' : ' w');
   $('#over').innerHTML = S.ficha ? vFicha() : S.time ? vTime() : S.gj ? vDossie() : '';
@@ -2009,7 +2084,7 @@ function render() {
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-tema]')) { TEMA = TEMA === 'light' ? 'dark' : 'light'; lsSet('ea.tema', TEMA); temaAplica(); render(); return; }
-  const b = e.target.closest('[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-apo],[data-apsave],[data-apdel],[data-apcancel],[data-jord],[data-jatalho],[data-irdup],[data-jmes],[data-mpabrir],[data-mpsave],[data-mpcancel],[data-mpdel],[data-mpexp],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
+  const b = e.target.closest('[data-iralto],[data-jlpf],[data-jlig],[data-tab],[data-dia],[data-lente],[data-mais],[data-liga],[data-lver],[data-time],[data-closet],[data-add],[data-del],[data-ficha],[data-close],[data-fm],[data-auto],[data-limpar],[data-gen],[data-guse],[data-hist],[data-jcat],[data-jdia],[data-jfil],[data-jmais],[data-jcorte],[data-jd1],[data-jd2],[data-pdia],[data-apo],[data-apsave],[data-apdel],[data-apcancel],[data-jord],[data-jatalho],[data-irdup],[data-jmes],[data-mpabrir],[data-mpsave],[data-mpcancel],[data-mpdel],[data-mpexp],[data-ord],[data-maisv],[data-gdia],[data-gfil],[data-gabrir],[data-gfecha]'); if (!b) return;
   const d = b.dataset;
   if (d.gdia) S.gdia = d.gdia;
   else if (d.gfil) { S.gfil = d.gfil; lsSet('ea.gfil2', S.gfil); }
@@ -2021,6 +2096,7 @@ document.addEventListener('click', (e) => {
   else if (d.maisv) { S.mais = d.maisv; lsSet('ea.mais', S.mais); scrollTo(0, 0); }
   else if (d.time) S.time = d.time;
   else if (d.closet) S.time = null;
+  else if (d.iralto) { S.tab = 'top'; S.lente = 'altoB'; S.dia = abertos('hoje').length ? 'hoje' : 'proximo'; S.max = 20; scrollTo(0, 0); }   // da tela Hoje para a lista de acerto alto (não para o último perfil usado)
   else if (d.tab) { S.tab = d.tab; lsSet('ea.tab', S.tab); scrollTo(0, 0); }
   else if (d.jmes) { S.jmes = d.jmes; S.jdia = null; }
   else if (d.irdup) { const q = d.irdup.split('|'); S.tab = 'dup'; lsSet('ea.tab', 'dup'); S.pdia = q[0]; S.jd1 = S.jd2 = q[1]; S.jord = 'hora'; scrollTo(0, 0); }
