@@ -1909,7 +1909,7 @@ function soCard(o) {
     <div class="sop">${ok ? '🎁' : '🤔'} ${h(o.mercado)}: ${h(o.opcao)}<small>${ok ? 'Presente de verdade: a casa está pagando mais do que a conta manda.' : 'Parece presente, mas só deu para conferir com as odds da própria casa. Olhe com calma.'}</small></div>
     <div class="sobar"><div>Preço justo<b>${f2(o.justa)}</b>${o.forte ? 'pela conta das casas' : 'pela conta da própria casa'}</div><i aria-hidden="true">👉</i><div class="paga">A casa paga<b>${f2(o.odd)}</b>${o.normal ? 'antes era ' + f2(o.normal) : 'super odd'}</div></div>
     <div class="sov"><span class="mais">Vantagem: +${f1(v * 100)}%.</span> Trocando em miúdos: a cada <b>R$ 100</b> apostados em ofertas assim, a conta devolve <b>${soRs(100 + a100)}</b> em média. São <b>${soRs(a100)}</b> de troco a mais, por conta da casa.<br>
-    Chance de dar certo: <b>${pc(o.p)}</b>. ${o.p < 0.45 ? 'Ou seja: perde mais vezes do que ganha. Vantagem não é garantia.' : o.p < 0.6 ? 'Ou seja: perde quase metade das vezes. Vantagem não é garantia.' : 'Mesmo assim pode perder. Vantagem não é garantia.'}</div>
+    ${o.p == null ? 'Vantagem não é garantia.' : ''}${o.p == null ? '' : 'Chance de dar certo: <b>' + pc(o.p) + '</b>. '}${o.p == null ? '' : o.p < 0.45 ? 'Ou seja: perde mais vezes do que ganha. Vantagem não é garantia.' : o.p < 0.6 ? 'Ou seja: perde quase metade das vezes. Vantagem não é garantia.' : 'Mesmo assim pode perder. Vantagem não é garantia.'}</div>
     ${teto ? `<div class="teto"><span aria-hidden="true">🧢</span><div><b>O site só aceita até ${soRs(teto)}</b> nessa oferta (1 aposta por pessoa, só antes do jogo). Se der certo, ${soRs(teto)} viram <b>${soRs(teto * o.odd)}</b>. Vantagem no teto: uns <b>${soRs(g)}</b>, ${soLanche(g)}.</div></div>` : `<div class="teto"><span aria-hidden="true">🧢</span><div>O site não informou o valor máximo dessa oferta. Confira na hora.</div></div>`}
     ${o.melhorOdd && o.melhorOdd < o.odd ? `<div class="note" style="margin:0">Sem a oferta, o melhor que achamos nas casas da lista foi ${f2(o.melhorOdd)} (${h(o.melhorCasa)}).</div>` : ''}
     ${lk ? `<a class="ir" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir o jogo na ${h(o.site)} ↗</a>` : ''}
@@ -1920,7 +1920,7 @@ function soPeg(o) {
   const sem = o.ver === 'sem', falta = o.justa && o.odd ? (o.justa / o.odd - 1) * 100 : null;
   return `<div class="sopeg"><span aria-hidden="true">${sem ? '🤷' : '🪤'}</span><div><b>${h(o.casa)} × ${h(o.fora)}</b> · ${h(o.hora)} · ${h(o.mercado)}: ${h(o.opcao)}<br>
     ${sem ? `Paga ${f2(o.odd)}, mas não achamos esse mercado nas outras casas para conferir. Sem conta, sem palpite.`
-      : `Paga <b>${f2(o.odd)}</b>, e o justo seria <b>${f2(o.justa)}</b>. Turbinada de enfeite${falta != null && falta >= 0.05 ? ': ainda falta ' + f1(falta) + '% para valer' : ''}.${o.melhorOdd && o.melhorOdd >= o.odd ? ` A <b>${h(o.melhorCasa)}</b> já paga ${f2(o.melhorOdd)} sem promoção nenhuma.` : ''}`}</div></div>`;
+      : !o.justa ? `Paga <b>${f2(o.odd)}</b>, abaixo do justo pela nossa conta.` : `Paga <b>${f2(o.odd)}</b>, e o justo seria <b>${f2(o.justa)}</b>. Turbinada de enfeite${falta != null && falta >= 0.05 ? ': ainda falta ' + f1(falta) + '% para valer' : ''}.${o.melhorOdd && o.melhorOdd >= o.odd ? ` A <b>${h(o.melhorCasa)}</b> já paga ${f2(o.melhorOdd)} sem promoção nenhuma.` : ''}`}</div></div>`;
 }
 function vSuper() {
   const A = D && D.superodds, topo = `<div class="ttl"><div><div class="eyebrow">Super odds · conta feita pelo robô</div><h1>Presente ou <em>pegadinha</em>?</h1></div></div>
