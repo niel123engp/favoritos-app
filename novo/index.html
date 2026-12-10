@@ -677,13 +677,13 @@ const altoCfg = () => (D && D.motor && D.motor.alto) || ALTO0;
 const ehAlto = (k) => /^alto[ABC]$/.test(String(k));
 const altoMeio = (m) => { const v = Object.values(m.co || {}).map(Number).filter((o) => o > 1).sort((a, b) => a - b), n = v.length; return !n ? (m.odd > 1 ? m.odd : null) : n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; };
 function altoChance(mercados) {
-  const I = {}, out = {}, mp = altoCfg().margem, ok = (x) => x > 1 && x < 1.15; (mercados || []).forEach((m) => { const o = altoMeio(m); if (o) I[m.id] = 1 / o; });
+  // soma das chances "cruas": entre 1,00 e 1,30 é margem normal de casa (tira a margem de verdade). Fora disso a linha está estranha: não dá chance.
+  const I = {}, out = {}, mp = altoCfg().margem, ok = (x) => x > 1 && x < 1.30; (mercados || []).forEach((m) => { const o = altoMeio(m); if (o) I[m.id] = 1 / o; });
   const s1 = I.v && I.emp && I.z ? I.v + I.emp + I.z : 0;
-  if (ok(s1)) { out.v = I.v / s1; out.dc = (I.v + I.emp) / s1; } else { if (I.v) out.v = I.v / (1 + mp); if (I.dc) out.dc = I.dc / (1 + mp); }
-  const s2 = I.o25 && I.u25 ? I.o25 + I.u25 : 0, m2 = ok(s2) ? Math.max(.02, Math.min(.10, s2 - 1)) : mp;
-  if (I.o25) out.o25 = ok(s2) ? I.o25 / s2 : I.o25 / (1 + mp);
-  if (I.o15) out.o15 = I.o15 / (1 + m2);
-  if (I.fm) out.fm = I.fm / (1 + m2);
+  if (ok(s1)) { out.v = I.v / s1; out.dc = (I.v + I.emp) / s1; } else if (!s1) { if (I.v) out.v = I.v / (1 + mp); if (I.dc) out.dc = I.dc / (1 + mp); }
+  const s2 = I.o25 && I.u25 ? I.o25 + I.u25 : 0, m2 = ok(s2) ? Math.max(.02, s2 - 1) : mp;
+  if (I.o25 && (ok(s2) || !s2)) out.o25 = s2 ? I.o25 / s2 : I.o25 / (1 + mp);
+  if (ok(s2) || !s2) { if (I.o15) out.o15 = I.o15 / (1 + m2); if (I.fm) out.fm = I.fm / (1 + m2); }
   Object.keys(out).forEach((k) => { out[k] = Math.round(out[k] * 1000) / 1000; });
   return out;
 }
@@ -696,11 +696,11 @@ function altoVale(m, pc, lo, hi, agoraMin) {
   if (m.odd * pc > G.teto) return false;
   if (m.p != null && m.p < pc - G.veto) return false;
   if ((m.ct || []).includes('desfFav') && m.id !== 'o15' && m.id !== 'o25') return false;
-  if (agoraMin != null) { const t = altoMin(m.lido); if (t == null || agoraMin - t > G.horas * 60) return false; }
+  if (agoraMin != null) { const t = altoMin(m.lidoUlt || m.lido); if (t == null || agoraMin - t > G.horas * 60) return false; }
   return true;
 }
 function altoLista(dia, cat) {
-  const G = altoCfg(), c = G.cats.find((q) => q[0] === cat), out = [], ag = altoAgora(); if (!c) return out;
+  const G = altoCfg(), c = G.cats.find((q) => q[0] === cat), out = [], ag = D && D.motor && D.motor.alto ? altoAgora() : null; if (!c) return out;   // robô ainda sem o Acerto Alto não manda a hora da última leitura (lidoUlt): aí a idade da odd não é cobrada
   abertos(dia).forEach((x) => { const pc = altoChance(x.g.mercados), ops = x.g.mercados.filter((m) => altoVale(m, pc[m.id], c[1], c[2], ag)).sort((a, b) => pc[b.id] - pc[a.id] || b.odd - a.odd);
     if (ops.length) { const m = ops[0]; out.push({ x, m: { ...m, pm: m.p, p: pc[m.id], justa: Math.round(100 / pc[m.id]) / 100, sobra: Math.round((pc[m.id] * m.odd - 1) * 1000) / 10 } }); } });
   return out.sort((a, b) => b.m.p - a.m.p);
@@ -807,7 +807,7 @@ function placarAba() {
   if (!ontD && !hojeD) return '';
   const o = conta(ontD), hj = conta(hojeD), ult = ant.slice(-7), tot = ult.reduce((s, d) => { const c = conta(d); s.n += c.n; s.a += c.a; s.p += c.p * c.n; return s; }, { n: 0, a: 0, p: 0 });
   if (!o.n && !hj.n && !tot.n) return ehAlto(cat) ? `<section class="placar" aria-label="Placar desta aba"><div class="pl1">${mascote('professor', 54)}<div><div class="eyebrow">Placar desta aba · números do Juiz</div><p class="plf">Prateleira nova: o Juiz começa a contar os acertos a partir de hoje.</p></div></div></section>` : '';   // sem nenhum resultado ainda: não inventa frase
-  const dif = o.n ? o.a / o.n - o.p : 0, tom = cat === 'doido' ? 'doido' : dif >= .04 ? 'bom' : dif <= -.06 ? 'ruim' : 'ok', F = PLACARF[tom], fr = F[hue(String(ontD ? ontD.data : D.iso) + cat) % F.length];
+  const dif = o.n ? o.a / o.n - o.p : 0, tom = cat === 'doido' ? 'doido' : dif >= .04 ? 'bom' : dif <= -.06 ? 'ruim' : 'ok', F = PLACARF[tom], fr = !o.n && ehAlto(cat) ? 'Prateleira nova: o Juiz começou a contar hoje.' : F[hue(String(ontD ? ontD.data : D.iso) + cat) % F.length];
   const dm = (d) => String(d.data).slice(8, 10) + '/' + String(d.data).slice(5, 7);
   const barra = ult.map((d) => { const c = conta(d), t = c.n ? c.a / c.n : 0, alt = Math.max(8, Math.round(t * 44)), cls = c.n && t >= c.p - .02 ? 'g' : c.n && t < c.p - .08 ? 'b' : ''; return `<span class="pb ${cls}" title="${dm(d)}: ${c.a} de ${c.n} (prometido ${pc(c.p)})"><i style="height:${alt}px"></i><small>${String(d.data).slice(8, 10)}</small></span>`; }).join('');
   return `<section class="placar" aria-label="Placar desta aba"><div class="pl1">${mascote(tom === 'bom' ? 'festa' : tom === 'ruim' ? 'burro' : tom === 'doido' ? 'zebra' : 'professor', 54)}<div><div class="eyebrow">Placar desta aba · números do Juiz</div><p class="plf">${h(fr)}</p></div></div>
@@ -1122,7 +1122,7 @@ function vLigas() {
     <p class="note" style="margin:8px 0">${exp}</p>
     <div class="tw"><table class="tbt"><thead><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${T.map((t) => `<tr class="${ver === 'tabela' ? zona(t) : ''}">${lin(t)}</tr>`).join('')}</tbody></table></div>
     ${pb ? `<p class="note" style="margin-top:10px">${notaPb}</p>` : L.stats ? '' : '<p class="note" style="margin-top:10px">A fonte gratuita deste campeonato só traz o placar. Escanteios, faltas e cartões entram quando ligarmos a leitura do PackBall.</p>'}</div>
-  <p class="note"><b>Papo reto:</b> isto é o retrato da temporada, com poucos jogos por time. Serve para entender a fase e escolher onde olhar. A chance de cada aposta continua sendo a dos jogos gêmeos, na aba Propostas.</p>`;
+  <p class="note"><b>Papo reto:</b> isto é o retrato da temporada, com poucos jogos por time. Serve para entender a fase e escolher onde olhar. A chance de cada aposta está na aba Acerto: nas prateleiras do Acerto Alto é a que a casa dá; nas outras, a dos jogos gêmeos.</p>`;
 }
 function vTime() {
   const q = timeAtual(); if (!q) return '';
@@ -1226,9 +1226,9 @@ function juizMaquinas() {
 /* ---------- JUIZ: conferência das propostas, dia a dia ---------- */
 const JCAT = [['seg', '🛡️', 'Com segurança'], ['risco', '⚖️', 'Vale o risco'], ['doido', '🤪', 'Tu é doido'], ['preco', '💰', 'Preço a favor'], ['altoA', '🎯', 'Quase certo'], ['altoB', '✅', 'Muito provável'], ['altoC', '👍', 'Provável']];
 const JNM = { v: 'Favorito vence', dc: 'Favorito ou empate', fm: 'Favorito marca gol', o15: 'Mais de 1,5 gols', o25: 'Mais de 2,5 gols', u25: 'Menos de 2,5 gols', u35: 'Menos de 3,5 gols', u45: 'Menos de 4,5 gols', btts: 'Os dois marcam', nbtts: 'Um dos dois não marca', x2: 'Zebra ou empate', ea: 'Favorito, empate devolve', z: 'Zebra vence', v2: 'Favorito vence por 2 ou mais', vz: 'Favorito vence sem levar gol', vbtts: 'Favorito vence e os dois marcam', o35: 'Mais de 3,5 gols', emp: 'Empate' };
-const JFALA = { mais: { seg: 'Dia de festa: o seguro foi seguro mesmo.', risco: 'O risco pagou a conta e ainda deixou gorjeta.', doido: 'A zebra passeou solta. Coisa de maluco.', preco: 'Preço bom e bola boa. Raro e lindo.' },
-  ok: { seg: 'Dentro do combinado. Sem susto.', risco: 'Meio a meio, como o combinado.', doido: 'Zebra na medida: pouca, como avisado.', preco: 'Dentro do combinado.' },
-  menos: { seg: 'Dia de ressaca. Até o seguro escorregou.', risco: 'O risco cobrou caro hoje.', doido: 'A zebra ficou no pasto.', preco: 'Preço bom, bola ruim.' } };
+const JFALA = { mais: { seg: 'Dia de festa: o seguro foi seguro mesmo.', risco: 'O risco pagou a conta e ainda deixou gorjeta.', doido: 'A zebra passeou solta. Coisa de maluco.', preco: 'Preço bom e bola boa. Raro e lindo.', altoA: 'Quase certo e certo mesmo. Dia limpo.', altoB: 'Acertou mais do que a casa dizia. Dia bom.', altoC: 'O provável virou certo hoje.' },
+  ok: { seg: 'Dentro do combinado. Sem susto.', risco: 'Meio a meio, como o combinado.', doido: 'Zebra na medida: pouca, como avisado.', preco: 'Dentro do combinado.', altoA: 'Dentro do combinado: quase tudo certo.', altoB: 'Dentro do combinado.', altoC: 'Dentro do combinado.' },
+  menos: { seg: 'Dia de ressaca. Até o seguro escorregou.', risco: 'O risco cobrou caro hoje.', doido: 'A zebra ficou no pasto.', preco: 'Preço bom, bola ruim.', altoA: 'Dia torto: até o quase certo errou. Um erro aqui come vários acertos.', altoB: 'Errou mais do que a casa dizia. Acontece, e o mês é que manda.', altoC: 'Dia abaixo do combinado.' } };
 const jRes = (I) => { const f = I.filter((i) => i.ok != null), g = f.filter((i) => i.ok).length, wo = f.filter((i) => i.odd);
   return { n: f.length, g, r: f.length - g, ab: I.length - f.length, sp: f.reduce((a, i) => a + i.p, 0), disse: f.length ? f.reduce((a, i) => a + i.p, 0) / f.length : null, deu: f.length ? g / f.length : null, no: wo.length, lucro: wo.reduce((a, i) => a + (i.ok ? (i.odd - 1) * 100 : -100), 0) }; };
 const jZ = (r) => (r.n ? (r.deu - r.disse) / Math.sqrt(Math.max(.0001, r.disse * (1 - r.disse) / r.n)) : 0);
@@ -1324,10 +1324,10 @@ function vJuiz() {
   const cat = JCAT.some((c) => c[0] === S.jcat) ? S.jcat : 'seg', cn = JCAT.find((c) => c[0] === cat);
   const dia = C.find((c) => c.dia === S.jdia) || C.filter((c) => c.dia !== D.dia).slice(-1)[0] || C[C.length - 1];
   const todas = (k) => C.flatMap((c) => c.cats[k] || []), AC = {}; JCAT.forEach((c) => { AC[c[0]] = jRes(todas(c[0])); });
-  const tot = JCAT.reduce((a, c) => ({ n: a.n + AC[c[0]].n, g: a.g + AC[c[0]].g }), { n: 0, g: 0 });
+  const tot = JCAT.filter((c) => !ehAlto(c[0])).reduce((a, c) => ({ n: a.n + AC[c[0]].n, g: a.g + AC[c[0]].g }), { n: 0, g: 0 });   // as prateleiras do Acerto Alto repetem apostas das outras abas: ficam fora da soma geral
   // cartões do acumulado
   const cards = JCAT.map((c) => { const r = AC[c[0]], v = jVer(r); return `<button data-jcat="${c[0]}" aria-pressed="${c[0] === cat}"><small>${c[1]} ${c[2]}</small><span class="big">${r.g}<span> de ${r.n}</span></span>
-    <div class="jbar" title="acertou ${pc(r.deu)}; o motor prometia ${pc(r.disse)}"><i style="width:${Math.round((r.deu || 0) * 100)}%"></i><u style="left:${Math.round((r.disse || 0) * 100)}%"></u></div>
+    <div class="jbar" title="acertou ${pc(r.deu)}; ${ehAlto(c[0]) ? 'a casa dava' : 'o motor prometia'} ${pc(r.disse)}"><i style="width:${Math.round((r.deu || 0) * 100)}%"></i><u style="left:${Math.round((r.disse || 0) * 100)}%"></u></div>
     <small>prometeu <b style="color:var(--fg)">${pc(r.disse)}</b> · entregou <b style="color:var(--fg)">${pc(r.deu)}</b></small><span class="chip ${v[0]}">${v[1]} ${v[2]}</span></button>`; }).join('');
   // gráfico por dia, um quadro por categoria
   const minis = JCAT.map((c) => `<div><h4><span aria-hidden="true">${c[1]}</span>${c[2]}</h4><div class="jcols">${C.map((d) => { const r = jRes(d.cats[c[0]] || []), q = jDia(d);
@@ -1396,7 +1396,7 @@ function vJuiz() {
   ${diasR}
   <div class="jt4">${t4}</div>
   <div class="box" id="jdia">
-    <div class="fala" style="font-size:15px;margin-top:0"><span>${cn[2]}: ${V[3] ? JFALA[V[3]][cat] : V[2] + '.'}</span></div>
+    <div class="fala" style="font-size:15px;margin-top:0"><span>${cn[2]}: ${V[3] && JFALA[V[3]][cat] ? JFALA[V[3]][cat] : V[2] + '.'}</span></div>
     <div class="jseq" aria-hidden="true">${I.map((i) => `<i class="${i.ok === 1 ? 'g' : i.ok === 0 ? 'b' : i.ad === 1 ? 'f' : i.dv ? 'd' : !vivo ? 'p' : ''}" title="${h(i.hora + ' ' + i.jogo)}"></i>`).join('')}</div>${!vivo && (nFora || nAb || nDev) ? '<p class="note" style="margin:4px 0 0">' + (nFora ? '<span class="lgf"></span> azul = jogo adiado (não aconteceu). ' : '') + (nAb ? '<span class="lgf lp"></span> amarelo = jogo que aconteceu e espera um dado para virar green ou red. ' : '') + (nDev ? '<span class="lgf ld"></span> cinza = devolvida (empate anula). ' : '') + '</p>' : ''}
     <input class="jq" type="search" data-jq="1" value="${h(S.jq)}" placeholder="🔎 Procurar time ou campeonato" aria-label="Procurar time ou campeonato" style="margin-top:10px">
     <div class="scroll" style="margin-top:10px"><div class="seg" role="group" aria-label="Filtro">${[['todas', 'Todas ' + I.length], ['red', '❌ Red ' + nRed], ['green', '✅ Green ' + R.g]].concat(nAb ? [['aberto', (vivo ? '⏳ Abertas ' : '🟡 Aguardando dado ') + nAb]] : []).concat(nFora ? [['fora', '🔵 Adiados ' + nFora]] : []).concat(nDev ? [['dev', '↩️ Devolvidas ' + nDev]] : []).map((f) => `<button data-jfil="${f[0]}" aria-pressed="${fil === f[0]}">${f[1]}</button>`).join('')}</div></div>
@@ -1904,7 +1904,7 @@ function vVivo() {
   const pulso = `<p class="note">${parado ? '<b style="color:var(--bad)">⏸️ Leitura parada</b> desde ' : '🟢 Leitura de '}${h(A.emTxt)} · ${A.lidos} jogos ao vivo no Radar · ${A.vivos.length} da lista da DG. Atualiza a cada 5 min.</p>`;
   const vivoK = {}; A.vivos.forEach((v) => { vivoK[v.data + '|' + v.id] = v; });
   // sinal ainda valendo: o jogo segue ao vivo, o placar é o mesmo do sinal e ainda está dentro da janela
-  const ativos = A.sinais.filter((s) => { const v = vivoK[s.data + '|' + s.k.split('|')[1]]; return v && v.placar === s.placar && v.sinais.includes(s.tipo); }), fracos = ativos.filter((s) => !(s.p >= AV_MIN)).length, fortes = ativos.filter((s) => s.p >= AV_MIN);
+  const ativos = A.sinais.filter((s) => { const v = vivoK[s.data + '|' + s.k.split('|')[1]]; return v && v.placar === s.placar && v.sinais.includes(s.tipo); }), fortes = ativos.filter((s) => s.p >= AV_MIN || AVAP[s.k]), fracos = ativos.length - fortes.length;
   const card = (s) => { const v = vivoK[s.data + '|' + s.k.split('|')[1]], ap = AVAP[s.k], t = AVT[s.tipo];
     return `<div class="avc on"><div class="avh"><b>${t[0]} ${t[1]}: ${h(s.txt)}</b><span class="avm">${h(v ? v.min : s.min)}${v && v.min !== 'HT' ? "'" : ''} · ${h(v ? v.placar : s.placar)}</span></div>
     <div class="note" style="margin:0">${h(s.jogo)} · ${h(s.liga)} · início ${h(s.hora)} · sinal às ${h(String(s.emTxt).slice(-5))} (${h(s.min)}${s.min !== 'HT' ? "'" : ''}, ${h(s.placar)})</div>
