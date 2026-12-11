@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F5F9">
+<title>Entradas Assertivas · dupla do dia</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script>window.E2_API = window.E2_API || "https://script.google.com/macros/s/AKfycbyZCiciCl_NpLK81kucifOglSNrm_b8vjAbTWi4US9Ji6OUlrlQp-TYgwUfuw7dDew6mA/exec";</script>
+<style>
+:root{--bg:#F3F5F9;--card:#FFFFFF;--ink:#0F1B3D;--mut:#55607A;--line:#E1E6EF;--blue:#2447F9;--blue2:#1836C9;--bluebg:#E9EDFF;--or:#C2410C;--orbg:#FFF1E6;--orline:#F8CFAE;--gr:#0B6B43;--grbg:#E7F5EE;--rd:#B42318;--rdbg:#FDECEA;--soft:#EEF1F6;--num:'Space Grotesk',Inter,system-ui,sans-serif}
+:root[data-tema=escuro]{--bg:#0B1020;--card:#151C33;--ink:#F2F5FF;--mut:#A9B4D0;--line:#28324F;--blue:#4D6BFF;--blue2:#8FA2FF;--bluebg:#1B2550;--or:#FF9A5C;--orbg:#2E1D12;--orline:#5A3520;--gr:#5FDCA4;--grbg:#11302A;--rd:#FF8A7A;--rdbg:#3A1714;--soft:#1E2742}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px 10px}
+.marca{display:flex;flex-direction:column;gap:2px}
+.marca b{font-family:var(--num);font-size:17px}
+.marca span{font-size:12px;color:var(--mut)}
+.pill{font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;white-space:nowrap;color:var(--gr);background:var(--grbg)}
+.pill.velho{color:var(--rd);background:var(--rdbg)}
+main{flex:1;display:flex;flex-direction:column;gap:12px;padding:6px 16px 24px}
+h1{margin:0 4px;font-family:var(--num);font-size:26px;line-height:1.15}
+.sub{margin:0 4px;font-size:14px;line-height:1.4;color:var(--mut)}
+h2{margin:6px 4px 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.faixa{background:var(--bluebg);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.faixa b{font-size:14px;color:var(--blue2)}
+.faixa span{font-size:13px;line-height:1.4}
+.faixa.alerta{background:var(--rdbg)}.faixa.alerta b{color:var(--rd)}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.selo{font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;white-space:nowrap;color:var(--mut);background:var(--soft)}
+.selo.bom{color:var(--gr);background:var(--grbg)}.selo.ruim{color:var(--rd);background:var(--rdbg)}
+.perna{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.perna div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.perna b{font-size:15px}
+.perna small{font-size:12px;color:var(--mut)}
+.perna .o{font-family:var(--num);font-size:16px;font-weight:700;color:var(--mut)}
+.perna .ok{color:var(--gr)}.perna .no{color:var(--rd)}
+.btn{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:0 16px;border-radius:12px;background:var(--blue);color:#fff;text-decoration:none;border:0;width:100%;font:inherit;cursor:pointer}
+.btn span{font-size:14px;font-weight:600}
+.btn b{font-family:var(--num);font-size:28px}
+.btn.off{background:var(--soft);color:var(--mut)}
+.btn.centro{justify-content:center;min-height:48px;font-size:15px;font-weight:600}
+.pe{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+.pe b{color:var(--ink);font-weight:600}
+.apostei{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.apostei.sim{background:var(--grbg);border-color:transparent;color:var(--gr)}
+.op{background:var(--orbg);border-color:var(--orline);flex-direction:row;justify-content:space-between;align-items:center}
+.op div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.op .t{font-size:12px;color:var(--or);font-weight:700}
+.op b{font-size:15px}.op small{font-size:12px;color:var(--mut)}
+.op a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--or);color:#fff;font-size:14px;font-weight:600;text-decoration:none}
+:root[data-tema=escuro] .op a{color:#1a0d05}
+.grande{font-family:var(--num);font-size:30px;line-height:1.1;font-weight:700}
+.card p{margin:0;font-size:14px;line-height:1.45}
+.card p.m{color:var(--mut)}
+.jogo{padding:12px;cursor:pointer}
+.jogo .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.jogo .t b{font-size:15px}.jogo .t small{font-size:12px;color:var(--mut);white-space:nowrap}
+.cels{display:flex;gap:6px}
+.cel{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:10px;background:var(--soft);min-width:0}
+.cel small{font-size:11px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cel b{font-family:var(--num);font-size:18px}
+.cel.az{background:var(--blue);color:#fff}.cel.az small{color:#fff}
+.nota{font-size:12px;line-height:1.35;color:var(--mut)}
+.casas{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:6px}
+.casas a,.casas span.l{display:flex;justify-content:space-between;align-items:center;min-height:40px;font-size:14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.casas a b,.casas span.l b{font-family:var(--num)}
+.casas a:first-child b{color:var(--blue)}
+.num{font-family:var(--num);font-size:44px;line-height:1;font-weight:700}
+.pos{color:var(--gr)}.neg{color:var(--rd)}
+.stats{display:flex;gap:8px}
+.stats div{flex:1;display:flex;flex-direction:column;gap:2px}
+.stats small{font-size:12px;color:var(--mut)}.stats b{font-family:var(--num);font-size:20px}
+.aviso{font-size:13px;line-height:1.4;background:var(--soft);border-radius:10px;padding:10px 12px}
+.lin{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.lin .d{color:var(--mut);width:42px;flex:none}.lin .n{flex:1;font-weight:500;min-width:0}.lin .o{color:var(--mut)}.lin .v{width:80px;text-align:right;font-weight:700;flex:none}
+.link{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);font-family:inherit;cursor:pointer;width:100%}
+.link small{color:var(--mut);font-weight:500}
+nav{position:sticky;bottom:0;display:flex;border-top:1px solid var(--line);background:var(--card);padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;min-height:48px;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;font-weight:500;cursor:pointer}
+nav button[aria-current=page]{color:var(--blue);font-weight:700}
+input.valor{width:90px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:0 8px;text-align:right}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"><main><p class="sub" style="margin-top:40px">Carregando…</p></main></div>
+<script>
+/* ENTRADAS ASSERTIVAS v3 (11/12/2026): app novo em endereço separado. Lê os MESMOS dados do robô que o app antigo (/novo/).
+   Centro = DUPLA DO DIA: duas vitórias de favorito, na MESMA casa da DG, cada perna entre PERNA_MIN e PERNA_MAX, total entre TOTAL_MIN e TOTAL_MAX.
+   Nada aqui aposta, loga ou deposita: os botões só abrem o site da casa. */
+const API = window.E2_API || '';
+const PERNA_MIN = 1.18, PERNA_MAX = 1.30, TOTAL_MIN = 1.40, TOTAL_MAX = 1.60, MAX_DUPLAS = 3;
+const VETO = 0.06;        // motor dá 6 pontos ou mais ABAIXO da chance das casas: a perna sai (regra que já existia no Acerto Alto)
+const HORAS_ODD = 12, VELHO_MIN = 120;
+const CASAS = { '1xbit': 'https://1xbit1.com/', parimatch: 'https://parimatch-hub.bet/', shuffle: 'https://shuffle.com/pt/sports/soccer?section=upcoming', stake: 'https://stake.com/pt/sports/soccer', thrill: 'https://thrill.com/', bet25: 'https://bet25.com/' };
+let D = null, ERRO = null, VIVO = false, ABA = 'hoje', ABERTO = null;
+const $ = (s) => document.querySelector(s);
+const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const f2 = (n) => (n == null || isNaN(n) ? '—' : Number(n).toFixed(2).replace('.', ','));
+const pc = (n) => (n == null ? '—' : Math.round(n * 100) + '%');
+const rs = (n) => (n >= 0 ? '+' : '−') + 'R$ ' + Math.abs(Math.round(n)).toLocaleString('pt-BR');
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const ic = (p) => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const hMin = (x) => { const m = String(x || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : 9999; };
+const agoraMin = () => { const d = new Date(Date.now() - 3 * 3600e3); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes()) / 60000; };
+const lidoMin = (t) => { const q = /(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})/.exec(String(t || '')); return q ? Date.UTC(+q[3], +q[2] - 1, +q[1], +q[4], +q[5]) / 60000 : null; };
+const isoMais = (iso, n) => { const q = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); if (!q) return ''; return new Date(Date.UTC(+q[1], +q[2] - 1, +q[3] + n)).toISOString().slice(0, 10); };
+const isoDe = (dia) => isoMais(D.iso, dia === 'proximo' ? 1 : 0);
+const apito = (x, dia) => { const q = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDe(dia)), hm = hMin(x.hora); return q && hm !== 9999 ? Date.UTC(+q[1], +q[2] - 1, +q[3]) / 60000 + hm : null; };
+const comecou = (x, dia) => { if (x.comecou || x.res) return true; const t = apito(x, dia); return t != null && x.hora !== '00:00' && t <= agoraMin(); };
+const velho = () => !D || !D.geradoMs || Date.now() - D.geradoMs > VELHO_MIN * 60000;
+const diaTxt = (iso) => { const q = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!q) return ''; const d = new Date(Date.UTC(+q[1], +q[2] - 1, +q[3])); const s = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); return s.charAt(0).toUpperCase() + s.slice(1); };
+const dm = (iso) => String(iso || '').slice(8, 10) + '/' + String(iso || '').slice(5, 7);
+const chaveCasa = (c) => String(c || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const linkDe = (x, casa, m) => { const L = D.casasLink && D.casasLink[x.casa + ' x ' + x.fora], u = L && L[casa]; if (u && /^https:\/\//.test(u)) return u; if (m && m.casaAposta === casa && m.link && /^https:\/\//.test(m.link)) return m.link; return CASAS[chaveCasa(casa)] || null; };
+
+/* chance pelas casas: odd do meio entre as casas, sem a margem (mesma conta do Acerto Alto do app antigo e do robô) */
+const meio = (m) => { const v = Object.values(m.co || {}).map(Number).filter((o) => o > 1).sort((a, b) => a - b), n = v.length; return !n ? (m.odd > 1 ? m.odd : null) : n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; };
+function chanceV(mercados) {
+  const I = {}; (mercados || []).forEach((m) => { const o = meio(m); if (o) I[m.id] = 1 / o; });
+  if (!I.v) return null; const s = I.v && I.emp && I.z ? I.v + I.emp + I.z : 0;
+  if (s > 1 && s < 1.30) return I.v / s; if (!s) return I.v / 1.05; return null;
+}
+const jogos = (dia) => { const v = {}; return (D[dia] || []).filter((x) => x && x.g && Array.isArray(x.g.mercados) && !v[x.id] && (v[x.id] = 1)).sort((a, b) => hMin(a.hora) - hMin(b.hora)); };
+const merc = (x, id) => (x.g.mercados || []).find((m) => m.id === id);
+
+/* pernas possíveis de um dia: vitória do favorito, odd por casa conhecida, leitura fresca, motor não veta */
+function pernas(dia) {
+  const ag = agoraMin(), out = [];
+  jogos(dia).forEach((x) => {
+    if (comecou(x, dia)) return; const m = merc(x, 'v'); if (!m || !m.co) return;
+    const p = chanceV(x.g.mercados); if (p == null) return;
+    if (m.p != null && m.p < p - VETO) return;
+    if ((m.ct || []).includes('desfFav')) return;
+    const t = lidoMin(m.lidoUlt || m.lido); if (t != null && ag - t > HORAS_ODD * 60) return;
+    const co = {}; Object.keys(m.co).forEach((c) => { const o = +m.co[c]; if (o >= PERNA_MIN && o <= PERNA_MAX) co[c] = o; });
+    if (Object.keys(co).length) out.push({ x, m, p, co });
+  });
+  return out;
+}
+function montar(dia, fora) {
+  const L = pernas(dia).filter((l) => !fora[l.x.id]), pares = [];
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j]; let c = null;
+    Object.keys(a.co).forEach((k) => { const ob = b.co[k]; if (!ob) return; const t = a.co[k] * ob; if (t < TOTAL_MIN || t > TOTAL_MAX) return; if (!c || t > c.total) c = { casa: k, total: t, oa: a.co[k], ob }; });
+    if (!c) continue; const p = a.p * b.p, r = c.total * p;
+    const outras = Object.keys(a.co).filter((k) => k !== c.casa && b.co[k]).map((k) => [k, a.co[k] * b.co[k]]).sort((q, w) => w[1] - q[1]).slice(0, 2);
+    pares.push({ a, b, p, r, outras, ...c });
+  }
+  pares.sort((q, w) => w.p - q.p || w.total - q.total);
+  const usados = {}, out = [];
+  pares.forEach((d) => { if (usados[d.a.x.id] || usados[d.b.x.id]) return; usados[d.a.x.id] = usados[d.b.x.id] = 1; out.push(d); });
+  const iso = isoDe(dia), perna = (l, o, casa) => ({ id: l.x.id, hora: l.x.hora, liga: l.x.liga || '', txt: (l.x.favorito || l.m.txt || '') + ' vence', jogo: l.x.casa + ' × ' + l.x.fora, lado: l.x.lado || '', odd: o, link: linkDe(l.x, casa, l.m) });
+  return out.map((d) => { const pr = [perna(d.a, d.oa, d.casa), perna(d.b, d.ob, d.casa)].sort((q, w) => hMin(q.hora) - hMin(w.hora)); return { k: iso + '|' + pr[0].id + '|' + pr[1].id, iso, casa: d.casa, total: Math.round(d.total * 100) / 100, p: d.p, r: d.r, outras: d.outras.map((o) => [o[0], Math.round(o[1] * 100) / 100]), pernas: pr }; });
+}
+/* as duplas do dia ficam guardadas no aparelho: a que já teve jogo começado não muda mais (é a que vale para o Placar) */
+function duplasHoje() {
+  const G = ls.get('ea3.duplas', {}), iso = D.iso, id2x = {}; jogos('hoje').forEach((x) => { id2x[x.id] = x; });
+  const travadas = (G[iso] || []).filter((d) => d.pernas.some((l) => !id2x[l.id] || comecou(id2x[l.id], 'hoje')));
+  const fora = {}; travadas.forEach((d) => d.pernas.forEach((l) => { fora[l.id] = 1; }));
+  const novas = velho() ? [] : montar('hoje', fora).slice(0, Math.max(0, MAX_DUPLAS - travadas.length));
+  const todas = travadas.map((d) => ({ ...d, travada: true })).concat(novas);
+  if (VIVO && !velho()) { G[iso] = todas.map(({ travada, ...d }) => d); Object.keys(G).sort().slice(0, -60).forEach((k) => delete G[k]); ls.set('ea3.duplas', G); }
+  return todas.sort((a, b) => hMin(a.pernas[0].hora) - hMin(b.pernas[0].hora));
+}
+/* resultado de uma perna: 1 ganhou, 0 perdeu, null ainda sem resultado */
+function resPerna(l, iso) {
+  let ok = null;
+  (D.conferencia || []).forEach((d) => { if (d.data !== iso || !d.cats) return; Object.keys(d.cats).forEach((c) => (d.cats[c] || []).forEach((i) => { if (ok == null && i.jogo === l.id && i.m === 'v' && (i.ok === 1 || i.ok === 0) && !i.ad) ok = i.ok; })); });
+  if (ok != null) return ok;
+  const dia = iso === D.iso ? 'hoje' : iso === isoMais(D.iso, 1) ? 'proximo' : null, x = dia && (D[dia] || []).find((y) => y.id === l.id);
+  if (x && x.res && x.placar) { const q = /(\d+)\D+(\d+)/.exec(String(x.placar)); const lado = l.lado || x.lado; if (q && lado) return (lado === 'casa' ? +q[1] > +q[2] : +q[2] > +q[1]) ? 1 : 0; }
+  return null;
+}
+const resDupla = (d) => { const r = d.pernas.map((l) => resPerna(l, d.iso)); return r.includes(0) ? 0 : r.every((v) => v === 1) ? 1 : null; };
+
+/* ---------- telas ---------- */
+function cabeca(sub) {
+  const v = velho(), t = D && D.geradoEm ? String(D.geradoEm).replace(/^\S+\s+/, '') : '';
+  return `<header><div class="marca"><b>Entradas Assertivas</b><span>${h(sub)}</span></div><span class="pill ${v ? 'velho' : ''}">${v ? 'Dado velho' + (D && D.geradoEm ? ' · ' + h(D.geradoEm) : '') : 'Odds lidas às ' + h(t)}</span></header>`;
+}
+function cardDupla(d, i, n) {
+  const A = ls.get('ea3.apostei', {}), res = resDupla(d), nome = i === 0 ? 'Dupla do dia' : i === 1 ? 'Segunda dupla' : 'Terceira dupla';
+  const selo = res === 1 ? '<span class="selo bom">Bateu</span>' : res === 0 ? '<span class="selo ruim">Não bateu</span>' : d.travada ? '<span class="selo">Em jogo</span>' : '<span class="selo bom">Casa que paga mais</span>';
+  const pernasH = d.pernas.map((l) => { const r = resPerna(l, d.iso); return `<div class="perna"><div><b>${h(l.txt)}</b><small>${h(l.hora)} · ${h(l.jogo)}${l.liga ? ' · ' + h(l.liga) : ''}</small></div><span class="o ${r === 1 ? 'ok' : r === 0 ? 'no' : ''}">${f2(l.odd)}</span></div>`; }).join('');
+  const lk = d.pernas[0].link, bot = d.travada || res != null ? `<div class="btn off"><span>${h(d.casa)} pagava</span><b>${f2(d.total)}</b></div>` : lk ? `<a class="btn" href="${h(lk)}" target="_blank" rel="noopener noreferrer"><span>Abrir ${h(d.casa)}</span><b>${f2(d.total)}</b></a>` : `<div class="btn"><span>${h(d.casa)} paga</span><b>${f2(d.total)}</b></div>`;
+  const outras = (d.outras || []).length ? 'Outras casas: ' + d.outras.map((o) => h(o[0]) + ' ' + f2(o[1])).join(' · ') : 'Só esta casa tem as duas pernas na faixa';
+  return `<section class="card"><div class="topo"><span class="tag">${nome}</span>${selo}</div><div>${pernasH}</div>${bot}
+    <div class="pe"><span>${outras}</span><b>R$ 100 voltam R$ ${Math.round(d.total * 100)}</b></div>
+    <div class="pe"><span>${d.travada || res != null ? 'Dupla fechada antes do jogo.' : 'Fez esta dupla? Marque para o seu Placar.'}</span><button class="apostei ${A[d.k] ? 'sim' : ''}" data-apostei="${h(d.k)}" aria-pressed="${A[d.k] ? 'true' : 'false'}">${A[d.k] ? 'Apostei ✓' : 'Apostei'}</button></div></section>`;
+}
+function ofertas() {
+  const A = D.superodds, L = A && Array.isArray(A.ofertas) ? A.ofertas.filter((o) => o && o.ver === 'vale' && o.ms > Date.now() && (!o.encerraMs || o.encerraMs > Date.now())).sort((a, b) => a.ms - b.ms) : [];
+  if (!L.length) return '';
+  return `<h2>Oportunidade · ${L.length}</h2>` + L.map((o) => `<section class="card op"><div><span class="t">Super odd na ${h(o.site)} · ${h(o.hora)}</span><b>${h(o.casa)} × ${h(o.fora)}</b><small>${h(o.mercado)}: ${h(o.opcao)} paga ${f2(o.odd)}. O justo seria ${f2(o.justa)}.</small></div>${o.link && /^https:\/\//.test(o.link) ? `<a href="${h(o.link)}" target="_blank" rel="noopener noreferrer">Abrir</a>` : ''}</section>`).join('');
+}
+function vHoje() {
+  const L = duplasHoje(), abertas = L.filter((d) => !d.travada), v = velho();
+  let amanha = []; if (!abertas.length && !v) amanha = montar('proximo', {}).slice(0, MAX_DUPLAS);
+  const faixa = v ? `<div class="faixa alerta"><b>O robô está sem ler as odds</b><span>A última leitura foi ${h(D.geradoEm || 'há muito tempo')}. Com dado velho o app não indica dupla. Confira a odd direto na casa.</span></div>`
+    : `<div class="faixa"><b>${L.length ? L.length + (L.length > 1 ? ' duplas hoje' : ' dupla hoje') : 'Dia sem dupla'}</b><span>Dupla de 1,40 a 1,60 acerta cerca de 7 em cada 10. Três erros seguidos acontecem. Valor fixo, sem dobrar depois de perder.</span></div>`;
+  const vazio = L.length || v ? '' : `<section class="card" style="padding:20px;gap:12px"><span class="grande">Hoje não tem dupla.</span><p>Hoje não há dois favoritos fortes que, na mesma casa, paguem de 1,40 a 1,60 juntos.</p><p class="m">Não apostar também é resultado: R$ 0 hoje é melhor que forçar uma dupla ruim.</p><button class="btn centro" data-aba="jogos">Comparar casas nos jogos de hoje</button></section>`;
+  const am = amanha.length ? `<h2>Amanhã · prévia</h2>` + amanha.map((d, i) => cardDupla(d, i, amanha.length)).join('') + `<p class="nota" style="margin:0 4px">As odds de amanhã ainda mudam. A dupla só fica valendo no dia.</p>` : '';
+  return cabeca('dupla do dia, placar aberto') + `<main><h1>${h(diaTxt(D.iso))}</h1>${faixa}${L.map((d, i) => cardDupla(d, i, L.length)).join('')}${vazio}${ofertas()}${am}</main>`;
+}
+function vJogos() {
+  const J = jogos('hoje'), dia = 'hoje';
+  const card = (x) => {
+    const mv = merc(x, 'v'), me = merc(x, 'emp'), mz = merc(x, 'z'), p = chanceV(x.g.mercados), fc = x.lado !== 'fora';
+    const cel = (lbl, m, az) => `<div class="cel ${az ? 'az' : ''}"><small>${lbl}</small><b>${m && m.odd > 1 ? f2(m.odd) : '—'}</b><small>${m && m.odd > 1 && m.casaAposta ? h(m.casaAposta) : 'sem odd'}</small></div>`;
+    const naFaixa = mv && mv.odd >= PERNA_MIN && mv.odd <= PERNA_MAX && !comecou(x, dia);
+    const cv = cel(fc ? 'Casa' : 'Fora', mv, naFaixa), cz = cel(fc ? 'Fora' : 'Casa', mz, false), ce = cel('Empate', me, false);
+    const nota = !mv || !(mv.odd > 1) ? 'Sem odd das casas para este jogo.' : `${h(x.favorito || 'Favorito')}: chance pelas casas ${pc(p)}. ${naFaixa ? 'Na faixa da dupla.' : mv.odd < PERNA_MIN ? 'Odd baixa demais para a dupla.' : 'Odd acima da faixa da dupla.'}`;
+    let casas = '';
+    if (ABERTO === x.id && mv && mv.co) casas = `<div class="casas" aria-label="Casas para ${h(x.favorito)} vence">` + Object.keys(mv.co).map((c) => [c, +mv.co[c]]).filter((c) => c[1] > 1).sort((a, b) => b[1] - a[1]).map((c) => { const u = linkDe(x, c[0], mv); return u ? `<a href="${h(u)}" target="_blank" rel="noopener noreferrer"><span>${h(c[0])}</span><b>${f2(c[1])}</b></a>` : `<span class="l"><span>${h(c[0])}</span><b>${f2(c[1])}</b></span>`; }).join('') + '</div>';
+    const st = comecou(x, dia) ? (x.placar ? 'placar ' + h(x.placar) : 'já começou') : h(x.hora);
+    return `<section class="card jogo" data-jogo="${h(x.id)}" role="button" tabindex="0" aria-expanded="${ABERTO === x.id}"><div class="t"><b>${h(x.casa)} × ${h(x.fora)}</b><small>${st}${x.liga ? ' · ' + h(x.liga) : ''}</small></div><div class="cels">${fc ? cv + ce + cz : cz + ce + cv}</div><span class="nota">${nota}${mv && mv.co && ABERTO !== x.id ? ' Toque para ver todas as casas.' : ''}</span>${casas}</section>`;
+  };
+  const ab = J.filter((x) => !comecou(x, dia)), foi = J.filter((x) => comecou(x, dia));
+  return cabeca('comparador de casas') + `<main><h1>Jogos de hoje</h1><p class="sub">A melhor odd de cada resultado e a casa que paga. Em azul, o favorito que serve para a dupla (odd de 1,18 a 1,30).</p>${ab.map(card).join('') || '<section class="card"><p class="m">Não há mais jogos por começar hoje.</p></section>'}${foi.length ? '<h2>Já começaram · ' + foi.length + '</h2>' + foi.map(card).join('') : ''}</main>`;
+}
+function vPlacar() {
+  const G = ls.get('ea3.duplas', {}), A = ls.get('ea3.apostei', {}), valor = ls.get('ea3.valor', 100);
+  const todas = Object.keys(G).sort().reverse().flatMap((k) => G[k]), fech = todas.map((d) => ({ d, r: resDupla(d) })).filter((o) => o.r != null);
+  const soma = (L, v) => L.reduce((s, o) => s + (o.r ? (o.d.total - 1) * v : -v), 0), ac = fech.filter((o) => o.r).length, om = fech.length ? fech.reduce((s, o) => s + o.d.total, 0) / fech.length : null, tot = soma(fech, 100);
+  const primeiro = Object.keys(G).sort()[0];
+  const bloco = fech.length ? `<span class="num ${tot >= 0 ? 'pos' : 'neg'}">${rs(tot)}</span><div class="stats"><div><small>Duplas</small><b>${fech.length}</b></div><div><small>Acerto</small><b>${ac} de ${fech.length}</b></div><div><small>Odd média</small><b>${f2(om)}</b></div></div><p class="aviso">Com odd média de ${f2(om)} é preciso acertar ${pc(1 / om)} para empatar. Ficar perto do zero a zero é o normal; fase ruim acontece.</p>`
+    : `<p>Ainda não há dupla conferida neste aparelho.</p><p class="m">O placar começa a contar a partir da primeira dupla que o app mostrar aqui, com R$ 100 em cada, na odd da casa.</p>`;
+  const lin = (o) => { const v = o.r ? (o.d.total - 1) * 100 : -100; return `<div class="lin"><span class="d">${dm(o.d.iso)}</span><span class="n">${h(o.d.pernas.map((l) => l.txt.replace(/ vence$/, '')).join(' + '))}</span><span class="o">${f2(o.d.total)}</span><span class="v ${o.r ? 'pos' : 'neg'}">${rs(v)}</span></div>`; };
+  const meus = fech.filter((o) => A[o.d.k]), mt = soma(meus, valor), pend = todas.filter((d) => A[d.k] && resDupla(d) == null).length;
+  // histórico do robô: entradas simples de acerto alto, em reais (mesma conta do app antigo)
+  const C = (D.conferencia || []).filter((d) => d.data < D.iso).slice(-14), I = C.flatMap((d) => ['altoA', 'altoB', 'altoC'].flatMap((k) => (d.cats && d.cats[k]) || [])).filter((i) => (i.ok === 1 || i.ok === 0) && !i.ad && !i.dv && i.odd);
+  const hl = I.reduce((s, i) => s + (i.ok ? (i.odd - 1) * 100 : -100), 0), ha = I.filter((i) => i.ok).length;
+  const hist = I.length ? `<section class="card"><div class="topo"><b style="font-size:14px">Entradas simples antigas</b><small class="nota">últimos ${C.length} dias fechados</small></div><div class="stats"><div><small>Resultado</small><b class="${hl >= 0 ? 'pos' : 'neg'}">${rs(hl)}</b></div><div><small>Acerto</small><b>${pc(ha / I.length)}</b></div><div><small>Entradas</small><b>${I.length}</b></div></div><span class="nota">Acerto alto com odd baixa: é por isso que o centro do app passou a ser a dupla.</span></section>` : '';
+  return cabeca('resultado em reais') + `<main><h1>Placar</h1><p class="sub">Todas as duplas que o app mostrou neste aparelho, na odd da casa, com R$ 100 em cada.</p>
+    <section class="card" style="padding:16px"><small class="nota">${primeiro ? 'Desde ' + dm(primeiro) : 'Começa hoje'}</small>${bloco}</section>
+    ${fech.length ? `<section class="card" style="gap:6px"><div class="topo"><b style="font-size:14px">Últimas duplas</b><small class="nota">registradas antes do jogo</small></div><div>${fech.slice(0, 12).map(lin).join('')}</div></section>` : ''}
+    <section class="card"><div class="topo"><b style="font-size:14px">Minhas apostas</b><label class="nota">Valor por dupla R$ <input class="valor" id="valor" type="number" inputmode="numeric" min="1" step="1" value="${h(valor)}"></label></div>${meus.length ? `<div class="stats"><div><small>Resultado</small><b class="${mt >= 0 ? 'pos' : 'neg'}">${rs(mt)}</b></div><div><small>Apostas</small><b>${meus.length}</b></div><div><small>Em aberto</small><b>${pend}</b></div></div>` : `<p class="m">Toque em Apostei na dupla que você fez. ${pend ? pend + ' em aberto.' : 'O resultado aparece aqui depois do jogo.'}</p>`}</section>
+    ${hist}
+    <a class="link" href="../novo/"><span>Laboratório e app antigo</span><small>Cruzamentos, Ao vivo, Duplas antigas</small></a>
+    <button class="link" data-tema><span>Tema</span><small>${document.documentElement.dataset.tema === 'escuro' ? 'escuro' : 'claro'} · tocar para trocar</small></button>
+    <p class="nota" style="margin:0 4px">Aposta envolve risco. Nenhuma dupla é garantida e o histórico não promete lucro. Este app não aposta por você.</p></main>`;
+}
+function render() {
+  const app = $('#app');
+  if (!D) { app.innerHTML = `<header><div class="marca"><b>Entradas Assertivas</b><span>dupla do dia, placar aberto</span></div></header><main>${ERRO ? `<div class="faixa alerta"><b>Sem dados do robô agora</b><span>${h(ERRO)}. Tente de novo em alguns minutos.</span></div><button class="btn centro" data-recarrega>Tentar de novo</button>` : '<p class="sub" style="margin-top:40px">Carregando…</p>'}</main>`; return; }
+  const nav = [['hoje', 'Hoje', '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'], ['jogos', 'Jogos', '<path d="M4 7h16M4 12h16M4 17h16"/>'], ['placar', 'Placar', '<path d="M5 19V10M12 19V5M19 19v-6"/>']];
+  app.innerHTML = (ABA === 'jogos' ? vJogos() : ABA === 'placar' ? vPlacar() : vHoje()) + `<nav aria-label="Telas">${nav.map((n) => `<button data-aba="${n[0]}" ${ABA === n[0] ? 'aria-current="page"' : ''}>${ic(n[2])}<span>${n[1]}</span></button>`).join('')}</nav>`;
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-aba],[data-apostei],[data-jogo],[data-tema],[data-recarrega]'); if (!t || e.target.closest('a')) return;
+  if (t.dataset.aba) { ABA = t.dataset.aba; ABERTO = null; render(); scrollTo(0, 0); }
+  else if (t.dataset.apostei) { const A = ls.get('ea3.apostei', {}), k = t.dataset.apostei; if (A[k]) delete A[k]; else A[k] = Date.now(); ls.set('ea3.apostei', A); render(); }
+  else if (t.dataset.jogo) { ABERTO = ABERTO === t.dataset.jogo ? null : t.dataset.jogo; render(); }
+  else if ('tema' in t.dataset) { const n = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'; document.documentElement.dataset.tema = n; ls.set('ea3.tema', n); render(); }
+  else if ('recarrega' in t.dataset) { ERRO = null; render(); carregar(); }
+});
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-jogo]')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('change', (e) => { if (e.target.id === 'valor') { const v = Math.max(1, Math.round(+e.target.value || 100)); ls.set('ea3.valor', v); render(); } });
+function carregar() {
+  if (!API) { ERRO = 'endereço do robô não configurado'; render(); return; }
+  fetch(API, { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (!j || !j.ok || !j.hoje) throw new Error((j && j.erro) || 'resposta vazia'); D = j; VIVO = true; ERRO = null; render(); })
+    .catch((err) => { if (!D) ERRO = String((err && err.message) || err); render(); });
+}
+if (ls.get('ea3.tema', 'claro') === 'escuro') document.documentElement.dataset.tema = 'escuro';
+carregar();
+setInterval(() => { if (document.visibilityState === 'visible') carregar(); }, 5 * 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (!D || Date.now() - (D.geradoMs || 0) > 20 * 60000)) carregar(); });
+</script>
+</body>
+</html>
