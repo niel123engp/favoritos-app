@@ -10,7 +10,7 @@
 /* TELA HOJE (10/12): 5 mais certas do dia + 1 dupla, sem botão para escolher */
 .hjc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--raise),var(--surface));margin-bottom:9px}
 .hjc.off{opacity:.62}.hjc.d{border-color:var(--amber)}.hjh{font:700 15px/1 var(--display);color:var(--soft);min-width:42px}
-.hjg{display:flex;flex-direction:column;gap:2px;min-width:0;background:none;border:0;padding:0;text-align:left;color:var(--fg);font:inherit;cursor:pointer}.hjg small{color:var(--muted);font-size:11px}.hjg b{font:700 16px/1.25 var(--display)}.hjg span{color:var(--soft);font-size:13px}
+.hjg{display:flex;flex-direction:column;gap:2px;min-width:0;background:none;border:0;padding:0;text-align:left;color:var(--fg);font:inherit;cursor:pointer}.hjg small{color:var(--muted);font-size:11px}.hjg b{font:700 16px/1.25 var(--display)}.hjg span{color:var(--soft);font-size:13px}.hjg .ftl,.grd.ftl{color:var(--amber)}.ftl{display:block;color:var(--amber);font-size:12px;line-height:1.35;margin-top:3px}
 .hja{grid-column:2/-1;justify-self:start;text-decoration:none;background:var(--amber);color:var(--ink);font:700 13px/1 var(--display);border-radius:99px;padding:9px 13px}.hja.off{background:transparent;border:1px solid var(--line);color:var(--muted)}
 .hjp{font:800 22px/1 var(--display);color:var(--good);text-align:center}.hjp small{display:block;font:600 10px/1.5 var(--body);color:var(--muted)}
 .hjn{color:var(--soft);font-size:12.5px;margin:6px 2px 0}.hjt{font:700 15px/1.2 var(--display);color:var(--amber);margin:18px 0 8px}
@@ -1078,6 +1078,7 @@ function vFicha() {
     <button class="cta" data-add="${h(x.id)}" data-m="${m.id}" aria-pressed="${on}">${ic(on ? 'ok' : 'mais')}${on ? 'No bilhete' : 'Pôr no bilhete'}</button>
   </div>
 
+  ${ftBox(x)}
   ${pq.length || ct.length ? `<div class="two"><div class="box"><h3 class="ok">A favor · ${pq.length}</h3><ul class="why" style="font-size:13px;gap:7px;margin-top:10px">${pq.map((q) => `<li><span>${q.e}</span><span>${h(q.t)}</span></li>`).join('') || '<li><span></span><span>Nenhum sinal forte a favor nos dados.</span></li>'}</ul></div>
   <div class="box"><h3 class="no">Contra · ${ct.length}</h3><ul class="why" style="font-size:13px;gap:7px;margin-top:10px">${ct.map((q) => `<li><span>${q.e}</span><span>${h(q.t)}</span></li>`).join('') || '<li><span></span><span>Nenhum sinal forte contra nos dados.</span></li>'}</ul></div></div>
   <p class="note">Os sinais vêm do PackBall e da tabela. Eles ajudam a decidir, mas a chance mostrada é só a dos jogos gêmeos.${m.p < .5 ? ` Esta proposta perde na maioria das vezes: acontece ${cada(m.p)}.` : ''}</p>` : ''}
@@ -1164,6 +1165,7 @@ function vTime() {
     <div class="fala" style="font-size:16px;margin-top:12px"><span>${h(falaTime(t))}</span></div>
     ${t.u5 ? `<div class="row" style="margin-top:10px"><span class="note">Últimos 5</span>${forma(t.u5)}</div>` : ''}</div>${mascote(MASCTAG[k] || 'festa', 104)}</div>
   ${px ? `<button class="prox" ${px.g ? `data-ficha="${h(px.id)}"` : 'disabled'}><span><b>Joga ${quando}</b>, ${px.m ? 'em casa' : 'fora'}, contra ${h(px.adv)}<small>${px.g ? 'Toque para ver as propostas e os jogos gêmeos deste jogo' : 'Jogo na lista da DG, ainda sem leitura do PackBall'}</small></span>${ic('seta')}</button>` : `<p class="note">Sem jogo deste time pelo campeonato na lista da DG de hoje e de amanhã.</p>`}
+  ${(() => { const F = fatosTime(L, t); return F.length ? `<div class="box"><h3>📊 Bom saber</h3><ul class="why" style="margin-top:10px;font-size:14px;gap:8px">${F.slice(0, 5).map((f) => `<li><span>${f.e}</span><span>${h(f.t)}</span></li>`).join('')}</ul></div>` : ''; })()}
   <div class="box"><h3>O momento</h3>${t.tags.length ? `<div class="mom">${t.tags.map((x) => `<div class="${x.tom}"><span>${x.e}</span><span><b>${h(x.n)}</b><small>${h(x.d)}</small></span></div>`).join('')}</div>` : '<p class="note" style="margin-top:10px">Nada fora do normal: time na média do campeonato.</p>'}</div>
   <div class="box"><h3>O que costuma dar nos jogos dele</h3><p class="note" style="margin:6px 0 14px">A barra é o time. O risquinho é a média do campeonato. Quanto mais longe do risco, mais o time foge do normal.</p>
     <div class="costuma">
@@ -1664,6 +1666,53 @@ const achaTime = (liga, nome, chave) => {
 };
 const fichaDe = (x, lado) => achaTime(x.liga, x[lado], (x.g && x.g.fichas && x.g.fichas[lado]) || (x.fichas && x.fichas[lado]));
 const mRep = (x) => (x.g && x.g.rep && x.g.rep.fatos && x.g.rep.fatos.length ? x.g.rep : null);
+/* ---------- BOM SABER (11/12/2026, pedido do Breno): fatos curtos de cada time, montados sozinhos com os números da temporada que o app já recebe (R$ 0).
+   Só informação: não entra na chance, nas propostas nem nas regras. Ordinal do ranking só onde a liga tem quase todos os times lidos; senão compara com a média. */
+const FT_MIN = 5;   // menos jogos que isso: cedo demais para dizer qualquer coisa
+const ftOrd = (n, fem) => (n === 1 ? (fem ? 'a ' : 'o ') : n + (fem ? 'ª ' : 'º '));
+function ftRank(L, t, val, desc) {   // posição do time entre os times da liga que têm o número (1 = maior se desc)
+  const V = (L.times || []).map((q) => ({ q, v: val(q) })).filter((o) => o.v != null && isFinite(o.v));
+  if (V.length < 10 || V.length < .8 * (L.times || []).length) return null;
+  const me = val(t); if (me == null) return null;
+  return 1 + V.filter((o) => (desc ? o.v > me : o.v < me)).length;
+}
+function fatosTime(L, t, nome) {
+  if (!L || !t || !(t.j >= FT_MIN)) return [];
+  const o = [], n = nome || t.n, lg = L.nome, gj = t.jc != null ? t.jc : t.j, st = t.st, M = L.media || {}, add = (e, s, txt, curto) => o.push({ e, s, t: txt, c: curto, time: n });
+  const pg = (q) => (q.j >= FT_MIN ? q.gp / q.j : null), pgc = (q) => (q.j >= FT_MIN ? q.gc / q.j : null);
+  let r = ftRank(L, t, pgc, true); if (r && r <= 3) add('🥅', 4 - r + 1, `${n} levou ${t.gc} gols em ${t.j} jogos (${f1(t.gc / t.j)} por jogo): ${ftOrd(r, 1)}pior defesa do campeonato (${lg}).`, `${n}: ${ftOrd(r, 1)}pior defesa (${f1(t.gc / t.j)} gol sofrido/jogo)`);
+  r = ftRank(L, t, pgc, false); if (r && r <= 2) add('🧱', 4 - r, `${n} levou só ${t.gc} gols em ${t.j} jogos: ${ftOrd(r, 1)}melhor defesa do campeonato (${lg}).`, `${n}: ${ftOrd(r, 1)}melhor defesa (${t.gc} gols em ${t.j})`);
+  r = ftRank(L, t, pg, false); if (r && r <= 3) add('😶', 4 - r + 1, `${n} fez só ${t.gp} gols em ${t.j} jogos (${f1(t.gp / t.j)} por jogo): ${ftOrd(r)}pior ataque do campeonato (${lg}).`, `${n}: ${ftOrd(r)}pior ataque (${t.gp} gols em ${t.j})`);
+  r = ftRank(L, t, pg, true); if (r && r <= 2) add('💣', 4 - r, `${n} fez ${t.gp} gols em ${t.j} jogos (${f1(t.gp / t.j)} por jogo): ${ftOrd(r)}melhor ataque do campeonato (${lg}).`, `${n}: ${ftOrd(r)}melhor ataque (${f1(t.gp / t.j)} gols/jogo)`);
+  if (gj >= FT_MIN) {
+    const br = t.marca != null ? gj - t.marca : null;
+    if (br != null && br >= 3 && br / gj >= .33) add('🚫', 1 + br / gj, `${n} passou em branco em ${br} dos ${gj} jogos.`, `${n}: em branco em ${br} de ${gj} jogos`);
+    if (t.btts != null && t.btts / gj >= .7) add('⚽', 1 + t.btts / gj, `Os dois times marcaram em ${t.btts} dos ${gj} jogos de ${n} (${pc(t.btts / gj)}).`, `jogos de ${n}: os dois marcam ${pc(t.btts / gj)}`);
+    else if (t.btts != null && t.btts / gj <= .25) add('🔒', 1.5 - t.btts / gj, `Só em ${t.btts} dos ${gj} jogos de ${n} os dois times marcaram (${pc(t.btts / gj)}).`, `jogos de ${n}: os dois marcam só ${pc(t.btts / gj)}`);
+    if (t.o25 != null && t.o25 / gj >= .7) add('🔥', 1 + t.o25 / gj, `Mais de 2,5 gols saiu em ${t.o25} dos ${gj} jogos de ${n} (${pc(t.o25 / gj)}).`, `jogos de ${n}: mais de 2,5 gols ${pc(t.o25 / gj)}`);
+    else if (t.o25 != null && t.o25 / gj <= .25) add('😴', 1.5 - t.o25 / gj, `Jogo de ${n} costuma ser travado: mais de 2,5 gols só em ${t.o25} dos ${gj} (${pc(t.o25 / gj)}).`, `jogos de ${n}: mais de 2,5 gols só ${pc(t.o25 / gj)}`);
+    if (t.limpo != null && t.limpo / gj >= .5) add('🧤', 1 + t.limpo / gj, `${n} não levou gol em ${t.limpo} dos ${gj} jogos.`, `${n}: sem levar gol em ${t.limpo} de ${gj}`);
+  }
+  if (st && st.js >= FT_MIN) {
+    const u = st.pb ? ` (últimos ${st.js} jogos)` : '', stat = (k, rot, rotC, e, med) => {
+      const v = st[k]; if (v == null) return; const rk = ftRank(L, t, (q) => (q.st && q.st.js >= FT_MIN ? q.st[k] : null), true);
+      if (rk && rk <= 3) add(e, 4 - rk, `${n}: ${f1(v)} ${rot} por jogo${u}, ${ftOrd(rk)}que mais ${rotC} no campeonato (${lg}).`, `${n}: ${f1(v)} ${rot}/jogo (${rk}º da liga)`);
+      else if (!rk && med && v >= 1.3 * med) add(e, 1.5, `${n}: ${f1(v)} ${rot} por jogo${u}, bem acima da média do campeonato (${f1(med)}).`, `${n}: ${f1(v)} ${rot}/jogo`);
+    };
+    stat('escP', 'escanteios', 'tem escanteio', '🚩', M.esc != null ? M.esc / 2 : null);
+    stat('am', 'amarelos', 'leva cartão', '🟨', M.cart != null ? M.cart / 2 : null);
+    stat('falP', 'faltas', 'comete falta', '🦵', M.fal != null ? M.fal / 2 : null);
+  }
+  return o.sort((a, b) => b.s - a.s);
+}
+const FTC = {};
+function fatosJogo(x) {   // fatos dos dois times deste jogo, o mais forte primeiro, no máximo 2 de cada time
+  if (FTC[x.id] && FTC[x.id].d === D) return FTC[x.id].f;
+  const F = ['casa', 'fora'].flatMap((k) => { const q = fichaDe(x, k); return q ? fatosTime(q.L, q.t, x[k]).slice(0, 2) : []; }).sort((a, b) => b.s - a.s);
+  FTC[x.id] = { d: D, f: F }; return F;
+}
+const ftLinha = (x, cls) => { const f = fatosJogo(x)[0]; return f ? `<small class="${cls || 'ftl'}">${f.e} ${h(f.c)}</small>` : ''; };
+const ftBox = (x) => { const F = fatosJogo(x); return F.length ? `<div class="box"><h3>📊 Bom saber</h3><ul class="why" style="margin-top:10px;font-size:14px;gap:8px">${F.map((f) => `<li><span>${f.e}</span><span>${h(f.t)}</span></li>`).join('')}</ul><p class="note" style="margin-top:8px">Números da temporada, montados sozinhos. É informação: não muda a chance nem as entradas.</p></div>` : ''; };
 function pvr(x) {
   const g = x.g, pv = g.mercados[0].p, em = merc(x, 'emp'), pe = em ? em.p : 0, pz = Math.max(0, 1 - pv - pe), pm = g.pm || {};
   const fav = { nome: g.fav, preco: pm.fav, real: pv }, emp = { nome: 'Empate', preco: pm.emp, real: pe }, zeb = { nome: g.zebra, preco: pm.zebra, real: pz };
@@ -1774,7 +1823,7 @@ function gRow(x, top) {
   const st = x.res ? 'Fim' : x.comecou ? '<em>Ao vivo</em>' : '';
   return `<button class="grw${ini ? ' ini' : ''}${top ? ' top' : ''}" data-gabrir="${h(x.id)}" aria-label="Abrir ${h(x.casa)} contra ${h(x.fora)}">
   <span class="grh"><time class="num">${h(x.hora)}</time>${st ? `<small>${st}</small>` : ''}</span>
-  <span class="grt"><span>${crest(x.casa)}<b>${h(x.casa)}</b>${papelIc(pp.casa)}${pl ? `<i class="num">${pl[0]}</i>` : ''}</span><span>${crest(x.fora)}<b>${h(x.fora)}</b>${papelIc(pp.fora)}${pl ? `<i class="num">${pl[1]}</i>` : ''}</span>${dk[1] ? `<small class="grd ${dk[0]}">${h(dk[1])}</small>` : ''}</span>
+  <span class="grt"><span>${crest(x.casa)}<b>${h(x.casa)}</b>${papelIc(pp.casa)}${pl ? `<i class="num">${pl[0]}</i>` : ''}</span><span>${crest(x.fora)}<b>${h(x.fora)}</b>${papelIc(pp.fora)}${pl ? `<i class="num">${pl[1]}</i>` : ''}</span>${dk[1] ? `<small class="grd ${dk[0]}">${h(dk[1])}</small>` : ''}${ftLinha(x, 'grd ftl')}</span>
   <span class="grs">${top ? '⭐' : ''}</span></button>`;
 }
 function gGrupos(L, top) {
@@ -1827,6 +1876,7 @@ function dossieSemG(x) {   // jogo sem a comparação com jogos parecidos (falta
   <div class="box"><div class="eyebrow" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:600">Em 10 segundos</div>
     <ul class="why" style="margin-top:10px;font-size:14px;gap:8px">${pb}
     <li><span>⏳</span><span>Ainda falta a odd do empate e do adversário para comparar com os jogos parecidos. Por isso este jogo ainda não tem proposta. Abaixo, tudo o que já temos dos dois times.</span></li></ul></div>
+  ${ftBox(x)}
   <div><h3 style="margin-bottom:8px">Fase e situação de cada time</h3><div class="two">${ladoDossie(x, 'casa')}${ladoDossie(x, 'fora')}</div></div>
   ${numLado(x)}</div>`;
 }
@@ -1848,6 +1898,7 @@ function vDossie() {
     ${pq.length ? `<li><span>✅</span><span><b>A favor:</b> ${pq.slice(0, 2).map((q) => h(q.t)).join(' · ')}</span></li>` : ''}
     ${at.length ? `<li><span>⚠️</span><span><b>Cuidado:</b> ${at.slice(0, 2).map((q) => h(q[1])).join(' · ')}</span></li>` : '<li><span>⚠️</span><span><b>Cuidado:</b> nenhum ponto de atenção nos dados.</span></li>'}
     <li><span>🚦</span><span>${ent}</span></li></ul></div>
+  ${ftBox(x)}
 
   <div class="box"><h3>Pelo preço × o que realmente acontece</h3><p class="note" style="margin:6px 0 12px">"Preço" é a chance que a odd do mercado sugere (sem a margem da casa). "Jogos parecidos" é quantas vezes isso aconteceu nos ${r.n} jogos mais parecidos do nosso banco, com odds iguais às deste.</p>
     <div class="tri">${tri.map((t) => `<i style="flex:${Math.max(.1, t[0])};background:${t[1]}">${pc(t[0])}</i>`).join('')}</div><div class="trilab"><span>${h(tri[0][2])}</span><span>empate</span><span>${h(tri[2][2])}</span></div>
@@ -1913,7 +1964,7 @@ const hojeJogo = (x) => h(x.casa) + ' × ' + h(x.fora);
 function hojeCard(o) {
   const { x, m } = o, lk = m.link && /^https:\/\//.test(m.link) ? abreLink(m.link) : linkNaCasa({ jogo: x.casa + ' x ' + x.fora }, m.casaAposta) || linkCasa(m);
   return `<div class="hjc ${o.foi ? 'off' : ''}"><div class="hjh num">${h(x.hora)}</div>
-    <button class="hjg" data-ficha="${h(x.id)}" data-m="${m.id}" aria-label="Abrir ${hojeJogo(x)}"><small>${h(x.liga)}</small><b>${h(m.txt)}</b><span>${hojeJogo(x)}</span></button>
+    <button class="hjg" data-ficha="${h(x.id)}" data-m="${m.id}" aria-label="Abrir ${hojeJogo(x)}"><small>${h(x.liga)}</small><b>${h(m.txt)}</b><span>${hojeJogo(x)}</span>${ftLinha(x)}</button>
     <div class="hjp num">${pc(m.p)}<small>chance</small></div>
     ${o.foi ? `<span class="hja off">Já começou · pagava ${f2(m.odd)} na ${h(m.casaAposta)}</span>` : lk ? `<a class="hja" href="${h(lk)}" target="_blank" rel="noopener noreferrer">Abrir na ${h(m.casaAposta)} · paga ${f2(m.odd)} ↗</a>` : `<span class="hja off">${h(m.casaAposta)} paga ${f2(m.odd)}</span>`}</div>`;
 }
